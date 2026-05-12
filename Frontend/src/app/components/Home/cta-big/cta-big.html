@@ -1,8 +1,11 @@
 <section class="cta-section">
+  <div class="section-divider">
+    <span>Why customers love us</span>
+  </div>
   <div class="wrap cta-layout">
 
     <!-- CTA block (dominant left) -->
-    <div class="cta-big">
+    <div class="cta-big" #ctaBig (mousemove)="onMouseMove($event)" (mouseleave)="onMouseLeave()">
       <div class="cta-big-inner">
         <h2>Get connected in <em>24 hours</em>.</h2>
         <p>Same-day installation in select areas across Chennai. Free router, free setup, no contracts.</p>

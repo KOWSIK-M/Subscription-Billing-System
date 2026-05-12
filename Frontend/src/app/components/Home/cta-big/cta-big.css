@@ -1,6 +1,31 @@
 /* ── Section & layout ── */
 .cta-section { padding: 0 0 20px; }
 
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0 auto 36px;
+  max-width: var(--wrap, 1152px);
+  padding: 0 24px;
+}
+.section-divider::before,
+.section-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.section-divider span {
+  padding: 0 24px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .cta-layout {
   display: flex;
   align-items: stretch;
@@ -21,6 +46,10 @@
   align-items: center;
   justify-content: center;
   min-height: 400px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: perspective(1200px) rotateX(0deg) rotateY(0deg) scale(1);
+  cursor: default;
 }
 .cta-big::before {
   content: ""; position: absolute;
