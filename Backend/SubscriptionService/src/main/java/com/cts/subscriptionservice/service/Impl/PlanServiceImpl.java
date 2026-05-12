@@ -39,8 +39,10 @@ public class PlanServiceImpl implements PlanService {
                 .category(category)
                 .tier(tier)
                 .active(true)
-                .data(resolveData(category, tier))
-                .speed(resolveSpeed(category, tier))
+                .data(isBlank(req.getData()) ? resolveData(category, tier) : req.getData())
+                .speed(isBlank(req.getSpeed()) ? resolveSpeed(category, tier) : req.getSpeed())
+                .maxDevices(req.getMaxDevices())
+                .ottSupport(req.isOttSupport())
                 .build();
 
         log.debug("Plan entity built: {}", plan);
@@ -67,8 +69,10 @@ public class PlanServiceImpl implements PlanService {
         plan.setBillingCycle(BillingCycle.valueOf(req.getBillingCycle().toUpperCase()));
         plan.setCategory(category);
         plan.setTier(tier);
-        plan.setData(resolveData(category, tier));
-        plan.setSpeed(resolveSpeed(category, tier));
+        plan.setData(isBlank(req.getData()) ? resolveData(category, tier) : req.getData());
+        plan.setSpeed(isBlank(req.getSpeed()) ? resolveSpeed(category, tier) : req.getSpeed());
+        plan.setMaxDevices(req.getMaxDevices());
+        plan.setOttSupport(req.isOttSupport());
 
         Plan saved = planRepo.save(plan);
         log.info("Plan updated with id={}", saved.getId());
@@ -131,5 +135,9 @@ public class PlanServiceImpl implements PlanService {
                 case HEAVY  -> "1 Gbps";
             };
         }
+    }
+
+    private boolean isBlank(String s) {
+        return s == null || s.isBlank();
     }
 }

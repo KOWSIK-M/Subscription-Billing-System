@@ -33,7 +33,7 @@ export class ResetPassword implements OnInit {
   private _otp = '';
 
   form = this.fb.nonNullable.group({
-    newPassword: ['', [Validators.required, Validators.minLength(8)]],
+    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]],
     confirmPassword: ['', [Validators.required]]
   }, { validators: passwordsMatch });
 

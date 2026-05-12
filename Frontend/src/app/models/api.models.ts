@@ -32,7 +32,6 @@ export interface SubscriberResponse {
 export interface UpdateUserRequest {
   firstName?: string;
   lastName?: string;
-  email?: string;
 }
 
 export interface ChangePasswordRequest {
@@ -67,6 +66,8 @@ export interface Plan {
   active: boolean;
   data: string;
   speed: string;
+  maxDevices: string | null;
+  ottSupport: boolean;
 }
 
 export interface PlanRequest {
@@ -75,6 +76,10 @@ export interface PlanRequest {
   billingCycle: BillingCycle;
   category: Category;
   tier: Tier;
+  speed: string;
+  data: string;
+  maxDevices: string;
+  ottSupport: boolean;
 }
 
 // ─── Subscriptions ─────────────────────────────────────────────

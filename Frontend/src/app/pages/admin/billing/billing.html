@@ -16,48 +16,6 @@
 
 <div class="billing-grid">
 
-  <!-- Manual trigger form -->
-  <section class="card reveal">
-    <div class="card-head">
-      <div>
-        <h3>Manual billing trigger</h3>
-        <div class="card-sub">Force-process a subscription immediately</div>
-      </div>
-    </div>
-    <form [formGroup]="manualForm" (ngSubmit)="submitManual()" novalidate class="trigger-form">
-      <div class="field">
-        <label>Subscription ID</label>
-        <input type="number" formControlName="subscriptionId" placeholder="e.g. 42"
-               [class.invalid]="manualForm.controls.subscriptionId.invalid && manualForm.controls.subscriptionId.touched"/>
-        @if (manualForm.controls.subscriptionId.invalid && manualForm.controls.subscriptionId.touched) {
-          <span class="error-text">Enter a valid subscription ID.</span>
-        }
-      </div>
-      <div class="field">
-        <label>Payment provider</label>
-        <select formControlName="provider">
-          <option value="MOCK">MOCK</option>
-          <option value="STRIPE">STRIPE</option>
-          <option value="RAZORPAY">RAZORPAY</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-teal" [disabled]="triggerBusy() !== null">
-        @if (triggerBusy() !== null) {
-          <span class="spinner"></span> Triggering…
-        } @else {
-          Trigger billing
-        }
-      </button>
-    </form>
-
-    @if (triggerResult()) {
-      <div class="result-box">
-        <div class="result-label">Response</div>
-        <pre>{{ triggerResult() }}</pre>
-      </div>
-    }
-  </section>
-
   <!-- Subscriptions due today -->
   <section class="card reveal">
     <div class="card-head">

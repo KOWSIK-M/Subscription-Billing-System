@@ -76,6 +76,30 @@
           @for (b of billingCycles; track b) { <option [value]="b">{{ b }}</option> }
         </select>
       </div>
+      <div class="field">
+        <label>Speed <span class="field-hint">(e.g. 100 Mbps)</span></label>
+        <input type="text" formControlName="speed" placeholder="e.g. 150 Mbps" [class.invalid]="form.controls.speed.invalid && form.controls.speed.touched"/>
+        @if (form.controls.speed.invalid && form.controls.speed.touched) {
+          <span class="error-text">Speed is required.</span>
+        }
+      </div>
+      <div class="field">
+        <label>Data <span class="field-hint">(e.g. 300 GB or Unlimited)</span></label>
+        <input type="text" formControlName="data" placeholder="e.g. 300 GB" [class.invalid]="form.controls.data.invalid && form.controls.data.touched"/>
+        @if (form.controls.data.invalid && form.controls.data.touched) {
+          <span class="error-text">Data allowance is required.</span>
+        }
+      </div>
+      <div class="field">
+        <label>Max devices <span class="field-hint">(optional, e.g. 5 Devices)</span></label>
+        <input type="text" formControlName="maxDevices" placeholder="e.g. 5 Devices"/>
+      </div>
+      <div class="field field-inline">
+        <label class="toggle-label">
+          <input type="checkbox" formControlName="ottSupport"/>
+          <span>OTT Support included</span>
+        </label>
+      </div>
       <div class="form-footer">
         <button type="button" class="btn btn-ghost" (click)="closeForm()">Cancel</button>
         <button type="submit" class="btn btn-teal" [disabled]="submitting()">
@@ -115,6 +139,18 @@
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                   {{ plan.speed }}
                 </div>
+                @if (plan.maxDevices) {
+                  <div class="spec-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    {{ plan.maxDevices }}
+                  </div>
+                }
+                @if (plan.ottSupport) {
+                  <div class="spec-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                    OTT Included
+                  </div>
+                }
               </div>
               <div class="plan-meta">
                 <span>{{ plan.category }}</span>
