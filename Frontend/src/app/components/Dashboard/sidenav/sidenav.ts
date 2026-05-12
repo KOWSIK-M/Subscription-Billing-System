@@ -69,8 +69,7 @@ export class Sidenav {
     {
       title: 'Overview',
       links: [
-        { label: 'Analytics',         path: '/dashboard/admin/analytics', icon: 'M18 20V10 M12 20V4 M6 20v-6' },
-        { label: 'Profile',           path: '/dashboard/profile',         icon: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' }
+        { label: 'Analytics',         path: '/dashboard/admin/analytics', icon: 'M18 20V10 M12 20V4 M6 20v-6' }
       ]
     },
     {
