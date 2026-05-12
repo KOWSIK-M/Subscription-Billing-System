@@ -62,57 +62,53 @@
   <!-- Right: edit forms -->
   <div class="forms-col">
 
-    <!-- Personal info -->
-    <section class="card reveal">
-      <div class="section-head">
-        <div class="section-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-          </svg>
+    <!-- Personal info (not shown for admin) -->
+    @if (!isAdmin) {
+      <section class="card reveal">
+        <div class="section-head">
+          <div class="section-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Personal information</h3>
+            <p>Your name and contact email.</p>
+          </div>
         </div>
-        <div>
-          <h3>Personal information</h3>
-          <p>Your name and contact email.</p>
-        </div>
-      </div>
 
-      <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate class="edit-form">
-        <div class="form-row">
-          <div class="field">
-            <label for="firstName">First name</label>
-            <input id="firstName" type="text" formControlName="firstName" placeholder="Jane"
-                   [class.invalid]="infoForm.controls.firstName.invalid && infoForm.controls.firstName.touched"/>
-            @if (infoForm.controls.firstName.invalid && infoForm.controls.firstName.touched) {
-              <span class="error-text">First name is required.</span>
-            }
+        <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate class="edit-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="firstName">First name</label>
+              <input id="firstName" type="text" formControlName="firstName" placeholder="Jane"
+                     [class.invalid]="infoForm.controls.firstName.invalid && infoForm.controls.firstName.touched"/>
+              @if (infoForm.controls.firstName.invalid && infoForm.controls.firstName.touched) {
+                <span class="error-text">First name is required.</span>
+              }
+            </div>
+            <div class="field">
+              <label for="lastName">Last name</label>
+              <input id="lastName" type="text" formControlName="lastName" placeholder="Doe"
+                     [class.invalid]="infoForm.controls.lastName.invalid && infoForm.controls.lastName.touched"/>
+              @if (infoForm.controls.lastName.invalid && infoForm.controls.lastName.touched) {
+                <span class="error-text">Last name is required.</span>
+              }
+            </div>
           </div>
           <div class="field">
-            <label for="lastName">Last name</label>
-            <input id="lastName" type="text" formControlName="lastName" placeholder="Doe"
-                   [class.invalid]="infoForm.controls.lastName.invalid && infoForm.controls.lastName.touched"/>
-            @if (infoForm.controls.lastName.invalid && infoForm.controls.lastName.touched) {
-              <span class="error-text">Last name is required.</span>
-            }
+            <label>Email address</label>
+            <div class="email-readonly">{{ userProfile()?.email ?? '—' }}</div>
+            <span class="field-hint">Email cannot be changed after registration.</span>
           </div>
-        </div>
-        <div class="field">
-          <label for="email">Email address</label>
-          <input id="email" type="email" formControlName="email" placeholder="you@example.com"
-                 [class.invalid]="infoForm.controls.email.invalid && infoForm.controls.email.touched"/>
-          @if (infoForm.controls.email.invalid && infoForm.controls.email.touched) {
-            <span class="error-text">
-              @if (infoForm.controls.email.errors?.['required']) { Email is required. }
-              @else { Enter a valid email. }
-            </span>
-          }
-        </div>
-        <div class="form-footer">
-          <button type="submit" class="btn btn-teal" [disabled]="infoSaving()">
-            @if (infoSaving()) { <span class="spinner"></span> Saving… } @else { Save changes }
-          </button>
-        </div>
-      </form>
-    </section>
+          <div class="form-footer">
+            <button type="submit" class="btn btn-teal" [disabled]="infoSaving()">
+              @if (infoSaving()) { <span class="spinner"></span> Saving… } @else { Save changes }
+            </button>
+          </div>
+        </form>
+      </section>
+    }
 
     <!-- Contact & billing (subscriber only) -->
     @if (isSubscriber) {
@@ -226,8 +222,9 @@
             </div>
             @if (passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched) {
               <span class="error-text">
-                @if (passwordForm.controls.newPassword.errors?.['minlength']) { At least 8 characters required. }
-                @else { New password is required. }
+                @if (passwordForm.controls.newPassword.errors?.['required']) { New password is required. }
+                @else if (passwordForm.controls.newPassword.errors?.['minlength']) { At least 8 characters required. }
+                @else if (passwordForm.controls.newPassword.errors?.['pattern']) { Must include uppercase, lowercase, number, and special character (@$!%*?&). }
               </span>
             }
           </div>

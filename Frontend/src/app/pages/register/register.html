@@ -99,6 +99,7 @@
           <span class="error-text">
             @if (password.errors?.['required']) { Password is required. }
             @else if (password.errors?.['minlength']) { Must be at least 8 characters. }
+            @else if (password.errors?.['pattern']) { Must include uppercase, lowercase, number, and special character (@$!%*?&). }
           </span>
         }
       </div>

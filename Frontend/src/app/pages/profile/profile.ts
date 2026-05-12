@@ -27,6 +27,7 @@ export class Profile implements OnInit {
   currentUser = this.authService.currentUser;
 
   get isSubscriber() { return this.currentUser()?.roles?.includes('SUBSCRIBER') ?? false; }
+  get isAdmin() { return this.currentUser()?.roles?.includes('ADMIN') ?? false; }
 
   loading           = signal(true);
   userProfile       = signal<UserResponse | null>(null);
@@ -41,8 +42,7 @@ export class Profile implements OnInit {
 
   infoForm = this.fb.nonNullable.group({
     firstName: ['', Validators.required],
-    lastName:  ['', Validators.required],
-    email:     ['', [Validators.required, Validators.email]]
+    lastName:  ['', Validators.required]
   });
 
   subForm = this.fb.nonNullable.group({
@@ -59,7 +59,7 @@ export class Profile implements OnInit {
 
   passwordForm = this.fb.nonNullable.group({
     currentPassword: ['', Validators.required],
-    newPassword:     ['', [Validators.required, Validators.minLength(8)]],
+    newPassword:     ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]],
     confirmPassword: ['', Validators.required]
   }, { validators: passwordsMatch });
 
@@ -76,8 +76,7 @@ export class Profile implements OnInit {
         this.userProfile.set(user);
         this.infoForm.patchValue({
           firstName: user.firstName ?? '',
-          lastName:  user.lastName  ?? '',
-          email:     user.email     ?? ''
+          lastName:  user.lastName  ?? ''
         });
         if (subscriber) {
           this.subscriberProfile.set(subscriber);

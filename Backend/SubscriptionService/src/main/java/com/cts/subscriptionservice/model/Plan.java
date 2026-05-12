@@ -47,4 +47,10 @@ public class Plan {
 
 	@Column(nullable = false)
 	private String speed;
+
+	@Column
+	private String maxDevices;
+
+	@Column(nullable = false)
+	private boolean ottSupport = false;
 }

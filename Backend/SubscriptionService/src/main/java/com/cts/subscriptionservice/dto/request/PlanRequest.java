@@ -13,4 +13,8 @@ public class PlanRequest {
     private String billingCycle;
     private String category;
     private String tier;
+    private String speed;
+    private String data;
+    private String maxDevices;
+    private boolean ottSupport;
 }

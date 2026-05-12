@@ -163,10 +163,24 @@
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                   {{ plan.speed }}
                 </div>
+                @if (plan.maxDevices) {
+                  <div class="feature-item">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    {{ plan.maxDevices }}
+                  </div>
+                }
+                @if (plan.ottSupport) {
+                  <div class="feature-item">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                    OTT Included
+                  </div>
+                }
               </div>
-              <button class="btn-subscribe" [class.btn-current]="isCurrentPlan(plan)" (click)="openSubscribeDialog(plan)">
-                {{ isCurrentPlan(plan) ? 'Subscribe again' : 'Subscribe →' }}
-              </button>
+              @if (!isAdmin) {
+                <button class="btn-subscribe" [class.btn-current]="isCurrentPlan(plan)" (click)="openSubscribeDialog(plan)">
+                  {{ isCurrentPlan(plan) ? 'Subscribe again' : 'Subscribe →' }}
+                </button>
+              }
             </div>
           }
         </div>

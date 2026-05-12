@@ -1,7 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, catchError, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../services/auth';
 import { PlanService } from '../../services/plan';
 import { SubscriptionService } from '../../services/subscription';
 import { BillingService } from '../../services/billing';
@@ -21,10 +22,13 @@ type DialogStep = 'mode' | 'same-warn' | 'provider' | null;
   styleUrl: './browse-plans.css'
 })
 export class BrowsePlans implements OnInit {
+  private authService         = inject(AuthService);
   private planService         = inject(PlanService);
   private subscriptionService = inject(SubscriptionService);
   private billingService      = inject(BillingService);
   private router              = inject(Router);
+
+  get isAdmin() { return this.authService.isAdmin(); }
 
   loading      = signal(true);
   initiating   = signal(false);
@@ -40,13 +44,17 @@ export class BrowsePlans implements OnInit {
   readonly categories: Category[] = ['HOME', 'OFFICE'];
 
   ngOnInit() {
+    const subs$ = this.isAdmin
+      ? of([])
+      : this.subscriptionService.getMySubscriptions().pipe(catchError(() => of([])));
+
     forkJoin({
       plans: this.planService.getAllPlans(),
-      subs:  this.subscriptionService.getMySubscriptions()
+      subs:  subs$
     }).subscribe({
       next: ({ plans, subs }) => {
         this.plans.set(plans.filter(p => p.active));
-        this.activePlan.set(subs.find(s => s.status === 'ACTIVE') ?? null);
+        this.activePlan.set(subs.find((s: Subscription) => s.status === 'ACTIVE') ?? null);
         this.loading.set(false);
       },
       error: () => this.loading.set(false)

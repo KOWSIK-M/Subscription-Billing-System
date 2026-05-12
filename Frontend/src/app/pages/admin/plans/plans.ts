@@ -34,7 +34,11 @@ export class AdminPlans implements OnInit {
     price:        [0,  [Validators.required, Validators.min(1)]],
     billingCycle: ['MONTHLY' as BillingCycle, Validators.required],
     category:     ['HOME' as Category,        Validators.required],
-    tier:         ['LITE' as Tier,            Validators.required]
+    tier:         ['LITE' as Tier,            Validators.required],
+    speed:        ['', Validators.required],
+    data:         ['', Validators.required],
+    maxDevices:   [''],
+    ottSupport:   [false]
   });
 
   ngOnInit() { this.load(); }
@@ -49,18 +53,22 @@ export class AdminPlans implements OnInit {
   openForm() {
     this.editingPlanId.set(null);
     this.formOpen.set(true);
-    this.form.reset({ billingCycle: 'MONTHLY', category: 'HOME', tier: 'LITE', price: 0, name: '' });
+    this.form.reset({ billingCycle: 'MONTHLY', category: 'HOME', tier: 'LITE', price: 0, name: '', speed: '', data: '', maxDevices: '', ottSupport: false });
   }
 
   openEditForm(plan: Plan) {
     this.editingPlanId.set(plan.id);
     this.formOpen.set(true);
     this.form.setValue({
-      name: plan.name,
-      price: plan.price,
+      name:         plan.name,
+      price:        plan.price,
       billingCycle: plan.billingCycle,
-      category: plan.category,
-      tier: plan.tier
+      category:     plan.category,
+      tier:         plan.tier,
+      speed:        plan.speed,
+      data:         plan.data,
+      maxDevices:   plan.maxDevices ?? '',
+      ottSupport:   plan.ottSupport
     });
   }
 

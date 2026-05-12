@@ -25,7 +25,7 @@ export class Register {
     lastName:  ['', [Validators.required, Validators.minLength(2)]],
     username:  ['', [Validators.required, Validators.minLength(3), Validators.pattern(/^[a-zA-Z0-9_]+$/)]],
     email:     ['', [Validators.required, Validators.email]],
-    password:  ['', [Validators.required, Validators.minLength(8)]],
+    password:  ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]],
     confirmPassword: ['', [Validators.required]]
   }, { validators: this.passwordMatchValidator });
 
