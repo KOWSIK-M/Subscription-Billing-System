@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth';
 import { SubscriptionService } from '../../../services/subscription';
 import { BillingService } from '../../../services/billing';
-import { Subscription, InvoiceResponse } from '../../../models/api.models';
+import { Subscription, InvoiceResponse, InvoiceStatus } from '../../../models/api.models';
 
 interface InvoiceRow {
   number: string;
@@ -44,6 +44,7 @@ export class Overview implements OnInit {
 
   activeSubscription = signal<Subscription | null>(null);
   invoices = signal<InvoiceRow[]>([]);
+  dueRawInvoice = signal<InvoiceResponse | null>(null);
   loading = signal(true);
 
   // ── Plan getters ────────────────────────────────────────────
@@ -73,6 +74,18 @@ export class Overview implements OnInit {
 
   get subscriptionActive(): boolean {
     return this.activeSubscription()?.status === 'ACTIVE';
+  }
+
+  get planSpeed(): string {
+    return this.activeSubscription()?.plan?.speed ?? '—';
+  }
+
+  get planMaxDevices(): string {
+    return this.activeSubscription()?.plan?.maxDevices ?? '—';
+  }
+
+  get planOttSupport(): boolean {
+    return this.activeSubscription()?.plan?.ottSupport ?? false;
   }
 
   get subscriptionStartMonth(): string {
@@ -118,6 +131,8 @@ export class Overview implements OnInit {
         const sorted = [...invoices].sort(
           (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
+        const due = invoices.find(inv => inv.status === 'PENDING' || inv.status === 'OVERDUE') ?? null;
+        this.dueRawInvoice.set(due);
         this.invoices.set(sorted.slice(0, 4).map(inv => this.mapInvoice(inv)));
         this.loading.set(false);
       },
@@ -133,6 +148,8 @@ export class Overview implements OnInit {
   viewMyPlan()       { this.router.navigate(['/dashboard/my-plan']); }
   viewAllInvoices()  { this.router.navigate(['/dashboard/invoices']); }
   getMyInvoices()    { this.router.navigate(['/dashboard/invoices']); }
+  payNow()           { this.router.navigate(['/dashboard/pay-bill']); }
+  viewInvoice()      { this.router.navigate(['/dashboard/invoices']); }
 
   private mapInvoice(inv: InvoiceResponse): InvoiceRow {
     const date = new Date(inv.dueDate ?? inv.createdAt);

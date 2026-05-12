@@ -110,6 +110,69 @@ public class BillingController {
     }
 
     /**
+     * POST /api/v1/invoices/{invoiceNumber}/pay
+     * Subscriber pays a pending billing-cycle invoice.
+     * Starts the async payment simulation and returns invoice details for the gateway flow.
+     */
+    @PostMapping("/invoices/{invoiceNumber}/pay")
+    public ResponseEntity<InitiatePlanPaymentResponse> payPendingInvoice(
+            @RequestHeader("X-User-Id") Long userId,
+            @RequestHeader("X-User-Roles") String roles,
+            @PathVariable String invoiceNumber
+    ) {
+        List<String> roleList = parseRoles(roles);
+        if (!hasAnyRole(roleList, "SUBSCRIBER", "ADMIN")) {
+            return ResponseEntity.status(403).body(
+                    InitiatePlanPaymentResponse.builder()
+                            .success(false)
+                            .error("Access denied")
+                            .build()
+            );
+        }
+
+        Invoice invoice = invoiceService.getInvoiceByNumber(invoiceNumber);
+        if (invoice == null) {
+            return ResponseEntity.status(404).body(
+                    InitiatePlanPaymentResponse.builder()
+                            .success(false)
+                            .error("Invoice not found: " + invoiceNumber)
+                            .build()
+            );
+        }
+
+        if (!invoice.getUserId().equals(userId)) {
+            return ResponseEntity.status(403).body(
+                    InitiatePlanPaymentResponse.builder()
+                            .success(false)
+                            .error("Access denied")
+                            .build()
+            );
+        }
+
+        if (invoice.getStatus() != Invoice.InvoiceStatus.PENDING) {
+            return ResponseEntity.badRequest().body(
+                    InitiatePlanPaymentResponse.builder()
+                            .success(false)
+                            .error("Invoice is not in PENDING state (current: " + invoice.getStatus() + ")")
+                            .build()
+            );
+        }
+
+        paymentSimulator.simulatePaymentAsync(invoiceNumber);
+        log.info("Payment simulation started for pending invoice {} by userId={}", invoiceNumber, userId);
+
+        return ResponseEntity.ok(
+                InitiatePlanPaymentResponse.builder()
+                        .success(true)
+                        .message("Payment initiated")
+                        .invoiceNumber(invoice.getInvoiceNumber())
+                        .amount(invoice.getAmount())
+                        .currency(invoice.getCurrency())
+                        .build()
+        );
+    }
+
+    /**
      * GET /api/v1/invoice/{invoiceNumber}/status
      * Frontend polls this to track payment progress.
      * Maps invoice status → PROCESSING / SUCCESS / FAILED.

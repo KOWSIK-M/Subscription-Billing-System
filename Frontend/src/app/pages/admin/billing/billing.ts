@@ -31,7 +31,7 @@ export class AdminBilling implements OnInit {
 
   triggerForSubscription(sub: Subscription) {
     this.triggerBusy.set(sub.id);
-    this.billingService.triggerBilling({ subscriptionId: sub.id, provider: 'MOCK' }).subscribe({
+    this.billingService.triggerBilling({ subscriptionId: sub.id, provider: 'UPI' }).subscribe({
       next: res => {
         this.triggerBusy.set(null);
         const msg = res.success ? `Billing triggered for subscription #${sub.id}.` : (res.error ?? 'Billing failed.');

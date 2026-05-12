@@ -169,6 +169,10 @@
 }
 .stat-card .value small { font-size: 16px; font-weight: 500; color: var(--body); }
 .stat-card .sub { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: var(--font-mono); }
+.stat-card .ico.muted-ico { background: var(--surface-2, #F5F2EF); color: var(--muted); }
+.stat-card .value.plan-value { font-size: 22px; letter-spacing: -0.01em; }
+.stat-card .value.ott-yes { color: var(--teal); }
+.stat-card .value.ott-no  { color: var(--muted); }
 
 .chart-card { padding: 24px; }
 .chart {

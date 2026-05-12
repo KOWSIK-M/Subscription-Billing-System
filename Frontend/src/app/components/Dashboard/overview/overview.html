@@ -4,17 +4,10 @@
     <div class="sub">Here's a snapshot of your Signal connection — {{ todayString }}.</div>
   </div>
   <div class="actions">
-    <button class="btn btn-ghost">
+    <button class="btn btn-teal" (click)="payNow()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="23 4 23 10 17 10"/>
-        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-      </svg>
-      Run speed test
-    </button>
-    <button class="btn btn-teal">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
       </svg>
       Pay bill
     </button>
@@ -56,8 +49,8 @@
         </div>
       }
       <div class="right">
-        <button class="btn btn-bronze">Pay now →</button>
-        <button class="btn btn-on-dark">View invoice</button>
+        <button class="btn btn-bronze" (click)="payNow()">Pay now →</button>
+        <button class="btn btn-on-dark" (click)="viewInvoice()">View invoice</button>
       </div>
     </div>
   </section>
@@ -96,52 +89,41 @@
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
         </svg>
       </div>
-      <span class="trend">
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="18 15 12 9 6 15"/>
-        </svg>
-        12%
-      </span>
+      <span class="trend">Plan speed</span>
     </div>
-    <div class="label">Current speed</div>
-    <div class="value">142<small> Mbps</small></div>
-    <div class="sub">Tested · 2 min ago</div>
+    <div class="label">Connection speed</div>
+    <div class="value plan-value">{{ planSpeed }}</div>
+    <div class="sub">As per your current plan</div>
   </div>
 
   <div class="stat-card reveal">
     <div class="head">
-      <div class="ico bronze">
+      <div class="ico" [class.bronze]="planOttSupport" [class.muted-ico]="!planOttSupport">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-          <path d="M3 5c0 1.66 4 3 9 3s9-1.34 9-3-4-3-9-3-9 1.34-9 3z"/>
+          <polygon points="23 7 16 12 23 17 23 7"/>
+          <rect x="1" y="5" width="15" height="14" rx="2"/>
         </svg>
       </div>
-      <span class="trend down">
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-        8%
-      </span>
+      <span class="trend" [class.down]="!planOttSupport">{{ planOttSupport ? 'Included' : 'Not included' }}</span>
     </div>
-    <div class="label">Data this month</div>
-    <div class="value">428<small> GB</small></div>
-    <div class="sub">of unlimited · 19 days left</div>
+    <div class="label">OTT support</div>
+    <div class="value plan-value" [class.ott-yes]="planOttSupport" [class.ott-no]="!planOttSupport">{{ planOttSupport ? 'Yes' : 'No' }}</div>
+    <div class="sub">{{ planOttSupport ? 'Streaming add-ons included' : 'Upgrade to unlock OTT' }}</div>
   </div>
 
   <div class="stat-card reveal">
     <div class="head">
       <div class="ico">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-          <line x1="8" y1="12" x2="16" y2="12"/>
+          <rect x="5" y="2" width="14" height="20" rx="2"/>
+          <line x1="12" y1="18" x2="12.01" y2="18"/>
         </svg>
       </div>
-      <span class="trend">Online</span>
+      <span class="trend">Plan limit</span>
     </div>
-    <div class="label">Connected devices</div>
-    <div class="value">12</div>
-    <div class="sub">3 idle · 9 active</div>
+    <div class="label">Max devices</div>
+    <div class="value plan-value">{{ planMaxDevices }}</div>
+    <div class="sub">Allowed on your plan</div>
   </div>
 </div>
 

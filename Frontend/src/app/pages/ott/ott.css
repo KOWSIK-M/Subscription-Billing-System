@@ -1,0 +1,95 @@
+.page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:28px; }
+.page-head h1 { font-size:clamp(26px,3vw,34px); font-weight:500; letter-spacing:-0.02em; }
+.page-head h1 em { font-style:italic; font-weight:400; color:var(--teal); }
+.page-head .sub { font-size:14px; color:var(--muted); margin-top:6px; }
+
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 20px; border-radius:10px; font-size:14px; font-weight:600; font-family:inherit; border:1px solid transparent; cursor:pointer; transition:all .2s var(--ease); }
+.btn-teal  { background:var(--teal); color:var(--on-teal); }
+.btn-teal:hover  { background:var(--teal-deep); }
+.btn-ghost { background:var(--surface); color:var(--text); border-color:var(--border); }
+.btn-ghost:hover { border-color:var(--text); }
+
+.empty-state { padding:60px 24px; text-align:center; font-size:14px; color:var(--muted); }
+
+.empty-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:18px;
+  padding:60px 32px; text-align:center; max-width:440px; margin:0 auto;
+}
+.empty-icon { width:64px; height:64px; border-radius:50%; background:var(--teal-tint); color:var(--teal); display:grid; place-items:center; margin:0 auto 18px; }
+.empty-icon.muted { background:var(--surface-2,#F5F2EF); color:var(--muted); }
+.empty-card h3 { font-size:18px; font-weight:600; margin-bottom:8px; }
+.empty-card p  { font-size:14px; color:var(--muted); margin-bottom:24px; line-height:1.5; }
+
+/* OTT hero banner */
+.ott-hero {
+  display:flex; align-items:center; gap:24px;
+  background:linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+  color:var(--on-teal); border-radius:20px; padding:28px 32px; margin-bottom:24px;
+}
+.ott-hero-icon {
+  width:72px; height:72px; border-radius:18px;
+  background:rgba(255,255,255,0.15); display:grid; place-items:center; flex-shrink:0;
+}
+.ott-hero-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; opacity:0.7; margin-bottom:6px; }
+.ott-hero h2 { font-size:clamp(20px,2.5vw,26px); font-weight:600; margin-bottom:8px; }
+.ott-hero p  { font-size:14px; opacity:0.85; line-height:1.5; }
+.ott-hero p strong { font-weight:700; }
+@media (max-width:600px) { .ott-hero { flex-direction:column; text-align:center; } }
+
+/* Benefits grid */
+.benefits-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-bottom:20px; }
+
+.benefit-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:16px;
+  padding:22px; position:relative; transition:box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+.benefit-card:hover { box-shadow:0 8px 24px rgba(20,27,30,0.07); transform:translateY(-2px); }
+.benefit-icon {
+  width:44px; height:44px; border-radius:12px;
+  background:var(--teal-tint); color:var(--teal);
+  display:grid; place-items:center; margin-bottom:14px;
+}
+.benefit-icon.muted { background:var(--surface-2,#F5F2EF); color:var(--muted); }
+.benefit-card h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:6px; }
+.benefit-card p  { font-size:13px; color:var(--muted); line-height:1.5; }
+
+/* Locked state */
+.benefit-card.locked { opacity:0.55; }
+.lock-badge {
+  position:absolute; top:14px; right:14px;
+  width:22px; height:22px; border-radius:6px;
+  background:var(--surface-2,#F5F2EF); color:var(--muted);
+  display:grid; place-items:center;
+}
+
+.note {
+  display:flex; align-items:flex-start; gap:8px;
+  font-size:12px; color:var(--muted); line-height:1.6;
+  padding:14px 18px; background:var(--surface); border:1px solid var(--border); border-radius:12px;
+}
+.note svg { flex-shrink:0; margin-top:1px; }
+
+/* No-OTT card */
+.no-ott-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:18px;
+  padding:36px; text-align:center; max-width:500px; margin:0 auto 28px;
+}
+.no-ott-icon {
+  width:64px; height:64px; border-radius:50%;
+  background:var(--surface-2,#F5F2EF); color:var(--muted);
+  display:grid; place-items:center; margin:0 auto 18px;
+}
+.no-ott-card h3 { font-size:18px; font-weight:500; margin-bottom:10px; }
+.no-ott-card h3 em { font-style:italic; color:var(--teal); font-weight:400; }
+.no-ott-card p  { font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:24px; }
+.no-ott-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+.ott-preview { margin-top:8px; }
+.preview-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:14px; }
+.muted-grid .benefit-card { pointer-events:none; }
+
+.reveal { animation:reveal .5s var(--ease) both; }
+.reveal:nth-child(2) { animation-delay:.05s; }
+.reveal:nth-child(3) { animation-delay:.1s; }
+.reveal:nth-child(4) { animation-delay:.15s; }
+@keyframes reveal { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
