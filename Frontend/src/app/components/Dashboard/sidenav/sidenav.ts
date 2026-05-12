@@ -34,8 +34,7 @@ export class Sidenav {
       title: 'Overview',
       links: [
         { label: 'Dashboard',        path: '/dashboard/overview',        icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
-        { label: 'My plan',          path: '/dashboard/my-plan',         icon: 'M22 11.08V12a10 10 0 1 1-5.93-9.14' },
-        { label: 'Usage',            path: '/dashboard/usage',           icon: 'M22 12h-4l-3 9L9 3l-3 9H2' }
+        { label: 'My plan',          path: '/dashboard/my-plan',         icon: 'M22 11.08V12a10 10 0 1 1-5.93-9.14' }
       ]
     },
     {

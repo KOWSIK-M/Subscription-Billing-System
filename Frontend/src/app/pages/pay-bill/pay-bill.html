@@ -1,0 +1,122 @@
+<div class="page-head">
+  <div>
+    <h1>Pay <em>bill</em>.</h1>
+    <div class="sub">Review your outstanding invoice and complete the payment.</div>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="empty-state">Loading invoice…</div>
+} @else if (!dueInvoice()) {
+  <div class="empty-card">
+    <div class="empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+    </div>
+    <h3>All paid up!</h3>
+    <p>You have no outstanding invoices at the moment.</p>
+    <button class="btn btn-teal" (click)="cancel()">Back to dashboard</button>
+  </div>
+} @else {
+  <div class="pay-layout">
+    <!-- Invoice summary -->
+    <section class="card invoice-card reveal">
+      <div class="inv-header">
+        <div>
+          <div class="inv-label">Invoice</div>
+          <div class="inv-number">{{ dueInvoice()!.invoiceNumber }}</div>
+        </div>
+        <span class="status-chip" [class.overdue]="dueInvoice()!.status === 'OVERDUE'">
+          {{ dueInvoice()!.status }}
+        </span>
+      </div>
+
+      <div class="inv-amount">
+        {{ formatAmount(dueInvoice()!.amount) }}
+      </div>
+
+      <div class="inv-meta">
+        <div class="meta-row">
+          <span class="meta-key">Due date</span>
+          <span class="meta-val">{{ formatDate(dueInvoice()!.dueDate) }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Currency</span>
+          <span class="meta-val">{{ dueInvoice()!.currency }}</span>
+        </div>
+      </div>
+
+      @if (dueInvoice()!.lineItems?.length) {
+        <div class="line-items">
+          <div class="li-head">Breakdown</div>
+          @for (item of dueInvoice()!.lineItems; track item.description) {
+            <div class="li-row">
+              <span>{{ item.description }}</span>
+              <span class="li-amt">₹{{ (+item.amount).toFixed(2) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Payment method selection -->
+    <section class="card provider-card reveal">
+      <h3 class="provider-title">Choose payment method</h3>
+
+      <div class="provider-options">
+        <button class="provider-btn" [class.selected]="provider() === 'UPI'" (click)="selectProvider('UPI')">
+          <div class="provider-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+              <line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+          </div>
+          <div>
+            <div class="provider-name">UPI</div>
+            <div class="provider-desc">Pay via any UPI app</div>
+          </div>
+          @if (provider() === 'UPI') {
+            <div class="check">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+          }
+        </button>
+
+        <button class="provider-btn" [class.selected]="provider() === 'NETBANKING'" (click)="selectProvider('NETBANKING')">
+          <div class="provider-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div>
+            <div class="provider-name">Net Banking</div>
+            <div class="provider-desc">Pay via your bank account</div>
+          </div>
+          @if (provider() === 'NETBANKING') {
+            <div class="check">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+          }
+        </button>
+      </div>
+
+      @if (error()) {
+        <div class="error-banner">{{ error() }}</div>
+      }
+
+      <div class="pay-footer">
+        <button class="btn btn-ghost" (click)="cancel()" [disabled]="paying()">Cancel</button>
+        <button class="btn btn-teal" (click)="pay()" [disabled]="paying()">
+          {{ paying() ? 'Processing…' : 'Pay ' + formatAmount(dueInvoice()!.amount) }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

@@ -32,4 +32,9 @@ export class BillingService {
   initiateForPlan(request: InitiatePlanPaymentRequest): Observable<InitiatePlanPaymentResponse> {
     return this.http.post<InitiatePlanPaymentResponse>(`${this.baseUrl}/initiate-for-plan`, request);
   }
+
+  // Subscriber: pay a pending billing-cycle invoice
+  payPendingInvoice(invoiceNumber: string): Observable<InitiatePlanPaymentResponse> {
+    return this.http.post<InitiatePlanPaymentResponse>(`${this.baseUrl}/invoices/${invoiceNumber}/pay`, {});
+  }
 }

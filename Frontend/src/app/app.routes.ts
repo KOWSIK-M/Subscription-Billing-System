@@ -21,6 +21,9 @@ import { AdminPlans } from './pages/admin/plans/plans';
 import { AdminBilling } from './pages/admin/billing/billing';
 import { Invoices } from './pages/invoices/invoices';
 import { PaymentGateway } from './pages/payment-gateway/payment-gateway';
+import { PayBill } from './pages/pay-bill/pay-bill';
+import { PaymentMethods } from './pages/payment-methods/payment-methods';
+import { OttAddons } from './pages/ott/ott';
 
 export const routes: Routes = [
   // Public — redirect to dashboard if already logged in
@@ -50,6 +53,9 @@ export const routes: Routes = [
       { path: 'payment-gateway',    component: PaymentGateway },
       { path: 'payment-processing', component: PaymentProcessing },
       { path: 'invoices',           component: Invoices },
+      { path: 'pay-bill',           component: PayBill },
+      { path: 'payment-methods',    component: PaymentMethods },
+      { path: 'ott',                component: OttAddons },
 
       // Admin-only routes — double-guarded (authGuard on parent + adminGuard here)
       {

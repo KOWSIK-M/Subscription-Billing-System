@@ -1,0 +1,83 @@
+<div class="page-head">
+  <div>
+    <h1>Payment <em>methods</em>.</h1>
+    <div class="sub">Set your default payment method for billing cycles.</div>
+  </div>
+</div>
+
+<div class="pm-layout">
+  <section class="card reveal">
+    <h3 class="section-title">Default payment method</h3>
+    <p class="section-desc">This preference will be used when your billing cycle renews automatically.</p>
+
+    <div class="provider-tabs">
+      <button class="tab-btn" [class.active]="provider() === 'UPI'" (click)="selectProvider('UPI')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        UPI
+      </button>
+      <button class="tab-btn" [class.active]="provider() === 'NETBANKING'" (click)="selectProvider('NETBANKING')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+        Net Banking
+      </button>
+    </div>
+
+    @if (provider() === 'UPI') {
+      <div class="form-section">
+        <label class="field-label">UPI ID</label>
+        <input
+          class="field-input"
+          type="text"
+          placeholder="yourname@upi"
+          [(ngModel)]="upiIdValue"
+        />
+        <span class="field-hint">e.g. phone@ybl, name@oksbi</span>
+      </div>
+    } @else {
+      <div class="form-section">
+        <label class="field-label">Preferred bank</label>
+        <select class="field-input" [(ngModel)]="bankValue">
+          <option value="">Select your bank</option>
+          @for (b of banks; track b.id) {
+            <option [value]="b.id">{{ b.name }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (saved()) {
+      <div class="success-banner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Payment preference saved.
+      </div>
+    }
+
+    <div class="form-footer">
+      <button class="btn btn-teal" (click)="save()">Save preference</button>
+    </div>
+  </section>
+
+  <section class="card info-card reveal">
+    <div class="info-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <h4>How this works</h4>
+    <ul class="info-list">
+      <li>Your saved preference is stored locally on this device.</li>
+      <li>When a billing cycle is due, you can pay using your preferred method from the Pay Bill page.</li>
+      <li>You can always choose a different method at checkout.</li>
+      <li>UPI payments are processed instantly; Net Banking may take a few minutes.</li>
+    </ul>
+  </section>
+</div>
