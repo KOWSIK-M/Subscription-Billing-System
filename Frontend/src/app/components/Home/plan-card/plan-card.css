@@ -2,19 +2,62 @@
   background: var(--surface);
   border-radius: 26px;
   padding: 36px 32px;
-  transition: transform .35s var(--ease);
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1),
+              box-shadow .45s cubic-bezier(.2, .8, .2, 1);
   position: relative;
   display: flex; flex-direction: column;
   height: 100%;
+  transform-style: preserve-3d;
+  transform: perspective(1200px) rotateX(0) rotateY(0) translateY(0);
+  will-change: transform;
 }
-.plan:hover { transform: translateY(-4px); }
+.plan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 40%);
+  opacity: 0;
+  transition: opacity .45s var(--ease);
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+.plan > * { transform: translateZ(0); }
+.plan .plan-badge,
+.plan .plan-name,
+.plan .plan-speed,
+.plan .plan-price,
+.plan .btn { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+
+.plan:hover {
+  transform: perspective(1200px) rotateX(6deg) rotateY(-8deg) translateY(-10px) scale(1.015);
+  box-shadow:
+    -20px 30px 60px rgba(20, 27, 30, 0.18),
+    0 8px 20px rgba(20, 27, 30, 0.08);
+}
+.plan:hover::before { opacity: 1; }
+.plan:hover .plan-badge { transform: translateX(-50%) translateZ(60px); }
+.plan:hover .plan-speed { transform: translateZ(40px); }
+.plan:hover .plan-price { transform: translateZ(30px); }
+.plan:hover .btn { transform: translateZ(25px); }
+
+.plans-grid > *:nth-child(odd) .plan:hover {
+  transform: perspective(1200px) rotateX(6deg) rotateY(8deg) translateY(-10px) scale(1.015);
+  box-shadow:
+    20px 30px 60px rgba(20, 27, 30, 0.18),
+    0 8px 20px rgba(20, 27, 30, 0.08);
+}
+
 .plan.featured {
   background: var(--teal);
   color: var(--on-teal);
-  transform: translateY(-8px);
+  transform: perspective(1200px) translateY(-8px);
   box-shadow: 0 24px 56px rgba(20,27,30,.18);
 }
-.plan.featured:hover { transform: translateY(-12px); }
+.plan.featured:hover {
+  transform: perspective(1200px) rotateX(6deg) rotateY(0) translateY(-16px) scale(1.02);
+  box-shadow: 0 36px 70px rgba(20, 27, 30, 0.28);
+}
 
 .plan-badge {
   position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
