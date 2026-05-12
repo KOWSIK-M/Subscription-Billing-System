@@ -1,0 +1,50 @@
+<div class="page-head">
+  <div>
+    <h1>My <em>invoices</em>.</h1>
+    <div class="sub">Download or review your billing history.</div>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="empty-state">Loading invoices…</div>
+} @else if (error()) {
+  <div class="empty-state err">{{ error() }}</div>
+} @else if (invoices().length === 0) {
+  <div class="empty-state">No invoices yet. They'll appear here after your first payment.</div>
+} @else {
+  <div class="invoice-list">
+    @for (inv of invoices(); track inv.id) {
+      <div class="invoice-card reveal">
+        <div class="invoice-left">
+          <div class="invoice-number">{{ inv.invoiceNumber }}</div>
+          <div class="invoice-meta">
+            <span>{{ inv.createdAt | date:'d MMM yyyy' }}</span>
+            <span class="dot">·</span>
+            <span>Due {{ inv.dueDate | date:'d MMM yyyy' }}</span>
+            <span class="dot">·</span>
+            <span>{{ inv.currency }}</span>
+          </div>
+          <div class="line-items">
+            @for (li of inv.lineItems; track li.description) {
+              <div class="line-item">
+                <span>{{ li.description }}</span>
+                <span>{{ inv.currency }} {{ li.amount | number:'1.2-2' }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="invoice-right">
+          <div class="invoice-amount">{{ inv.currency }} {{ inv.amount | number:'1.2-2' }}</div>
+          <span [class]="'badge ' + statusClass(inv.status)">{{ inv.status }}</span>
+          <button class="btn-download" (click)="downloadInvoice(inv)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

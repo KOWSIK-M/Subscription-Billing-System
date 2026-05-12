@@ -1,0 +1,22 @@
+.stats {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0;
+  background: var(--bg);
+}
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: center; }
+.stats-item { text-align: center; }
+.stats-item .v {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(32px, 4vw, 44px);
+  color: var(--bronze);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.stats-item .k {
+  margin-top: 6px;
+  font-size: 13px; color: var(--muted);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+@media (max-width: 720px) { .stats-grid { grid-template-columns: 1fr; gap: 28px; } }

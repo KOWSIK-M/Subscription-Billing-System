@@ -1,0 +1,115 @@
+.sidenav {
+  position: fixed;
+  top: var(--header-h); left: 0; bottom: 0;
+  width: var(--nav-w);
+  background: var(--slate-2);
+  border-right: 1px solid var(--border-dark);
+  color: var(--on-dark);
+  transform: translateX(-100%);
+  transition: transform .35s var(--ease);
+  z-index: 90;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.sidenav.open { transform: translateX(0); }
+
+.sidenav-section { padding: 22px 14px 6px; }
+.sidenav-label {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted);
+  padding: 0 10px 10px;
+}
+
+.sidenav a, .sidenav button {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px; font-weight: 500;
+  color: var(--on-dark);
+  margin-bottom: 2px;
+  transition: background .2s var(--ease), color .2s var(--ease);
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+.sidenav a:hover, .sidenav button:hover { background: rgba(211,195,185,0.06); }
+.sidenav a.active { background: var(--teal); color: var(--on-teal); }
+.sidenav a.active svg { color: var(--on-teal); }
+.sidenav svg { color: var(--muted); flex-shrink: 0; transition: color .2s var(--ease); width: 18px; height: 18px; }
+.sidenav a:hover svg, .sidenav button:hover svg { color: var(--on-dark); }
+
+.sidenav .badge {
+  margin-left: auto;
+  background: var(--bronze); color: var(--on-bronze);
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+.sidenav a.active .badge { background: var(--on-teal); color: var(--teal); }
+
+.sidenav-footer {
+  margin-top: auto;
+  padding: 16px 14px 20px;
+  border-top: 1px solid var(--border-dark);
+}
+.sidenav-upgrade {
+  background: linear-gradient(160deg, var(--teal) 0%, var(--teal-deep) 100%);
+  padding: 16px;
+  border-radius: 14px;
+  color: var(--on-teal);
+}
+.sidenav-upgrade .small {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bronze);
+  margin-bottom: 6px;
+}
+.sidenav-upgrade h4 {
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 600;
+  color: var(--on-teal);
+  margin-bottom: 4px;
+}
+.sidenav-upgrade p {
+  font-size: 12px;
+  color: rgba(211,195,185,0.7);
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+.sidenav-upgrade button {
+  background: var(--bronze);
+  color: var(--on-bronze);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  width: 100%;
+  margin: 0;
+  justify-content: center;
+}
+.sidenav-upgrade button:hover { background: #9d7450; }
+
+.sidenav-admin-badge {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: rgba(32,178,134,0.08);
+  border: 1px solid rgba(32,178,134,0.2);
+  border-radius: 14px;
+}
+.admin-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--teal); color: var(--on-teal);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.admin-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--teal);
+}
+.admin-user {
+  font-size: 13px; font-weight: 600; color: var(--on-dark);
+  margin-top: 2px;
+}

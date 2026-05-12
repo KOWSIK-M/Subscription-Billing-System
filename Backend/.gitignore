@@ -1,0 +1,32 @@
+# ---- Build outputs ----
+**/target/
+**/build/
+
+# ---- IDE files ----
+**/.idea/
+**/.vscode/
+**/*.iml
+**/.project
+**/.classpath
+**/.settings/
+
+# ---- OS files ----
+.DS_Store
+Thumbs.db
+
+# ---- Logs ----
+**/*.log
+
+# ---- Environment / Secrets ----
+**/.env
+**/application-prod.properties
+**/application-staging.properties
+
+# ---- Compiled files ----
+**/*.class
+**/*.jar
+**/*.war
+
+AGENTS.md
+
+.metadata

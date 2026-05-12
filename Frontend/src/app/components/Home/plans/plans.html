@@ -1,0 +1,43 @@
+<section class="section" id="plans">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="pill">Plans</span>
+      <h2>Pick a tier. Pay how you <em>like</em>.</h2>
+      <p>Three tiers for both home and office. Switch anytime — upgrades apply immediately, downgrades start next cycle.</p>
+    </div>
+
+    <div class="controls">
+      <div class="toggle-group" aria-label="Plan category">
+        <button [class.active]="category === 'home'" (click)="setCategory('home')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          Home
+        </button>
+        <button [class.active]="category === 'office'" (click)="setCategory('office')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 21V9h6v12"/>
+            <line x1="9" y1="9" x2="15" y2="9"/>
+          </svg>
+          Office
+        </button>
+      </div>
+
+      <div class="cycle-row">
+        <div class="toggle-group" aria-label="Billing cycle">
+          <button [class.active]="cycle === 'monthly'" (click)="setCycle('monthly')">Monthly</button>
+          <button [class.active]="cycle === 'yearly'" (click)="setCycle('yearly')">Yearly</button>
+        </div>
+        <span class="save-badge" [class.show]="cycle === 'yearly'">Save 16% · 2 months free</span>
+      </div>
+    </div>
+
+    <div class="plans-grid">
+      @for (plan of currentPlans; track plan.name) {
+        <app-plan-card [plan]="plan" [cycle]="cycle"></app-plan-card>
+      }
+    </div>
+  </div>
+</section>

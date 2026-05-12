@@ -1,0 +1,208 @@
+<div class="page-head">
+  <div>
+    <h1>Good morning, <em>{{ userName }}</em>.</h1>
+    <div class="sub">Here's a snapshot of your Signal connection — {{ todayString }}.</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      Run speed test
+    </button>
+    <button class="btn btn-teal">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Pay bill
+    </button>
+  </div>
+</div>
+
+<!-- TOP: bill hero + current plan -->
+<div class="grid grid-top">
+  <section class="bill-hero reveal">
+    <div class="bill-hero-inner">
+      @if (currentDueInvoice) {
+        <div>
+          <div class="small">Current bill · Due {{ nextBillingDate }}</div>
+          <h2>{{ currentDueInvoice.amount }}<small>.00</small></h2>
+          <div class="due">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Due {{ nextBillingDate }} · auto-pay enabled
+          </div>
+        </div>
+      } @else if (loading()) {
+        <div>
+          <div class="small">Loading billing info…</div>
+          <h2>—</h2>
+        </div>
+      } @else {
+        <div>
+          <div class="small">No outstanding bills</div>
+          <h2>₹0<small>.00</small></h2>
+          <div class="due">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            All paid up
+          </div>
+        </div>
+      }
+      <div class="right">
+        <button class="btn btn-bronze">Pay now →</button>
+        <button class="btn btn-on-dark">View invoice</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="plan-card reveal">
+    @if (activeSubscription()) {
+      <div class="ribbon">{{ subscriptionActive ? 'Active' : activeSubscription()!.status }}</div>
+      <div class="label">Current plan</div>
+      <h3>{{ planName }}</h3>
+      <div class="meta">{{ planMeta }}</div>
+      <div class="speed">{{ planPrice }}<small> / mo</small></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Since</div><div class="v">{{ subscriptionStartMonth }}</div></div>
+        <div class="stat"><div class="k">Next bill</div><div class="v">{{ nextBillingDate }}</div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-teal" (click)="upgradePlan()">Upgrade plan →</button>
+        <button class="btn btn-ghost" (click)="viewMyPlan()">My plan</button>
+      </div>
+    } @else if (loading()) {
+      <div class="label">Loading plan…</div>
+    } @else {
+      <div class="label">No active plan</div>
+      <p style="font-size:13px;color:var(--muted);margin:8px 0 16px;">You don't have an active subscription.</p>
+      <button class="btn btn-teal" (click)="browsePlans()">Browse plans →</button>
+    }
+  </aside>
+</div>
+
+<!-- MID: 3 stat cards -->
+<div class="grid grid-mid">
+  <div class="stat-card reveal">
+    <div class="head">
+      <div class="ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <span class="trend">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+        12%
+      </span>
+    </div>
+    <div class="label">Current speed</div>
+    <div class="value">142<small> Mbps</small></div>
+    <div class="sub">Tested · 2 min ago</div>
+  </div>
+
+  <div class="stat-card reveal">
+    <div class="head">
+      <div class="ico bronze">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          <path d="M3 5c0 1.66 4 3 9 3s9-1.34 9-3-4-3-9-3-9 1.34-9 3z"/>
+        </svg>
+      </div>
+      <span class="trend down">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+        8%
+      </span>
+    </div>
+    <div class="label">Data this month</div>
+    <div class="value">428<small> GB</small></div>
+    <div class="sub">of unlimited · 19 days left</div>
+  </div>
+
+  <div class="stat-card reveal">
+    <div class="head">
+      <div class="ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+      </div>
+      <span class="trend">Online</span>
+    </div>
+    <div class="label">Connected devices</div>
+    <div class="value">12</div>
+    <div class="sub">3 idle · 9 active</div>
+  </div>
+</div>
+
+<!-- BOTTOM: chart + invoices -->
+<div class="grid grid-bottom">
+  <section class="card chart-card reveal">
+    <div class="card-head">
+      <div>
+        <h3>Daily data usage</h3>
+        <div class="card-sub">Last 7 days · in GB</div>
+      </div>
+      <button class="more">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1"/>
+          <circle cx="19" cy="12" r="1"/>
+          <circle cx="5" cy="12" r="1"/>
+        </svg>
+      </button>
+    </div>
+    <div class="chart">
+      @for (bar of usageBars; track bar.label) {
+        <div class="bar" [class.active]="bar.active" [style.height.%]="bar.height" [attr.data-label]="bar.label"></div>
+      }
+    </div>
+    <div class="chart-foot">
+      <span>Weekly total · <strong>148.3 GB</strong></span>
+      <span>Daily avg · <strong>21.2 GB</strong></span>
+    </div>
+  </section>
+
+  <section class="card invoices reveal">
+    <div class="head">
+      <h3>Recent invoices</h3>
+      <a (click)="viewAllInvoices()" style="cursor:pointer">View all →</a>
+    </div>
+
+    @if (loading()) {
+      <div class="invoice-row"><div class="meta"><div class="desc">Loading invoices…</div></div></div>
+    } @else if (invoices().length === 0) {
+      <div class="invoice-row"><div class="meta"><div class="desc">No invoices yet.</div></div></div>
+    } @else {
+      @for (inv of invoices(); track inv.number) {
+        <div class="invoice-row">
+          <div class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div class="meta">
+            <div class="num">{{ inv.number }} · {{ inv.date }}</div>
+            <div class="desc">{{ inv.description }}</div>
+          </div>
+          <div class="amt">
+            {{ inv.amount }}
+            <span class="status" [class.paid]="inv.status === 'paid'" [class.due]="inv.status === 'due'" [class.overdue]="inv.status === 'overdue'">
+              {{ inv.status }}
+            </span>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</div>

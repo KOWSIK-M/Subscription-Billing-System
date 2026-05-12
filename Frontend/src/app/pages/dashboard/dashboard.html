@@ -1,0 +1,14 @@
+<div class="shell" [class.nav-open]="navOpen()">
+  <app-topbar (toggleNav)="toggleNav()"></app-topbar>
+
+  <app-sidenav [open]="navOpen()" (linkClicked)="closeNav()"></app-sidenav>
+
+  <div class="nav-backdrop" (click)="closeNav()"></div>
+
+  <main class="main">
+    <div class="main-inner">
+      <!-- ↓↓↓ THIS is the dynamic middle ↓↓↓ -->
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

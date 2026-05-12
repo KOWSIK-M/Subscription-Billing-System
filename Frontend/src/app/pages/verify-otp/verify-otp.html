@@ -1,0 +1,91 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <a routerLink="/" class="logo">
+      <span class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20"/>
+        </svg>
+      </span>
+      Signal
+    </a>
+
+    <h1>Check your <em>email</em>.</h1>
+    <p class="sub">
+      We sent a 6-digit code to <strong>{{ email() }}</strong>.<br>
+      Enter it below — it expires in 10 minutes.
+    </p>
+
+    @if (errorMessage()) {
+      <div class="alert error">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ errorMessage() }}
+      </div>
+    }
+
+    @if (successMessage()) {
+      <div class="alert success">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        {{ successMessage() }}
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="field">
+        <label for="otp">One-time code</label>
+        <input
+          id="otp"
+          type="text"
+          inputmode="numeric"
+          formControlName="otp"
+          placeholder="000000"
+          maxlength="6"
+          autocomplete="one-time-code"
+          class="otp-input"
+          [class.invalid]="otp.invalid && otp.touched"
+        />
+        @if (otp.invalid && otp.touched) {
+          <span class="error-text">
+            @if (otp.errors?.['required']) { Code is required. }
+            @else if (otp.errors?.['pattern']) { Enter the 6-digit code from your email. }
+          </span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-teal btn-block" [disabled]="loading()">
+        @if (loading()) {
+          <span class="spinner"></span> Verifying…
+        } @else {
+          Verify code
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        }
+      </button>
+    </form>
+
+    <div class="resend-row">
+      Didn't get it?
+      @if (resendCooldown() > 0) {
+        <span class="resend-wait">Resend in {{ resendCooldown() }}s</span>
+      } @else {
+        <button class="resend-btn" (click)="resendOtp()" [disabled]="resendLoading()">
+          {{ resendLoading() ? 'Sending…' : 'Resend code' }}
+        </button>
+      }
+    </div>
+
+    <div class="footer-link">
+      Wrong email? <a routerLink="/forgot-password">Go back</a>
+    </div>
+  </div>
+</div>

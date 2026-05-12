@@ -1,0 +1,38 @@
+<article class="plan" [class.featured]="plan.featured">
+  @if (plan.badge) {
+    <span class="plan-badge">{{ plan.badge }}</span>
+  }
+  <div class="plan-name">{{ plan.name }}</div>
+  <p class="plan-tagline">{{ plan.tagline }}</p>
+
+  <div class="plan-speed">
+    {{ plan.speed }}<span class="unit"> {{ plan.unit }}</span>
+  </div>
+  <div class="plan-data">{{ plan.data }}</div>
+
+  <div class="plan-price">
+    <span class="currency">₹</span>
+    <span class="num">{{ displayPrice }}</span>
+    <span class="per">{{ priceSuffix }}</span>
+  </div>
+  <div class="plan-price-sub">{{ priceSubtext }}</div>
+
+  <ul class="plan-features">
+    @for (feature of plan.features; track feature) {
+      <li>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        {{ feature }}
+      </li>
+    }
+  </ul>
+
+  <a routerLink="/register"
+  [queryParams]="{ plan: plan.name.toLowerCase() }"
+  class="btn"
+  [class.btn-bronze]="plan.featured"
+  [class.btn-ghost]="!plan.featured">
+  Choose {{ plan.name }}
+</a>
+</article>

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\2485787\\\\OneDrive - Cognizant\\\\Desktop\\\\Proj\" -Recurse -Directory)",
+      "Bash(Select-Object FullName)",
+      "Bash(Sort-Object FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\2485787\\\\OneDrive - Cognizant\\\\Desktop\\\\Proj\\\\SubscriptionBillingSystem_MICROSERVICES-2486086\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\2485787\\\\OneDrive - Cognizant\\\\Desktop\\\\Proj\\\\SBS_FRONTEND-main\\\\src\" -Recurse -Directory)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\2485787\\\\OneDrive - Cognizant\\\\Desktop\\\\Proj\" -Recurse -Filter \"*.java\")"
+    ]
+  }
+}

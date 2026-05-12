@@ -1,0 +1,100 @@
+<div class="page-head">
+  <div>
+    <h1>Billing <em>operations</em>.</h1>
+    <div class="sub">Trigger billing cycles and monitor subscriptions due today.</div>
+  </div>
+  <div class="actions">
+    <div class="count-chip">{{ dueToday().length }} due today</div>
+  </div>
+</div>
+
+@if (toast()) {
+  <div class="toast" [class.ok]="toast()!.type === 'ok'" [class.err]="toast()!.type === 'err'">
+    {{ toast()!.msg }}
+  </div>
+}
+
+<div class="billing-grid">
+
+  <!-- Manual trigger form -->
+  <section class="card reveal">
+    <div class="card-head">
+      <div>
+        <h3>Manual billing trigger</h3>
+        <div class="card-sub">Force-process a subscription immediately</div>
+      </div>
+    </div>
+    <form [formGroup]="manualForm" (ngSubmit)="submitManual()" novalidate class="trigger-form">
+      <div class="field">
+        <label>Subscription ID</label>
+        <input type="number" formControlName="subscriptionId" placeholder="e.g. 42"
+               [class.invalid]="manualForm.controls.subscriptionId.invalid && manualForm.controls.subscriptionId.touched"/>
+        @if (manualForm.controls.subscriptionId.invalid && manualForm.controls.subscriptionId.touched) {
+          <span class="error-text">Enter a valid subscription ID.</span>
+        }
+      </div>
+      <div class="field">
+        <label>Payment provider</label>
+        <select formControlName="provider">
+          <option value="MOCK">MOCK</option>
+          <option value="STRIPE">STRIPE</option>
+          <option value="RAZORPAY">RAZORPAY</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-teal" [disabled]="triggerBusy() !== null">
+        @if (triggerBusy() !== null) {
+          <span class="spinner"></span> Triggering…
+        } @else {
+          Trigger billing
+        }
+      </button>
+    </form>
+
+    @if (triggerResult()) {
+      <div class="result-box">
+        <div class="result-label">Response</div>
+        <pre>{{ triggerResult() }}</pre>
+      </div>
+    }
+  </section>
+
+  <!-- Subscriptions due today -->
+  <section class="card reveal">
+    <div class="card-head">
+      <div>
+        <h3>Subscriptions due today</h3>
+        <div class="card-sub">These need billing processed</div>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="empty-state">Loading…</div>
+    } @else if (dueToday().length === 0) {
+      <div class="empty-state">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--teal);margin-bottom:10px">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <div>All clear — no billing due today.</div>
+      </div>
+    } @else {
+      <div class="due-list">
+        @for (sub of dueToday(); track sub.id) {
+          <div class="due-row">
+            <div class="due-info">
+              <div class="due-id">Subscription #{{ sub.id }}</div>
+              <div class="due-meta">
+                Plan: <strong>{{ sub.plan?.name ?? '—' }}</strong> ·
+                User #{{ sub.userId }} ·
+                {{ formatDate(sub.nextBillingDate) }}
+              </div>
+            </div>
+            <button class="btn-action ok" [disabled]="triggerBusy() === sub.id" (click)="triggerForSubscription(sub)">
+              {{ triggerBusy() === sub.id ? '…' : 'Trigger' }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+</div>

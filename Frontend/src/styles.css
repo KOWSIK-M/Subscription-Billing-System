@@ -1,0 +1,91 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg: #EAEAEA;
+  --surface: #D3C3B9;
+  --surface-soft: #DFD3CB;
+  --teal: #1B5B6E;
+  --teal-deep: #154754;
+  --teal-tint: rgba(27,91,110,0.08);
+  --slate: #141B1E;
+  --bronze: #B58863;
+  --bronze-soft: rgba(181,136,99,0.18);
+
+  --text: #141B1E;
+  --body: #3D4D55;
+  --muted: #A79E9C;
+  --border: rgba(167,158,156,0.45);
+  --border-strong: #A79E9C;
+
+  --on-teal: #D3C3B9;
+  --on-bronze: #141B1E;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*dashboard*/
+  --surface-2: #F5F2EF;
+  --slate-2: #1E272B;
+  --slate-3: #2A3439;
+  --border-dark: rgba(211,195,185,0.10);
+  --on-dark: #D3C3B9;
+
+  --header-h: 64px;
+  --nav-w: 248px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--body);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--text);
+}
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+ul { list-style: none; padding: 0; margin: 0; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* Shared button styles — used across components */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  font-size: 15px; font-weight: 600;
+  transition: all .25s var(--ease);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.btn-teal { background: var(--teal); color: var(--on-teal); }
+.btn-teal:hover { background: var(--teal-deep); transform: translateY(-1px); }
+.btn-bronze { background: var(--bronze); color: var(--on-bronze); }
+.btn-bronze:hover { background: #9d7450; transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn-ghost:hover { background: var(--surface); border-color: var(--text); }
+.btn-sm { padding: 9px 18px; font-size: 14px; }
+.btn-lg { padding: 16px 28px; font-size: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

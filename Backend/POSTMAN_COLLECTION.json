@@ -1,0 +1,966 @@
+{
+  "info": {
+    "_postman_id": "sbs-microservices-collection",
+    "name": "SubscriptionBillingSystem - Full API Collection",
+    "description": "Complete API collection for all 5 services routed through API Gateway on port 2000.\n\nBase URL: http://localhost:2000\n\nPre-step:\n1. Start Eureka (8761), Gateway (2000), Auth (2001), Subscription (2002), Billing (2003), Payment (2004), Notification (2005)\n2. Run login request first — cookie is auto-captured by Postman\n3. All protected routes automatically use access_token cookie",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:2000",
+      "type": "string"
+    },
+    {
+      "key": "payment_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "invoice_id",
+      "value": "INV-001",
+      "type": "string"
+    },
+    {
+      "key": "subscription_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "plan_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth Service",
+      "description": "Authentication endpoints — public (no JWT needed)",
+      "item": [
+        {
+          "name": "Register (New User)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"vansh\",\n  \"email\": \"vanshrajput14u@gmail.com\",\n  \"firstName\": \"vansh\",\n  \"lastName\": \"jasrotia\",\n  \"password\": \"vansh1234\"\n}"
+            },
+            "description": "Registers a new user. Auto-assigns SUBSCRIBER role. Returns JWT in HttpOnly cookie + body."
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Cookie is auto-captured by Postman from Set-Cookie header",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.userId) {",
+                  "  pm.collectionVariables.set('user_id', jsonData.userId);",
+                  "  console.log('userId saved:', jsonData.userId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ansh\",\n  \"password\": \"ansh1234\"\n}"
+            },
+            "description": "Login with seeded admin. Default credentials: ansh / ansh1234\nReturns HttpOnly cookie access_token which Postman auto-sends for subsequent requests."
+          }
+        },
+        {
+          "name": "Login (Subscriber)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"vansh\",\n  \"password\": \"vansh1234\"\n}"
+            },
+            "description": "Login as regular subscriber user."
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Returns currently logged-in user info. JWT must be present in cookie."
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            },
+            "description": "Rotates access + refresh token using the refresh_token cookie."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Clears tokens and revokes all refresh tokens."
+          }
+        },
+        {
+          "name": "Forgot Password (Send OTP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "forgot-password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"createbycursor@gmailcom\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset Password (After Verify OTP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "reset-password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"createbycursor@gmail.com\",\n  \"newPassword\": \"NewPass@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Forgot Password (Send OTP) - Duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "forgot-password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"createbycursor@gmail.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "verify-otp"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"createbycursor@gmail.com\",\n  \"otp\": \"123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "reset-password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"createbycursor@gmail.com\",\n  \"newPassword\": \"NewPass@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Resend OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/resend-otp",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "resend-otp"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"createbycursor@gmail.com\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Subscription Service - Plans",
+      "description": "Plan management. GET endpoints are public. POST requires ADMIN.",
+      "item": [
+        {
+          "name": "Get All Plans (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/plans/all",
+              "host": ["{{base_url}}"],
+              "path": ["plans", "all"]
+            },
+            "description": "Public endpoint — no JWT needed. Lists all subscription plans."
+          }
+        },
+        {
+          "name": "Get Plan by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/plans/{{plan_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["plans", "{{plan_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Plan (ADMIN only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) pm.collectionVariables.set('plan_id', jsonData.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/plans",
+              "host": ["{{base_url}}"],
+              "path": ["plans"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Basic Monthly\",\n  \"price\": 1999.00,\n  \"billingCycle\": \"MONTHLY\",\n  \"category\": \"HOME\",\n  \"tier\": \"LITE\"\n}"
+            },
+            "description": "ADMIN role required. Login as admin FIRST through Gateway (port 2000), then call this.\n\nValid enum values:\n  billingCycle: MONTHLY | YEARLY\n  category: HOME | OFFICE\n  tier: LITE | MEDIUM | HEAVY\n\n MUST go through Gateway (port 2000) — NOT directly to port 2002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Subscription Service - Subscriptions",
+      "description": "Subscription lifecycle management.",
+      "item": [
+        {
+          "name": "Create Subscription (after payment)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/subscriptions/final-status?status=SUCCESS&planId={{plan_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["subscriptions", "final-status"],
+              "query": [
+                { "key": "status", "value": "SUCCESS" },
+                { "key": "planId", "value": "{{plan_id}}" }
+              ]
+            },
+            "description": "Called after payment to create subscription. SUBSCRIBER/ADMIN role. Requires login."
+          }
+        },
+        {
+          "name": "Get My Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/subscriptions/my",
+              "host": ["{{base_url}}"],
+              "path": ["subscriptions", "my"]
+            },
+            "description": "Returns subscriptions for the logged-in user. userId comes from JWT cookie via Gateway."
+          }
+        },
+        {
+          "name": "Get Subscription by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/subscriptions/{{subscription_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["subscriptions", "{{subscription_id}}"]
+            },
+            "description": "ADMIN can view any. SUBSCRIBER can only view own."
+          }
+        },
+        {
+          "name": "Get Subscriptions Due Today (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/subscriptions/due-today",
+              "host": ["{{base_url}}"],
+              "path": ["subscriptions", "due-today"]
+            },
+            "description": "ADMIN only. Shows subscriptions with billing due today."
+          }
+        },
+        {
+          "name": "Cancel Subscription",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/subscriptions/{{subscription_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["subscriptions", "{{subscription_id}}", "cancel"]
+            },
+            "description": "ADMIN can cancel any. SUBSCRIBER can cancel own only."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Billing Service",
+      "description": "Invoice management and billing triggers. All via /api/v1/",
+      "item": [
+        {
+          "name": "Trigger Manual Billing",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/trigger",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "trigger"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": 1,\n  \"provider\": \"UPI\"\n}"
+            },
+            "description": "ADMIN or SUBSCRIBER role. Triggers billing for given subscription. Provider: UPI or NETBANKING."
+          }
+        },
+        {
+          "name": "Get Invoice by ID (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "INV-001"]
+            },
+            "description": "ADMIN only. Replace 1 with actual invoice ID."
+          }
+        },
+        {
+          "name": "Get My Invoices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/my",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "my"]
+            },
+            "description": "Logged-in user's invoices. userId from JWT cookie."
+          }
+        },
+        {
+          "name": "Payment Callback (Internal — DO NOT call manually)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/payment-status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "payment-status"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": \"INV-001\",\n  \"paymentId\": 1,\n  \"status\": \"SUCCESS\",\n  \"providerPaymentId\": \"UPI_3f7a2b1c\"\n}"
+            },
+            "description": "Called by PaymentService internally after async processing. Can be used for manual testing."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Payment Service",
+      "description": "Payment processing — all routed through Gateway on /payments/**",
+      "item": [
+        {
+          "name": "Charge Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.paymentId) {",
+                  "  pm.collectionVariables.set('payment_id', jsonData.paymentId);",
+                  "  console.log('paymentId saved:', jsonData.paymentId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments/charge",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "charge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": \"INV-TEST-001\",\n  \"amount\": 999.00,\n  \"currency\": \"INR\",\n  \"idempotencyKey\": \"test-key-001\",\n  \"provider\": \"UPI\"\n}"
+            },
+            "description": "Initiates payment. Returns INITIATED immediately. paymentId auto-saved to collection variable.\n\nProvider rules:\n- UPI: fails if amount > 50000\n- NETBANKING: fails if amount > 100000 OR amount % 13 == 0\n\nAfter 30 seconds, check GET /payments/{{payment_id}} for final status."
+          }
+        },
+        {
+          "name": "Charge Payment — NETBANKING",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments/charge",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "charge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": \"INV-TEST-002\",\n  \"amount\": 500.00,\n  \"currency\": \"INR\",\n  \"idempotencyKey\": \"test-key-002\",\n  \"provider\": \"NETBANKING\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Charge Payment — Duplicate Test (same idempotencyKey)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments/charge",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "charge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": \"INV-TEST-001\",\n  \"amount\": 999.00,\n  \"currency\": \"INR\",\n  \"idempotencyKey\": \"test-key-001\",\n  \"provider\": \"UPI\"\n}"
+            },
+            "description": "Uses same idempotencyKey as first charge. Should return same payment — NO duplicate charge created."
+          }
+        },
+        {
+          "name": "Charge Payment — UPI Limit Exceeded (will FAIL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments/charge",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "charge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": \"INV-TEST-003\",\n  \"amount\": 60000.00,\n  \"currency\": \"INR\",\n  \"idempotencyKey\": \"test-key-003\",\n  \"provider\": \"UPI\"\n}"
+            },
+            "description": "Amount > 50000 with UPI. Will return INITIATED but eventually fail (check after 30s)."
+          }
+        },
+        {
+          "name": "Get Payment by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments/{{payment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "{{payment_id}}"]
+            },
+            "description": "Poll this every few seconds after charge to see INITIATED → PROCESSING → SUCCESS/FAILED"
+          }
+        },
+        {
+          "name": "Get All Payments for Invoice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments/invoice/INV-TEST-001",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "invoice", "INV-TEST-001"]
+            },
+            "description": "Lists all payment attempts for a given invoiceId."
+          }
+        },
+        {
+          "name": "Get Latest Payment for Invoice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments/invoice/INV-TEST-001/latest",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "invoice", "INV-TEST-001", "latest"]
+            },
+            "description": "Returns only the most recent payment for invoice. Most useful for checking current state."
+          }
+        },
+        {
+          "name": "Webhook (Public — Provider Callback)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments/webhook?paymentId={{payment_id}}&providerPaymentId=MANUAL_TEST_001&status=SUCCESS",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "webhook"],
+              "query": [
+                { "key": "paymentId", "value": "{{payment_id}}" },
+                { "key": "providerPaymentId", "value": "MANUAL_TEST_001" },
+                { "key": "status", "value": "SUCCESS" }
+              ]
+            },
+            "description": "Simulate provider sending final result. No JWT needed (public path in gateway). Change status to FAILED to simulate failure."
+          }
+        },
+        {
+          "name": "Manual Reconciliation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments/reconcile",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "reconcile"]
+            },
+            "description": "Triggers reconciliation immediately. Marks all stuck INITIATED/PROCESSING payments (older than 20s) as FAILED. Normally runs auto every 3 minutes."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Notification Service",
+      "description": "Email notification management. ADMIN only via Gateway.",
+      "item": [
+        {
+          "name": "Send Notification (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/send",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "send"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientEmail\": \"createbycursor@gmail.com\",\n  \"templateName\": \"WELCOME\",\n  \"placeholders\": {\n    \"username\": \"ansh\",\n    \"plan\": \"Basic Monthly\"\n  }\n}"
+            },
+            "description": "Sends email using a template. Requires ADMIN role. Template must exist in DB."
+          }
+        },
+        {
+          "name": "Get All Notifications (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"]
+            },
+            "description": "ADMIN only. View all notification records and their send status."
+          }
+        },
+        {
+          "name": "Get All Templates (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/templates",
+              "host": ["{{base_url}}"],
+              "path": ["templates"]
+            },
+            "description": "ADMIN only. View all email templates."
+          }
+        },
+        {
+          "name": "Get Template by ID (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/templates/1",
+              "host": ["{{base_url}}"],
+              "path": ["templates", "1"]
+            },
+            "description": "ADMIN only. Replace 1 with actual template ID."
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Health Checks (Actuator)",
+      "description": "Health check endpoints for each service.",
+      "item": [
+        {
+          "name": "Gateway Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:2000/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "2000",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Auth Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:2001/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "2001",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Subscription Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:2002/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "2002",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Billing Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:2003/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "2003",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Payment Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:2004/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "2004",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Notification Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:2005/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "2005",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Eureka Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8761",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8761",
+              "path": []
+            }
+          }
+        },
+        {
+          "name": "Swagger UI (All Services)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:2000/swagger-ui.html",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "2000",
+              "path": ["swagger-ui.html"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Full E2E Flow (Run in Order)",
+      "description": "Complete end-to-end test sequence. Run each request top to bottom.",
+      "item": [
+        {
+          "name": "Step 1 — Login as Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('user_id', jsonData.userId);",
+                  "console.log('Admin logged in, userId:', jsonData.userId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+           "request": {
+             "method": "POST",
+             "header": [{ "key": "Content-Type", "value": "application/json" }],
+             "url": {
+               "raw": "{{base_url}}/auth/login",
+               "host": ["{{base_url}}"],
+               "path": ["auth", "login"]
+             },
+             "body": {
+               "mode": "raw",
+               "raw": "{\n  \"username\": \"ansh\",\n  \"password\": \"ansh1234\"\n}"
+             }
+           }
+        },
+        {
+          "name": "Step 2 — Create Plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) pm.collectionVariables.set('plan_id', jsonData.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+           "request": {
+             "method": "POST",
+             "header": [{ "key": "Content-Type", "value": "application/json" }],
+             "url": {
+               "raw": "{{base_url}}/plans",
+               "host": ["{{base_url}}"],
+               "path": ["plans"]
+             },
+             "body": {
+               "mode": "raw",
+               "raw": "{\n  \"name\": \"E2E Test Plan\",\n  \"price\": 299.00,\n  \"billingCycle\": \"MONTHLY\",\n  \"category\": \"HOME\",\n  \"tier\": \"LITE\"\n}"
+             }
+           }
+        },
+        {
+          "name": "Step 3 — Create Subscription",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.id) pm.collectionVariables.set('subscription_id', jsonData.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+           "request": {
+             "method": "POST",
+             "header": [],
+             "url": {
+               "raw": "{{base_url}}/subscriptions/final-status?status=SUCCESS&planId={{plan_id}}",
+               "host": ["{{base_url}}"],
+               "path": ["subscriptions", "final-status"],
+               "query": [
+                 { "key": "status", "value": "SUCCESS" },
+                 { "key": "planId", "value": "{{plan_id}}" }
+               ]
+             }
+           }
+        },
+        {
+          "name": "Step 4 — Trigger Billing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.paymentRequest && jsonData.paymentRequest.idempotencyKey) {",
+                  "  pm.collectionVariables.set('invoice_id', jsonData.paymentRequest.invoiceId);",
+                  "  console.log('invoiceId:', jsonData.paymentRequest.invoiceId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+           "request": {
+             "method": "POST",
+             "header": [{ "key": "Content-Type", "value": "application/json" }],
+             "url": {
+               "raw": "{{base_url}}/api/v1/trigger",
+               "host": ["{{base_url}}"],
+               "path": ["api", "v1", "trigger"]
+             },
+             "body": {
+               "mode": "raw",
+               "raw": "{\n  \"subscriptionId\": {{subscription_id}},\n  \"provider\": \"UPI\"\n}"
+             }
+           }
+        },
+        {
+          "name": "Step 5 — Get Latest Payment for Invoice",
+           "request": {
+             "method": "GET",
+             "header": [],
+             "url": {
+               "raw": "{{base_url}}/payments/invoice/{{invoice_id}}/latest",
+               "host": ["{{base_url}}"],
+               "path": ["payments", "invoice", "{{invoice_id}}", "latest"]
+             },
+             "description": "Run 3 times — at 0s, 15s, 30s to observe INITIATED → PROCESSING → SUCCESS/FAILED"
+           }
+        },
+        {
+          "name": "Step 6 — Check My Invoices",
+           "request": {
+             "method": "GET",
+             "header": [],
+             "url": {
+               "raw": "{{base_url}}/api/v1/my",
+               "host": ["{{base_url}}"],
+               "path": ["api", "v1", "my"]
+             }
+           }
+        }
+      ]
+    }
+  ]
+}
+

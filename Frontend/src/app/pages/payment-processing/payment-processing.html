@@ -1,0 +1,158 @@
+<div class="processing-shell">
+
+  <!-- POLLING STATE -->
+  @if (pageState() === 'polling') {
+    <div class="processing-card reveal">
+
+      <div class="proc-header">
+        <div class="proc-brand">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          SBS Broadband
+        </div>
+        <span class="proc-secure">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Secure
+        </span>
+      </div>
+
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <div class="spinner-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+          </svg>
+        </div>
+      </div>
+
+      <h2>Processing payment</h2>
+      <p class="status-msg">{{ statusMessage() }}</p>
+
+      <div class="step-trail">
+        <div class="step" [class.done]="paymentStatus() === 'PROCESSING' || paymentStatus() === 'SUCCESS'" [class.active]="paymentStatus() === 'INITIATED'">
+          <div class="step-dot"></div>
+          <span>Initiated</span>
+        </div>
+        <div class="step-line" [class.done]="paymentStatus() === 'PROCESSING' || paymentStatus() === 'SUCCESS'"></div>
+        <div class="step" [class.done]="paymentStatus() === 'SUCCESS'" [class.active]="paymentStatus() === 'PROCESSING'">
+          <div class="step-dot"></div>
+          <span>Processing</span>
+        </div>
+        <div class="step-line" [class.done]="paymentStatus() === 'SUCCESS'"></div>
+        <div class="step" [class.active]="false">
+          <div class="step-dot"></div>
+          <span>Confirmed</span>
+        </div>
+      </div>
+
+      <!-- Transaction summary -->
+      <div class="txn-summary">
+        @if (planName) {
+          <div class="txn-row">
+            <span class="txn-key">Plan</span>
+            <span class="txn-val">{{ planName }}</span>
+          </div>
+        }
+        @if (amount) {
+          <div class="txn-row">
+            <span class="txn-key">Amount</span>
+            <span class="txn-val txn-amount">{{ currencySymbol }}{{ formattedAmount }}</span>
+          </div>
+        }
+        @if (providerLabel) {
+          <div class="txn-row">
+            <span class="txn-key">Via</span>
+            <span class="txn-val">{{ providerLabel }}</span>
+          </div>
+        }
+        <div class="txn-row">
+          <span class="txn-key">Invoice</span>
+          <span class="txn-val txn-inv">{{ invoiceNumber }}</span>
+        </div>
+      </div>
+
+      <p class="fine-print">Do not close this window. This may take up to 30 seconds.</p>
+    </div>
+  }
+
+  <!-- SUCCESS STATE -->
+  @if (pageState() === 'success') {
+    <div class="processing-card reveal">
+      <div class="result-icon success">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <h2>Payment successful!</h2>
+      <p class="status-msg">Your subscription is now active.</p>
+
+      <div class="txn-summary success-summary">
+        @if (planName) {
+          <div class="txn-row">
+            <span class="txn-key">Plan</span>
+            <span class="txn-val">{{ planName }}</span>
+          </div>
+        }
+        @if (amount) {
+          <div class="txn-row">
+            <span class="txn-key">Paid</span>
+            <span class="txn-val txn-amount">{{ currencySymbol }}{{ formattedAmount }}</span>
+          </div>
+        }
+        <div class="txn-row">
+          <span class="txn-key">Invoice</span>
+          <span class="txn-val txn-inv">{{ invoiceNumber }}</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-teal" (click)="goToMyPlan()">View my plan →</button>
+        <button class="btn btn-ghost" (click)="goToDashboard()">Go to dashboard</button>
+      </div>
+    </div>
+  }
+
+  <!-- FAILED STATE -->
+  @if (pageState() === 'failed') {
+    <div class="processing-card reveal">
+      <div class="result-icon failed">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <h2>Payment failed</h2>
+      <p class="status-msg">{{ errorMessage() }}</p>
+      <div class="txn-summary">
+        <div class="txn-row">
+          <span class="txn-key">Invoice</span>
+          <span class="txn-val txn-inv">{{ invoiceNumber }}</span>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-teal" (click)="goToBrowsePlans()">Try again →</button>
+        <button class="btn btn-ghost" (click)="goToDashboard()">Go to dashboard</button>
+      </div>
+    </div>
+  }
+
+  <!-- ERROR / TIMEOUT STATE -->
+  @if (pageState() === 'error') {
+    <div class="processing-card reveal">
+      <div class="result-icon warn">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h2>Something went wrong</h2>
+      <p class="status-msg">{{ errorMessage() }}</p>
+      <div class="result-actions">
+        <button class="btn btn-teal" (click)="goToMyPlan()">Check my plan</button>
+        <button class="btn btn-ghost" (click)="goToDashboard()">Go to dashboard</button>
+      </div>
+    </div>
+  }
+
+</div>

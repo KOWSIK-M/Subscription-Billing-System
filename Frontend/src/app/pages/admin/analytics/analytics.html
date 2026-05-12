@@ -1,0 +1,146 @@
+<div class="page-head">
+  <div>
+    <h1>System <em>Analytics</em>.</h1>
+    <div class="sub">Platform overview — {{ todayString }}</div>
+  </div>
+  <div class="actions">
+    <div class="admin-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      Admin · {{ currentUser()?.username }}
+    </div>
+  </div>
+</div>
+
+<!-- KPI cards -->
+<div class="kpi-grid reveal">
+  <div class="kpi-card">
+    <div class="kpi-icon teal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </div>
+    <div class="kpi-body">
+      <div class="kpi-label">Total users</div>
+      @if (loading()) { <div class="kpi-value">—</div> }
+      @else { <div class="kpi-value">{{ totalUsers }}</div> }
+      <div class="kpi-sub">{{ activeUsers }} active · {{ inactiveUsers }} inactive</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon bronze">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      </svg>
+    </div>
+    <div class="kpi-body">
+      <div class="kpi-label">Total plans</div>
+      @if (loading()) { <div class="kpi-value">—</div> }
+      @else { <div class="kpi-value">{{ totalPlans }}</div> }
+      <div class="kpi-sub">{{ activePlans }} active</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon red">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+    </div>
+    <div class="kpi-body">
+      <div class="kpi-label">Billing due today</div>
+      @if (loading()) { <div class="kpi-value">—</div> }
+      @else { <div class="kpi-value">{{ dueToday }}</div> }
+      <div class="kpi-sub">subscriptions to process</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon teal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <div class="kpi-body">
+      <div class="kpi-label">User activation rate</div>
+      @if (loading()) { <div class="kpi-value">—</div> }
+      @else if (totalUsers > 0) { <div class="kpi-value">{{ ((activeUsers / totalUsers) * 100).toFixed(0) }}<span class="pct">%</span></div> }
+      @else { <div class="kpi-value">0<span class="pct">%</span></div> }
+      <div class="kpi-sub">of all registered users</div>
+    </div>
+  </div>
+</div>
+
+<!-- Tables row -->
+<div class="tables-grid">
+  <!-- Recent users -->
+  <section class="card reveal">
+    <div class="card-head">
+      <div>
+        <h3>Recent users</h3>
+        <div class="card-sub">Last registered accounts</div>
+      </div>
+      <a routerLink="/dashboard/admin/users" class="view-all">View all →</a>
+    </div>
+
+    @if (loading()) {
+      <div class="empty-row">Loading…</div>
+    } @else if (recentUsers.length === 0) {
+      <div class="empty-row">No users found.</div>
+    } @else {
+      <div class="user-list">
+        @for (user of recentUsers; track user.id) {
+          <div class="user-row">
+            <div class="avatar">{{ userInitials(user) }}</div>
+            <div class="user-info">
+              <div class="user-name">{{ user.firstName || '' }} {{ user.lastName || '' }} <span class="uname">&#64;{{ user.username }}</span></div>
+              <div class="user-email">{{ user.email }}</div>
+            </div>
+            <div class="user-meta">
+              <span class="status-chip" [class.active]="user.status === 'ACTIVE'" [class.inactive]="user.status !== 'ACTIVE'">
+                {{ user.status }}
+              </span>
+              <div class="joined">{{ formatDate(user.createdAt) }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Plans overview -->
+  <section class="card reveal">
+    <div class="card-head">
+      <div>
+        <h3>Available plans</h3>
+        <div class="card-sub">All configured plans</div>
+      </div>
+      <a routerLink="/dashboard/admin/plans" class="view-all">Manage →</a>
+    </div>
+
+    @if (loading()) {
+      <div class="empty-row">Loading…</div>
+    } @else if (plans().length === 0) {
+      <div class="empty-row">No plans configured.</div>
+    } @else {
+      <div class="plan-list">
+        @for (plan of plans(); track plan.id) {
+          <div class="plan-row">
+            <div class="plan-dot" [class.active]="plan.active"></div>
+            <div class="plan-info">
+              <div class="plan-name">{{ plan.name }}
+                <span class="plan-cat">{{ plan.category | lowercase }} · {{ plan.billingCycle | lowercase }}</span>
+              </div>
+            </div>
+            <div class="plan-price">₹{{ plan.price.toFixed(0) }}</div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,156 @@
+<div class="page-head">
+  <div>
+    <h1>Upgrade <em>plan</em>.</h1>
+    <div class="sub">
+      @if (activePlan()) {
+        You're on <strong>{{ activePlan()!.plan?.name }}</strong>. Choose a plan to switch to.
+      } @else {
+        Pick a plan to get started.
+      }
+    </div>
+  </div>
+</div>
+
+@if (toast()) {
+  <div class="toast" [class.ok]="toast()!.type === 'ok'" [class.err]="toast()!.type === 'err'">
+    {{ toast()!.msg }}
+  </div>
+}
+
+<!-- ── DIALOG: Choose activation mode ────────────────────────────────── -->
+@if (dialogStep() === 'mode') {
+  <div class="modal-backdrop">
+    <div class="modal-card reveal">
+      <div class="modal-icon info">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+      </div>
+      <h3>Switch to {{ selectedPlan()?.name }}?</h3>
+      <p>When would you like to activate the new plan?</p>
+      <div class="choice-cards">
+        <button class="choice-card" (click)="selectMode('IMMEDIATE')">
+          <div class="choice-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="choice-label">Activate now</div>
+          <div class="choice-desc">Cancel current plan immediately. New plan activates today after payment.</div>
+        </button>
+        <button class="choice-card" (click)="selectMode('AFTER_EXPIRY')">
+          <div class="choice-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <div class="choice-label">After current plan ends</div>
+          <div class="choice-desc">Keep current plan until <strong>{{ activePlan() ? formatDate(activePlan()!.nextBillingDate) : '' }}</strong>, then switch.</div>
+        </button>
+      </div>
+      <div class="modal-cancel"><button class="btn btn-ghost" (click)="closeDialog()">Cancel</button></div>
+    </div>
+  </div>
+}
+
+<!-- ── DIALOG: Choose payment provider ───────────────────────────────── -->
+@if (dialogStep() === 'provider') {
+  <div class="modal-backdrop">
+    <div class="modal-card reveal">
+      <div class="plan-summary">
+        <div class="plan-summary-name">{{ selectedPlan()?.name }}</div>
+        <div class="plan-summary-meta">
+          <span>{{ selectedPlan()?.category }}</span>
+          <span>·</span>
+          <span>{{ selectedPlan()?.tier }}</span>
+          <span>·</span>
+          <span>₹{{ selectedPlan()?.price?.toFixed(0) }} / {{ selectedPlan()?.billingCycle === 'MONTHLY' ? 'mo' : 'yr' }}</span>
+        </div>
+        @if (selectedMode() === 'AFTER_EXPIRY' && activePlan()) {
+          <div class="plan-summary-note">Activates after {{ formatDate(activePlan()!.nextBillingDate) }}</div>
+        } @else if (selectedMode() === 'IMMEDIATE' && activePlan()) {
+          <div class="plan-summary-note">Activates today · current plan will be cancelled</div>
+        }
+      </div>
+
+      <h3>Choose payment method</h3>
+      <p>Select how you'd like to pay. You'll be redirected to process the payment.</p>
+
+      <div class="provider-cards">
+        <button class="provider-card" [disabled]="initiating()" (click)="initiatePayment('UPI')">
+          <div class="provider-icon upi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+          </div>
+          <div>
+            <div class="provider-name">UPI</div>
+            <div class="provider-desc">Pay instantly via any UPI app</div>
+          </div>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <button class="provider-card" [disabled]="initiating()" (click)="initiatePayment('NETBANKING')">
+          <div class="provider-icon net">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+            </svg>
+          </div>
+          <div>
+            <div class="provider-name">Net Banking</div>
+            <div class="provider-desc">Pay securely via your bank account</div>
+          </div>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      @if (initiating()) {
+        <div class="initiating-note">
+          <div class="mini-spinner"></div>
+          Setting up your payment…
+        </div>
+      }
+
+      <div class="modal-cancel"><button class="btn btn-ghost" [disabled]="initiating()" (click)="closeDialog()">Cancel</button></div>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="empty-state">Loading plans…</div>
+} @else if (plans().length === 0) {
+  <div class="empty-state">No other plans available to switch to.</div>
+} @else {
+  @for (cat of categories; track cat) {
+    @if (plansByCategory(cat).length > 0) {
+      <div class="cat-section reveal">
+        <div class="cat-label">{{ cat }} plans</div>
+        <div class="plans-grid">
+          @for (plan of plansByCategory(cat); track plan.id) {
+            <div class="plan-card">
+              <div class="plan-header">
+                <div class="plan-tier">{{ plan.tier }}</div>
+                <div class="plan-cycle">{{ plan.billingCycle === 'MONTHLY' ? 'Monthly' : 'Yearly' }}</div>
+              </div>
+              <h3 class="plan-name">{{ plan.name }}</h3>
+              <div class="plan-price">₹{{ plan.price.toFixed(0) }}<small> / {{ plan.billingCycle === 'MONTHLY' ? 'mo' : 'yr' }}</small></div>
+              <div class="plan-features">
+                <div class="feature-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 5c0 1.66 4 3 9 3s9-1.34 9-3-4-3-9-3-9 1.34-9 3z"/></svg>
+                  {{ plan.data }}
+                </div>
+                <div class="feature-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  {{ plan.speed }}
+                </div>
+              </div>
+              <button class="btn-subscribe" [disabled]="initiating()" (click)="openSwitchDialog(plan)">
+                Switch to this plan →
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
+}

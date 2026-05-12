@@ -1,0 +1,10 @@
+<section class="stats">
+  <div class="wrap stats-grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stats-item">
+        <div class="v">{{ stat.value }}</div>
+        <div class="k">{{ stat.label }}</div>
+      </div>
+    }
+  </div>
+</section>

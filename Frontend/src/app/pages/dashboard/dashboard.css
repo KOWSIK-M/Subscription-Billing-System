@@ -1,0 +1,25 @@
+:host { display: block; background: var(--bg); min-height: 100vh; }
+
+.shell { min-height: 100vh; }
+
+.nav-backdrop {
+  position: fixed; inset: var(--header-h) 0 0 0;
+  background: rgba(20,27,30,0.4);
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s var(--ease);
+  z-index: 80;
+}
+@media (max-width: 980px) {
+  .shell.nav-open .nav-backdrop { opacity: 1; pointer-events: auto; }
+}
+
+.main {
+  padding-top: var(--header-h);
+  transition: padding-left .35s var(--ease);
+  min-height: 100vh;
+}
+@media (min-width: 981px) {
+  .shell.nav-open .main { padding-left: var(--nav-w); }
+}
+.main-inner { padding: 32px 32px 60px; max-width: 1280px; margin: 0 auto; }
+@media (max-width: 720px) { .main-inner { padding: 24px 18px 48px; } }

@@ -1,0 +1,265 @@
+@if (toast()) {
+  <div class="toast" [class.ok]="toast()!.type === 'ok'" [class.err]="toast()!.type === 'err'">
+    @if (toast()!.type === 'ok') {
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    } @else {
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    }
+    {{ toast()!.msg }}
+  </div>
+}
+
+<div class="profile-layout">
+
+  <!-- Left: identity card -->
+  <aside class="identity-card reveal">
+    @if (loading()) {
+      <div class="id-avatar skeleton"></div>
+      <div class="skeleton-line"></div>
+    } @else if (userProfile()) {
+      <div class="id-avatar">{{ userInitials }}</div>
+      <div class="id-name">
+        {{ userProfile()!.firstName || '' }} {{ userProfile()!.lastName || '' }}
+        @if (!userProfile()!.firstName && !userProfile()!.lastName) {
+          {{ userProfile()!.username }}
+        }
+      </div>
+      <div class="id-username">&#64;{{ userProfile()!.username }}</div>
+      <div class="id-roles">
+        @for (role of userProfile()!.roles; track role) {
+          <span class="role-badge">{{ role }}</span>
+        }
+      </div>
+      <div class="id-divider"></div>
+      <div class="id-stat">
+        <div class="id-stat-label">Email</div>
+        <div class="id-stat-value">{{ userProfile()!.email }}</div>
+      </div>
+      <div class="id-stat">
+        <div class="id-stat-label">Status</div>
+        <div class="id-stat-value">
+          <span class="status-dot" [class.active]="userProfile()!.status === 'ACTIVE'"></span>
+          {{ userProfile()!.status }}
+        </div>
+      </div>
+      <div class="id-stat">
+        <div class="id-stat-label">Member since</div>
+        <div class="id-stat-value mono">{{ formatDate(userProfile()!.createdAt) }}</div>
+      </div>
+      @if (subscriberProfile()) {
+        <div class="id-stat">
+          <div class="id-stat-label">Phone</div>
+          <div class="id-stat-value mono">{{ subscriberProfile()!.phone || '—' }}</div>
+        </div>
+        <div class="id-stat">
+          <div class="id-stat-label">City</div>
+          <div class="id-stat-value">{{ subscriberProfile()!.city || '—' }}</div>
+        </div>
+      }
+    }
+  </aside>
+
+  <!-- Right: edit forms -->
+  <div class="forms-col">
+
+    <!-- Personal info -->
+    <section class="card reveal">
+      <div class="section-head">
+        <div class="section-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Personal information</h3>
+          <p>Your name and contact email.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate class="edit-form">
+        <div class="form-row">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" formControlName="firstName" placeholder="Jane"
+                   [class.invalid]="infoForm.controls.firstName.invalid && infoForm.controls.firstName.touched"/>
+            @if (infoForm.controls.firstName.invalid && infoForm.controls.firstName.touched) {
+              <span class="error-text">First name is required.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" formControlName="lastName" placeholder="Doe"
+                   [class.invalid]="infoForm.controls.lastName.invalid && infoForm.controls.lastName.touched"/>
+            @if (infoForm.controls.lastName.invalid && infoForm.controls.lastName.touched) {
+              <span class="error-text">Last name is required.</span>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" formControlName="email" placeholder="you@example.com"
+                 [class.invalid]="infoForm.controls.email.invalid && infoForm.controls.email.touched"/>
+          @if (infoForm.controls.email.invalid && infoForm.controls.email.touched) {
+            <span class="error-text">
+              @if (infoForm.controls.email.errors?.['required']) { Email is required. }
+              @else { Enter a valid email. }
+            </span>
+          }
+        </div>
+        <div class="form-footer">
+          <button type="submit" class="btn btn-teal" [disabled]="infoSaving()">
+            @if (infoSaving()) { <span class="spinner"></span> Saving… } @else { Save changes }
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Contact & billing (subscriber only) -->
+    @if (isSubscriber) {
+      <section class="card reveal">
+        <div class="section-head">
+          <div class="section-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Contact & billing</h3>
+            <p>Your address and billing details.</p>
+          </div>
+        </div>
+
+        <form [formGroup]="subForm" (ngSubmit)="saveSub()" novalidate class="edit-form">
+          <div class="form-row">
+            <div class="field">
+              <label>Phone</label>
+              <input type="tel" formControlName="phone" placeholder="+91 98765 43210"/>
+            </div>
+            <div class="field">
+              <label>Company (optional)</label>
+              <input type="text" formControlName="companyName" placeholder="Acme Corp"/>
+            </div>
+          </div>
+          <div class="field">
+            <label>Billing address</label>
+            <input type="text" formControlName="billingAddress" placeholder="123 Main St"/>
+          </div>
+          <div class="form-row three">
+            <div class="field">
+              <label>City</label>
+              <input type="text" formControlName="city" placeholder="Bangalore"/>
+            </div>
+            <div class="field">
+              <label>State</label>
+              <input type="text" formControlName="state" placeholder="Karnataka"/>
+            </div>
+            <div class="field">
+              <label>Zip code</label>
+              <input type="text" formControlName="zipCode" placeholder="560001"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Country</label>
+              <input type="text" formControlName="country" placeholder="India"/>
+            </div>
+            <div class="field">
+              <label>Currency</label>
+              <input type="text" formControlName="currency" placeholder="INR"/>
+            </div>
+            <div class="field">
+              <label>Timezone</label>
+              <input type="text" formControlName="timezone" placeholder="Asia/Kolkata"/>
+            </div>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn btn-teal" [disabled]="subSaving()">
+              @if (subSaving()) { <span class="spinner"></span> Saving… } @else { Save contact info }
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <!-- Security / Change password -->
+    <section class="card reveal">
+      <div class="section-head">
+        <div class="section-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Security</h3>
+          <p>Change your account password.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate class="edit-form">
+        <div class="field">
+          <label for="currentPw">Current password</label>
+          <input id="currentPw" type="password" formControlName="currentPassword" placeholder="Your current password"
+                 autocomplete="current-password"
+                 [class.invalid]="passwordForm.controls.currentPassword.invalid && passwordForm.controls.currentPassword.touched"/>
+          @if (passwordForm.controls.currentPassword.invalid && passwordForm.controls.currentPassword.touched) {
+            <span class="error-text">Current password is required.</span>
+          }
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="newPw">New password</label>
+            <div class="input-wrap">
+              <input id="newPw" [type]="showNewPw() ? 'text' : 'password'" formControlName="newPassword"
+                     placeholder="At least 8 characters" autocomplete="new-password"
+                     [class.invalid]="passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched"/>
+              <button type="button" class="toggle" (click)="showNewPw.update(v => !v)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  @if (showNewPw()) {
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  } @else {
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  }
+                </svg>
+              </button>
+            </div>
+            @if (passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched) {
+              <span class="error-text">
+                @if (passwordForm.controls.newPassword.errors?.['minlength']) { At least 8 characters required. }
+                @else { New password is required. }
+              </span>
+            }
+          </div>
+          <div class="field">
+            <label for="confirmPw">Confirm new password</label>
+            <div class="input-wrap">
+              <input id="confirmPw" [type]="showConfirmPw() ? 'text' : 'password'" formControlName="confirmPassword"
+                     placeholder="Repeat new password" autocomplete="new-password"
+                     [class.invalid]="(passwordForm.controls.confirmPassword.invalid && passwordForm.controls.confirmPassword.touched) || passwordMismatch"/>
+              <button type="button" class="toggle" (click)="showConfirmPw.update(v => !v)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  @if (showConfirmPw()) {
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  } @else {
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  }
+                </svg>
+              </button>
+            </div>
+            @if (passwordMismatch) {
+              <span class="error-text">Passwords do not match.</span>
+            }
+          </div>
+        </div>
+        <div class="form-footer">
+          <button type="submit" class="btn btn-teal" [disabled]="passwordSaving()">
+            @if (passwordSaving()) { <span class="spinner"></span> Updating… } @else { Update password }
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</div>

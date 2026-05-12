@@ -1,0 +1,106 @@
+<div class="page-head">
+  <div>
+    <h1>User <em>management</em>.</h1>
+    <div class="sub">Activate, deactivate, or remove registered accounts.</div>
+  </div>
+  <div class="actions">
+    <div class="count-chip">{{ filteredUsers().length }} users</div>
+  </div>
+</div>
+
+@if (toast()) {
+  <div class="toast" [class.ok]="toast()!.type === 'ok'" [class.err]="toast()!.type === 'err'">
+    {{ toast()!.msg }}
+  </div>
+}
+
+@if (confirmDeleteId() !== null) {
+  <div class="modal-overlay">
+    <div class="modal">
+      <h3>Delete user?</h3>
+      <p>This action cannot be undone. The account will be permanently removed.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" (click)="deleteUser(filteredUsers()[filteredUsers().findIndex(u => u.id === confirmDeleteId())])">
+          Yes, delete
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<section class="card reveal">
+  <div class="table-toolbar">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Search by name, username or email…"
+             [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="empty-state">Loading users…</div>
+  } @else if (filteredUsers().length === 0) {
+    <div class="empty-state">No users found.</div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Status</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers(); track user.id) {
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="avatar">{{ userInitials(user) }}</div>
+                  <div>
+                    <div class="name">{{ user.firstName || '' }} {{ user.lastName || '' }}</div>
+                    <div class="uname">&#64;{{ user.username }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="email-cell">{{ user.email }}</td>
+              <td>
+                @for (role of user.roles; track role) {
+                  <span class="role-chip">{{ role }}</span>
+                }
+              </td>
+              <td>
+                <span class="status-chip" [class.active]="user.status === 'ACTIVE'" [class.inactive]="user.status !== 'ACTIVE'">
+                  {{ user.status }}
+                </span>
+              </td>
+              <td class="mono">{{ formatDate(user.createdAt) }}</td>
+              <td>
+                <div class="action-row">
+                  @if (user.status === 'ACTIVE') {
+                    <button class="btn-action warn" [disabled]="actionBusy() === user.id" (click)="deactivate(user)">
+                      {{ actionBusy() === user.id ? '…' : 'Deactivate' }}
+                    </button>
+                  } @else {
+                    <button class="btn-action ok" [disabled]="actionBusy() === user.id" (click)="reactivate(user)">
+                      {{ actionBusy() === user.id ? '…' : 'Activate' }}
+                    </button>
+                  }
+                  <button class="btn-action danger" [disabled]="actionBusy() === user.id" (click)="confirmDelete(user.id)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

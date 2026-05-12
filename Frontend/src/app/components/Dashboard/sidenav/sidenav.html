@@ -1,0 +1,44 @@
+<nav class="sidenav" [class.open]="open" aria-label="Primary">
+
+  @for (section of sections(); track section.title) {
+    <div class="sidenav-section">
+      <div class="sidenav-label">{{ section.title }}</div>
+
+      @for (link of section.links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" (click)="onLinkClick()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path [attr.d]="link.icon"></path>
+          </svg>
+          {{ link.label }}
+          @if (link.badge) {
+            <span class="badge">{{ link.badge }}</span>
+          }
+        </a>
+      }
+    </div>
+  }
+
+  <div class="sidenav-footer">
+    @if (isAdmin()) {
+      <div class="sidenav-admin-badge">
+        <div class="admin-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="admin-label">Admin panel</div>
+          <div class="admin-user">{{ currentUser()?.username }}</div>
+        </div>
+      </div>
+    } @else {
+      <div class="sidenav-upgrade">
+        <div class="small">Try Heavy free</div>
+        <h4>Unlock 300 Mbps</h4>
+        <p>First 14 days free when you upgrade. Cancel anytime.</p>
+        <button>Upgrade now →</button>
+      </div>
+    }
+  </div>
+</nav>

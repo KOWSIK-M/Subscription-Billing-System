@@ -1,0 +1,128 @@
+import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+
+type GatewayState = 'loading' | 'form' | 'authenticating';
+type Provider = 'UPI' | 'NETBANKING';
+
+interface Bank {
+  id: string;
+  name: string;
+  short: string;
+}
+
+const BANKS: Bank[] = [
+  { id: 'sbi',   name: 'State Bank of India', short: 'SBI' },
+  { id: 'hdfc',  name: 'HDFC Bank',           short: 'HDFC' },
+  { id: 'icici', name: 'ICICI Bank',           short: 'ICICI' },
+  { id: 'axis',  name: 'Axis Bank',            short: 'Axis' },
+  { id: 'kotak', name: 'Kotak Mahindra',       short: 'Kotak' },
+  { id: 'pnb',   name: 'Punjab National Bank', short: 'PNB' },
+];
+
+@Component({
+  selector: 'app-payment-gateway',
+  standalone: true,
+  imports: [],
+  templateUrl: './payment-gateway.html',
+  styleUrl: './payment-gateway.css'
+})
+export class PaymentGateway implements OnInit, OnDestroy {
+  private route  = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  state        = signal<GatewayState>('loading');
+  provider     = signal<Provider>('UPI');
+
+  invoiceNumber = '';
+  amount        = '';
+  currency      = 'INR';
+  planName      = '';
+
+  upiId        = signal('user@sbi');
+  upiError     = signal('');
+  selectedBank = signal<string | null>(null);
+  nbError      = signal('');
+  nbUser       = signal('customer_demo');
+
+  readonly banks = BANKS;
+
+  private loadTimer?: ReturnType<typeof setTimeout>;
+  private authTimer?: ReturnType<typeof setTimeout>;
+
+  ngOnInit() {
+    const p = this.route.snapshot.queryParamMap;
+    this.invoiceNumber = p.get('invoiceNumber') ?? '';
+    this.provider.set((p.get('provider') as Provider) ?? 'UPI');
+    this.amount   = p.get('amount')   ?? '';
+    this.currency = p.get('currency') ?? 'INR';
+    this.planName = p.get('planName') ?? '';
+
+    if (!this.invoiceNumber) {
+      this.router.navigate(['/dashboard/overview']);
+      return;
+    }
+
+    this.loadTimer = setTimeout(() => this.state.set('form'), 1800);
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.loadTimer);
+    clearTimeout(this.authTimer);
+  }
+
+  get formattedAmount(): string {
+    const n = parseFloat(this.amount);
+    return isNaN(n) ? this.amount : n.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+  }
+
+  get currencySymbol(): string {
+    return this.currency === 'INR' ? '₹' : this.currency;
+  }
+
+  confirmUpiPayment() {
+    const id = this.upiId().trim();
+    if (!id || !id.includes('@')) {
+      this.upiError.set('Enter a valid UPI ID — e.g. yourname@upi');
+      return;
+    }
+    this.upiError.set('');
+    this.authenticate();
+  }
+
+  confirmNetBanking() {
+    if (!this.selectedBank()) {
+      this.nbError.set('Please select your bank to continue.');
+      return;
+    }
+    this.nbError.set('');
+    this.authenticate();
+  }
+
+  selectBank(id: string) {
+    this.selectedBank.set(id);
+    this.nbError.set('');
+  }
+
+  private authenticate() {
+    this.state.set('authenticating');
+    this.authTimer = setTimeout(() => {
+      this.router.navigate(['/dashboard/payment-processing'], {
+        queryParams: {
+          invoiceNumber: this.invoiceNumber,
+          provider:      this.provider(),
+          amount:        this.amount,
+          currency:      this.currency,
+          planName:      this.planName
+        }
+      });
+    }, 2800);
+  }
+
+  getBankName(id: string | null): string {
+    return this.banks.find(b => b.id === id)?.name ?? '';
+  }
+
+  cancel() {
+    this.router.navigate(['/dashboard/browse-plans']);
+  }
+}
