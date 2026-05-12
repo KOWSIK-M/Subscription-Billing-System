@@ -100,6 +100,11 @@ export class Overview implements OnInit {
   ];
 
   ngOnInit(): void {
+    if (this.authService.isAdmin()) {
+      this.router.navigate(['/dashboard/admin/analytics']);
+      return;
+    }
+
     this.subscriptionService.getMySubscriptions().subscribe({
       next: subs => {
         const active = subs.find(s => s.status === 'ACTIVE') ?? subs[0] ?? null;
