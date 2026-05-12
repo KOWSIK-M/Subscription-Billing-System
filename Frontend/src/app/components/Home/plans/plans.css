@@ -24,14 +24,28 @@
   padding: 5px;
   border-radius: 999px;
 }
+
+#billing_cycle{
+display:flex;
+width:400px;
+}
+
+#yearly{
+margin-left:50px;
+}
+
 .toggle-group button {
   padding: 11px 22px;
   font-size: 14px; font-weight: 600;
   color: var(--body);
   border-radius: 999px;
-  transition: all .3s var(--ease);
+  transition: background-color .5s var(--ease),
+                color .5s var(--ease),
+                transform .3s var(--ease),
+                box-shadow .3s var(--ease);
   display: inline-flex; align-items: center; gap: 8px;
 }
+
 .toggle-group button.active {
   background: var(--teal);
   color: var(--on-teal);

@@ -1,4 +1,4 @@
-<section class="section" id="plans">
+  <section class="section" id="plans">
   <div class="wrap">
     <div class="section-head">
       <span class="pill">Plans</span>
@@ -26,11 +26,10 @@
       </div>
 
       <div class="cycle-row">
-        <div class="toggle-group" aria-label="Billing cycle">
-          <button [class.active]="cycle === 'monthly'" (click)="setCycle('monthly')">Monthly</button>
-          <button [class.active]="cycle === 'yearly'" (click)="setCycle('yearly')">Yearly</button>
+        <div id="billing_cycle" class="toggle-group" aria-label="Billing cycle">
+          <button id="monthly" [class.active]="cycle === 'monthly'" (click)="setCycle('monthly')">Monthly</button>
+          <button id="yearly" [class.active]="cycle === 'yearly'" (click)="setCycle('yearly')">Yearly</button>
         </div>
-        <span class="save-badge" [class.show]="cycle === 'yearly'">Save 16% · 2 months free</span>
       </div>
     </div>
 
