@@ -28,8 +28,8 @@ import { OttAddons } from './pages/ott/ott';
 export const routes: Routes = [
   // Public — redirect to dashboard if already logged in
   { path: '',                component: HomeComponent,  canActivate: [guestGuard] },
-  { path: 'login',           component: Login,          canActivate: [guestGuard] },
-  { path: 'register',        component: Register,       canActivate: [guestGuard] },
+  { path: 'login',    component: Login, canActivate: [guestGuard] },
+  { path: 'register', component: Login, canActivate: [guestGuard], data: { mode: 'register' } },
 
   // Password reset flow — public
   { path: 'forgot-password', component: ForgotPassword },
