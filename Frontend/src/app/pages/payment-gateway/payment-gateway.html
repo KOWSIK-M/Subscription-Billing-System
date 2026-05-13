@@ -349,6 +349,11 @@
         </div>
         <div class="auth-amount">{{ currencySymbol }}{{ formattedAmount }}</div>
       </div>
+      <div class="gw-footer">
+        <span>Invoice {{ invoiceNumber }}</span>
+        <span class="dot">·</span>
+        <a class="gw-cancel-link" (click)="cancel()">Cancel payment</a>
+      </div>
     </div>
   }
 

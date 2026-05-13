@@ -52,6 +52,7 @@ export class PaymentGateway implements OnInit, OnDestroy {
 
   private loadTimer?: ReturnType<typeof setTimeout>;
   private authTimer?: ReturnType<typeof setTimeout>;
+  private cancelled = false;
 
   ngOnInit() {
     const p = this.route.snapshot.queryParamMap;
@@ -110,29 +111,38 @@ export class PaymentGateway implements OnInit, OnDestroy {
 
   private authenticate() {
     this.state.set('authenticating');
-    if (this.mode === 'invoice') {
-      // Simulation starts only NOW — when the user confirmed payment inside the gateway
-      this.billingService.payPendingInvoice(this.invoiceNumber).subscribe({
-        next:  () => this.startAuthTimer(),
-        error: () => this.startAuthTimer() // proceed anyway; processing page will reflect final state
-      });
-    } else {
-      // Plan subscription: simulation already started by initiateForPlan
-      this.startAuthTimer();
-    }
+    this.startAuthTimer();
   }
 
   private startAuthTimer() {
     this.authTimer = setTimeout(() => {
-      this.router.navigate(['/dashboard/payment-processing'], {
-        queryParams: {
-          invoiceNumber: this.invoiceNumber,
-          provider:      this.provider(),
-          amount:        this.amount,
-          currency:      this.currency,
-          planName:      this.planName
-        }
-      });
+      // Backend simulation is fired ONLY after the user has successfully
+      // completed the gateway auth wait. If they cancelled during the
+      // 2.8s authenticating window, this never runs and the invoice stays PENDING.
+      if (this.cancelled) return;
+
+      const navigate = () => {
+        if (this.cancelled) return;
+        this.router.navigate(['/dashboard/payment-processing'], {
+          queryParams: {
+            invoiceNumber: this.invoiceNumber,
+            provider:      this.provider(),
+            amount:        this.amount,
+            currency:      this.currency,
+            planName:      this.planName
+          }
+        });
+      };
+
+      if (this.mode === 'invoice') {
+        this.billingService.payPendingInvoice(this.invoiceNumber).subscribe({
+          next:  navigate,
+          error: navigate // processing page will reflect final state
+        });
+      } else {
+        // Plan subscription: backend simulation was already started by initiateForPlan
+        navigate();
+      }
     }, 2800);
   }
 
@@ -141,6 +151,7 @@ export class PaymentGateway implements OnInit, OnDestroy {
   }
 
   cancel() {
+    this.cancelled = true;
     clearTimeout(this.loadTimer);
     clearTimeout(this.authTimer);
     if (this.mode === 'invoice') {
