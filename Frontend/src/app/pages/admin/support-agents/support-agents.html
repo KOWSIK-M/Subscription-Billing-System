@@ -1,0 +1,143 @@
+<div class="page-head">
+  <div>
+    <h1>Support <em>agents</em>.</h1>
+    <div class="sub">Create and manage support staff accounts.</div>
+  </div>
+  <button class="btn-new" (click)="toggleForm()">
+    @if (showForm()) {
+      ✕ Cancel
+    } @else {
+      + New agent
+    }
+  </button>
+</div>
+
+@if (actionMsg()) {
+  <div class="alert-ok">{{ actionMsg() }}</div>
+}
+@if (error()) {
+  <div class="alert-err">{{ error() }}</div>
+}
+
+<!-- Create agent form -->
+@if (showForm()) {
+  <div class="create-card reveal">
+    <div class="create-title">New support agent</div>
+    <div class="create-grid">
+      <div class="form-group">
+        <label>First name</label>
+        <input type="text" [(ngModel)]="form.firstName" placeholder="Jane" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label>Last name</label>
+        <input type="text" [(ngModel)]="form.lastName" placeholder="Smith" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" [(ngModel)]="form.username" placeholder="jane.smith" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="form.email" placeholder="jane@sbs.com" autocomplete="off"/>
+      </div>
+      <div class="form-group col-span-2">
+        <label>Temporary password</label>
+        <div class="pw-wrap">
+          <input
+            [type]="showPw() ? 'text' : 'password'"
+            [(ngModel)]="form.password"
+            placeholder="Set a temporary password for the agent"
+            autocomplete="new-password"
+          />
+          <button class="toggle-pw" type="button" (click)="showPw.set(!showPw())">
+            @if (showPw()) {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            } @else {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (createError()) {
+      <div class="form-error">{{ createError() }}</div>
+    }
+
+    <div class="create-actions">
+      <button class="btn-ghost" (click)="toggleForm()" [disabled]="creating()">Cancel</button>
+      <button class="btn-primary" (click)="submitCreate()" [disabled]="creating()">
+        {{ creating() ? 'Creating…' : 'Create agent' }}
+      </button>
+    </div>
+  </div>
+}
+
+<!-- Stats -->
+@if (!loading()) {
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value">{{ agents().length }}</div>
+      <div class="stat-label">Total agents</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value active">{{ activeCount() }}</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value inactive">{{ inactiveCount() }}</div>
+      <div class="stat-label">Inactive</div>
+    </div>
+  </div>
+}
+
+<!-- Agents table -->
+@if (loading()) {
+  <div class="empty-state">Loading…</div>
+} @else if (agents().length === 0) {
+  <div class="empty-state">No support agents yet. Create one above.</div>
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Created by</th>
+          <th>Created</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of agents(); track a.id) {
+          <tr class="reveal">
+            <td class="agent-name-cell">
+              <div class="agent-avatar">{{ a.firstName[0] }}</div>
+              <span>{{ a.firstName }} {{ a.lastName }}</span>
+            </td>
+            <td class="mono">{{ a.username }}</td>
+            <td class="muted">{{ a.email }}</td>
+            <td class="muted">{{ a.createdBy ?? '—' }}</td>
+            <td class="muted small">{{ a.createdAt | date:'d MMM yyyy' }}</td>
+            <td>
+              @if (isActive(a)) {
+                <span class="pill pill-active">Active</span>
+              } @else {
+                <span class="pill pill-inactive">Inactive</span>
+              }
+            </td>
+            <td>
+              @if (isActive(a)) {
+                <button class="btn-deact" (click)="deactivate(a)">Deactivate</button>
+              } @else {
+                <button class="btn-react" (click)="reactivate(a)">Reactivate</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

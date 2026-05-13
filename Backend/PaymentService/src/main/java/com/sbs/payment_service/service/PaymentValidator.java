@@ -16,10 +16,8 @@ public class PaymentValidator {
             throw new RuntimeException("Currency is required");
         }
 
-        // support multiple currencies like INR, USD, EUR, GBP, AUD
-        String supportedCurrencies = "INR,USD,EUR,GBP,AUD";
-        if (!supportedCurrencies.contains(payment.getCurrency().toUpperCase())) {
-            throw new RuntimeException("Unsupported currency: " + payment.getCurrency() + ". Supported: " + supportedCurrencies);
+        if (!"INR".equals(payment.getCurrency().toUpperCase())) {
+            throw new RuntimeException("Unsupported currency: " + payment.getCurrency() + ". Only INR is supported.");
         }
 
         if (payment.getProvider() == null || payment.getProvider().isBlank()) {

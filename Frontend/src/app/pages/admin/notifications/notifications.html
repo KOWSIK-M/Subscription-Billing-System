@@ -1,0 +1,124 @@
+<div class="page-head">
+  <div>
+    <h1>Notification <em>centre</em>.</h1>
+    <div class="sub">Monitor email delivery records and manage templates.</div>
+  </div>
+</div>
+
+<!-- Stats row -->
+@if (!loadingRecords() && activeTab() === 'records') {
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value sent">{{ sentCount() }}</div>
+      <div class="stat-label">Sent</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value failed">{{ failedCount() }}</div>
+      <div class="stat-label">Failed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value pending">{{ pendingCount() }}</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ records().length }}</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+}
+
+<!-- Tabs -->
+<div class="tabs">
+  <button [class.active]="activeTab() === 'records'" (click)="switchTab('records')">Delivery records</button>
+  <button [class.active]="activeTab() === 'templates'" (click)="switchTab('templates')">Email templates</button>
+</div>
+
+@if (error()) {
+  <div class="empty-state err">{{ error() }}</div>
+}
+
+<!-- Records Tab -->
+@if (activeTab() === 'records') {
+  @if (loadingRecords()) {
+    <div class="empty-state">Loading records…</div>
+  } @else if (records().length === 0) {
+    <div class="empty-state">No notification records yet.</div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Recipient</th>
+            <th>Template</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Retries</th>
+            <th>Sent at</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of records(); track r.id) {
+            <tr class="reveal">
+              <td class="mono muted">{{ r.id }}</td>
+              <td>{{ r.recipientEmail }}</td>
+              <td><span class="tag">{{ r.templateName }}</span></td>
+              <td class="subject-col">{{ r.subject }}</td>
+              <td><span [class]="'badge ' + statusClass(r.status)">{{ r.status }}</span></td>
+              <td class="mono center">{{ r.retryCount }}</td>
+              <td class="muted small">{{ r.sentAt ? (r.sentAt | date:'d MMM, HH:mm') : '—' }}</td>
+              <td class="muted small">{{ r.createdAt | date:'d MMM, HH:mm' }}</td>
+              <td>
+                <button class="btn-expand" (click)="toggleBody(r.id)" title="Preview body">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    @if (expandedBody() === r.id) {
+                      <polyline points="18 15 12 9 6 15"/>
+                    } @else {
+                      <polyline points="6 9 12 15 18 9"/>
+                    }
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            @if (expandedBody() === r.id) {
+              <tr class="body-row">
+                <td colspan="9">
+                  <pre class="body-preview">{{ r.body }}</pre>
+                  @if (r.errorMessage) {
+                    <div class="error-msg">Error: {{ r.errorMessage }}</div>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+<!-- Templates Tab -->
+@if (activeTab() === 'templates') {
+  @if (loadingTemplates()) {
+    <div class="empty-state">Loading templates…</div>
+  } @else if (templates().length === 0) {
+    <div class="empty-state">No templates found.</div>
+  } @else {
+    <div class="template-list">
+      @for (t of templates(); track t.id) {
+        <div class="template-card reveal">
+          <div class="template-head">
+            <div>
+              <span class="tag mono">{{ t.name }}</span>
+              <div class="template-subject">{{ t.subject }}</div>
+            </div>
+            <span class="template-id muted small">#{{ t.id }}</span>
+          </div>
+          <pre class="template-body">{{ t.body }}</pre>
+        </div>
+      }
+    </div>
+  }
+}

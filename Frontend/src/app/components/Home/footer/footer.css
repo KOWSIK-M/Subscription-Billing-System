@@ -5,10 +5,10 @@ footer {
 }
 .footer-top { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; padding-bottom: 28px; border-bottom: 1px solid rgba(167,158,156,0.15); }
 .footer-brand .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.footer-brand .logo-img { height: 32px; width: auto; object-fit: contain; }
+.footer-brand .logo-img { height: 32px; width: auto; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.9; }
 .footer-brand .logo-text {
   font-family: var(--font-display); font-weight: 700; font-size: 20px;
-  letter-spacing: -0.02em; color: var(--on-teal);
+  letter-spacing: -0.02em; color: #fff;
 }
 .footer-brand p { font-size: 14px; color: var(--muted); margin-top: 12px; max-width: 280px; line-height: 1.6; }
 .footer-col h5 {

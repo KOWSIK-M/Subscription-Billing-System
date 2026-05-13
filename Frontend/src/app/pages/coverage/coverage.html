@@ -1,0 +1,123 @@
+<div class="coverage-page">
+
+  <!-- ── Hero ── -->
+  <section class="cov-hero">
+    <div class="wrap">
+      <a routerLink="/" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Home
+      </a>
+      <h1>Where we <em>cover</em></h1>
+      <p class="hero-sub">LEVI Networks is rapidly expanding across Chennai. Check if your area is live, or register your interest for upcoming zones.</p>
+    </div>
+    <div class="hero-glow"></div>
+  </section>
+
+  <!-- ── Summary chips ── -->
+  <div class="coverage-summary">
+    <div class="wrap summary-row">
+      <div class="summary-chip live">
+        <span class="chip-dot"></span>
+        <span class="chip-count">{{ liveCount }}</span>
+        <span class="chip-label">Areas live</span>
+      </div>
+      <div class="summary-chip soon">
+        <span class="chip-dot"></span>
+        <span class="chip-count">{{ soonCount }}</span>
+        <span class="chip-label">Coming soon</span>
+      </div>
+      <div class="summary-chip coming">
+        <span class="chip-dot"></span>
+        <span class="chip-count">{{ comingCount }}</span>
+        <span class="chip-label">Planned</span>
+      </div>
+      <div class="summary-divider"></div>
+      <p class="summary-note">New zones added every quarter. <a routerLink="/contact">Notify me</a> when my area goes live.</p>
+    </div>
+  </div>
+
+  <!-- ── Search + Grid ── -->
+  <section class="coverage-body">
+    <div class="wrap">
+
+      <div class="search-bar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" placeholder="Search your area…"
+               [value]="search()"
+               (input)="search.set($any($event.target).value)"/>
+        @if (search()) {
+          <button class="clear-btn" (click)="search.set('')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        }
+      </div>
+
+      @if (filtered.length === 0) {
+        <div class="no-results">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <p>No areas match "<strong>{{ search() }}</strong>"</p>
+          <span>Try a different locality or <a routerLink="/contact">request coverage</a> in your area.</span>
+        </div>
+      } @else {
+        <div class="areas-grid">
+          @for (area of filtered; track area.name) {
+            <div class="area-card" [class]="area.status">
+              <div class="area-status-dot"></div>
+              <div class="area-info">
+                <span class="area-name">{{ area.name }}</span>
+                <span class="area-speed">{{ area.speed }}</span>
+              </div>
+              <span class="area-badge">{{ statusLabel(area.status) }}</span>
+            </div>
+          }
+        </div>
+      }
+
+    </div>
+  </section>
+
+  <!-- ── Legend ── -->
+  <section class="legend-section">
+    <div class="wrap legend-row">
+      <div class="legend-item">
+        <span class="legend-dot live"></span>
+        <div>
+          <strong>Live</strong>
+          <p>Active fiber network. You can subscribe today.</p>
+        </div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot soon"></span>
+        <div>
+          <strong>Coming soon</strong>
+          <p>Infrastructure ready. Launch within 60 days.</p>
+        </div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot coming"></span>
+        <div>
+          <strong>Planned</strong>
+          <p>Survey complete. Rollout planned for next quarter.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cov-cta">
+    <div class="wrap cov-cta-inner">
+      <h2>Don't see your area?</h2>
+      <p>Register your interest and we'll prioritise coverage in your locality.</p>
+      <a routerLink="/contact" class="btn-primary">Request coverage</a>
+    </div>
+  </section>
+
+</div>

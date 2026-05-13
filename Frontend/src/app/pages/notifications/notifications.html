@@ -1,0 +1,48 @@
+<div class="page-head">
+  <div>
+    <h1>My <em>notifications</em>.</h1>
+    <div class="sub">System emails sent to your account.</div>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="empty-state">Loading notifications…</div>
+} @else if (error()) {
+  <div class="empty-state err">{{ error() }}</div>
+} @else if (notifications().length === 0) {
+  <div class="empty-state">No notifications yet. They will appear here once the system sends you emails.</div>
+} @else {
+  <div class="notif-list">
+    @for (n of notifications(); track n.id) {
+      <div class="notif-card reveal">
+        <div class="notif-left">
+          <div class="notif-icon" [class]="'icon-' + n.status.toLowerCase()">
+            @if (n.status === 'SENT') {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            } @else if (n.status === 'FAILED') {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            }
+          </div>
+          <div class="notif-body">
+            <div class="notif-subject">{{ n.subject }}</div>
+            <div class="notif-meta">
+              <span class="tag">{{ n.templateName }}</span>
+              <span class="dot">·</span>
+              <span>{{ n.createdAt | date:'d MMM yyyy, h:mm a' }}</span>
+              @if (n.retryCount > 0) {
+                <span class="dot">·</span>
+                <span class="retry">{{ n.retryCount }} retr{{ n.retryCount === 1 ? 'y' : 'ies' }}</span>
+              }
+            </div>
+            @if (n.errorMessage) {
+              <div class="notif-error">{{ n.errorMessage }}</div>
+            }
+          </div>
+        </div>
+        <span [class]="'badge ' + statusClass(n.status)">{{ n.status }}</span>
+      </div>
+    }
+  </div>
+}

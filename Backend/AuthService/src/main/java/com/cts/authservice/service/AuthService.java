@@ -1,6 +1,8 @@
 package com.cts.authservice.service;
 
+import com.cts.authservice.client.NotificationServiceClient;
 import com.cts.authservice.dto.request.LoginRequest;
+import com.cts.authservice.dto.request.NotificationRequest;
 import com.cts.authservice.dto.request.RegisterRequest;
 import com.cts.authservice.dto.response.AuthResponse;
 import com.cts.authservice.model.RefreshToken;
@@ -21,8 +23,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -36,6 +42,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final CookieService cookieService;
     private final RefreshTokenService refreshTokenService;
+    private final NotificationServiceClient notificationServiceClient;
 
     // Register
 
@@ -80,6 +87,22 @@ public class AuthService {
 
         log.info("User registered successfully: {}", user.getUsername());
 
+        // Send welcome email — fire and forget so registration is never delayed
+        final String regEmail     = user.getEmail();
+        final String regFirstName = user.getFirstName() != null ? user.getFirstName() : user.getUsername();
+        final String regUsername  = user.getUsername();
+        CompletableFuture.runAsync(() -> {
+            try {
+                notificationServiceClient.sendNotification(NotificationRequest.builder()
+                        .recipientEmail(regEmail)
+                        .templateName("WELCOME")
+                        .placeholders(Map.of("firstName", regFirstName, "username", regUsername))
+                        .build());
+            } catch (Exception e) {
+                log.warn("Welcome notification failed for {}: {}", regUsername, e.getMessage());
+            }
+        });
+
         // Auto-login: generate tokens and return with cookies
         return buildAuthResponse(user, "Registration successful");
     }
@@ -103,6 +126,27 @@ public class AuthService {
                 .orElseThrow();
 
         log.info("Login successful for user: {}", user.getUsername());
+
+        // Send login alert — fire and forget so login is never delayed by email
+        final String loginEmail     = user.getEmail();
+        final String loginFirstName = user.getFirstName() != null ? user.getFirstName() : user.getUsername();
+        final String loginUsername  = user.getUsername();
+        final String loginTime      = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"));
+        CompletableFuture.runAsync(() -> {
+            try {
+                notificationServiceClient.sendNotification(NotificationRequest.builder()
+                        .recipientEmail(loginEmail)
+                        .templateName("LOGIN_ALERT")
+                        .placeholders(Map.of(
+                                "firstName", loginFirstName,
+                                "username",  loginUsername,
+                                "loginTime", loginTime
+                        ))
+                        .build());
+            } catch (Exception e) {
+                log.warn("Login alert failed for {}: {}", loginUsername, e.getMessage());
+            }
+        });
 
         // Generate tokens, set cookies, return response
         return buildAuthResponse(user, "Login successful");
@@ -159,6 +203,8 @@ public class AuthService {
                         .message("Token refreshed")
                         .userId(user.getId())
                         .username(user.getUsername())
+                        .firstName(user.getFirstName())
+                        .lastName(user.getLastName())
                         .roles(roles)
                         .build());
     }
@@ -219,6 +265,8 @@ public class AuthService {
                         .message(message)
                         .userId(user.getId())
                         .username(user.getUsername())
+                        .firstName(user.getFirstName())
+                        .lastName(user.getLastName())
                         .roles(roles)
                         .build());
     }

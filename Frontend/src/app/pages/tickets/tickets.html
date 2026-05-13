@@ -1,0 +1,85 @@
+<div class="page-head">
+  <div>
+    <h1>Support <em>tickets</em>.</h1>
+    <div class="sub">Raise a request or track existing issues.</div>
+  </div>
+  <button class="btn-primary" (click)="openForm()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Raise ticket
+  </button>
+</div>
+
+@if (submitOk()) {
+  <div class="alert-ok">{{ submitOk() }}</div>
+}
+
+@if (showForm()) {
+  <div class="form-card reveal">
+    <div class="form-title">New support request</div>
+
+    <div class="form-row">
+      <label>Category</label>
+      <select [(ngModel)]="form.category">
+        @for (c of categories; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Subject</label>
+      <input type="text" [(ngModel)]="form.subject" placeholder="Briefly describe the issue" maxlength="150" />
+    </div>
+
+    <div class="form-row">
+      <label>Description</label>
+      <textarea [(ngModel)]="form.description" rows="4" placeholder="Provide details so the support team can help you faster…" maxlength="2000"></textarea>
+    </div>
+
+    @if (submitError()) {
+      <div class="form-error">{{ submitError() }}</div>
+    }
+
+    <div class="form-actions">
+      <button class="btn-ghost" (click)="closeForm()" [disabled]="submitting()">Cancel</button>
+      <button class="btn-primary" (click)="submit()" [disabled]="submitting()">
+        {{ submitting() ? 'Submitting…' : 'Submit ticket' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="empty-state">Loading tickets…</div>
+} @else if (error()) {
+  <div class="empty-state err">{{ error() }}</div>
+} @else if (tickets().length === 0) {
+  <div class="empty-state">No tickets yet. Use the button above to raise a support request.</div>
+} @else {
+  <div class="ticket-list">
+    @for (t of tickets(); track t.id) {
+      <div class="ticket-card reveal">
+        <div class="ticket-left">
+          <div class="ticket-number">{{ t.ticketNumber }}</div>
+          <div class="ticket-subject">{{ t.subject }}</div>
+          <div class="ticket-meta">
+            <span class="tag">{{ t.category }}</span>
+            <span class="dot">·</span>
+            <span>{{ t.createdAt | date:'d MMM yyyy' }}</span>
+            @if (t.assignedAgentName) {
+              <span class="dot">·</span>
+              <span>Assigned to <strong>{{ t.assignedAgentName }}</strong></span>
+            }
+          </div>
+          @if (t.agentNotes) {
+            <div class="admin-notes">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              {{ t.agentNotes }}
+            </div>
+          }
+        </div>
+        <span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span>
+      </div>
+    }
+  </div>
+}

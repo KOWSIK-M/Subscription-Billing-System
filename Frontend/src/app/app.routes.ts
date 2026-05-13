@@ -24,8 +24,18 @@ import { PaymentGateway } from './pages/payment-gateway/payment-gateway';
 import { PayBill } from './pages/pay-bill/pay-bill';
 import { PaymentMethods } from './pages/payment-methods/payment-methods';
 import { OttAddons } from './pages/ott/ott';
+import { Notifications } from './pages/notifications/notifications';
+import { Tickets } from './pages/tickets/tickets';
+import { AdminNotifications } from './pages/admin/notifications/notifications';
+import { AdminSupport } from './pages/admin/support/support';
+import { AdminSupportAgents } from './pages/admin/support-agents/support-agents';
+import { SupportLogin } from './pages/support-login/support-login';
+import { SupportPortal } from './pages/support-portal/support-portal';
+import { supportGuard } from './guards/support-guard';
 import { ContactPage } from './pages/contact/contact';
 import { FaqPage } from './pages/faq/faq';
+import { BusinessPage } from './pages/business/business';
+import { CoveragePage } from './pages/coverage/coverage';
 
 export const routes: Routes = [
   // Public — redirect to dashboard if already logged in
@@ -34,8 +44,10 @@ export const routes: Routes = [
   { path: 'register', component: Login, canActivate: [guestGuard], data: { mode: 'register' } },
 
   // Public info pages
-  { path: 'contact', component: ContactPage },
-  { path: 'faq',     component: FaqPage },
+  { path: 'contact',  component: ContactPage },
+  { path: 'faq',      component: FaqPage },
+  { path: 'business', component: BusinessPage },
+  { path: 'coverage', component: CoveragePage },
 
   // Password reset flow — public
   { path: 'forgot-password', component: ForgotPassword },
@@ -51,8 +63,8 @@ export const routes: Routes = [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },
 
       // Subscriber routes
-      { path: 'overview',      component: Overview },
-      { path: 'profile',       component: Profile },
+      { path: 'overview',           component: Overview },
+      { path: 'profile',            component: Profile },
       { path: 'my-plan',            component: MyPlan },
       { path: 'browse-plans',       component: BrowsePlans },
       { path: 'upgrade',            component: Upgrade },
@@ -62,21 +74,30 @@ export const routes: Routes = [
       { path: 'pay-bill',           component: PayBill },
       { path: 'payment-methods',    component: PaymentMethods },
       { path: 'ott',                component: OttAddons },
+      { path: 'notifications',      component: Notifications },
+      { path: 'tickets',            component: Tickets },
 
       // Admin-only routes — double-guarded (authGuard on parent + adminGuard here)
       {
         path: 'admin',
         canActivate: [adminGuard],
         children: [
-          { path: '',           redirectTo: 'analytics', pathMatch: 'full' },
-          { path: 'analytics',  component: AdminAnalytics },
-          { path: 'users',      component: AdminUsers },
-          { path: 'plans',      component: AdminPlans },
-          { path: 'billing',    component: AdminBilling },
+          { path: '',                redirectTo: 'analytics', pathMatch: 'full' },
+          { path: 'analytics',       component: AdminAnalytics },
+          { path: 'users',           component: AdminUsers },
+          { path: 'plans',           component: AdminPlans },
+          { path: 'billing',         component: AdminBilling },
+          { path: 'notifications',   component: AdminNotifications },
+          { path: 'support',         component: AdminSupport },
+          { path: 'support-agents',  component: AdminSupportAgents },
         ]
       }
     ]
   },
+
+  // Support staff — separate auth flow, outside the main dashboard shell
+  { path: 'support-login',  component: SupportLogin },
+  { path: 'support-portal', component: SupportPortal, canActivate: [supportGuard] },
 
   { path: '**', redirectTo: '' }
 ];
