@@ -1,0 +1,105 @@
+/* Identical structure to the main sidenav — same dark-slate theme */
+.sidenav {
+  position: fixed;
+  top: var(--header-h); left: 0; bottom: 0;
+  width: var(--nav-w);
+  background: var(--slate-2);
+  border-right: 1px solid var(--border-dark);
+  color: var(--on-dark);
+  transform: translateX(-100%);
+  transition: transform .35s var(--ease);
+  z-index: 90;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.sidenav.open { transform: translateX(0); }
+
+.sidenav-section { padding: 22px 14px 6px; }
+
+.sidenav-label {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted);
+  padding: 0 10px 10px;
+}
+
+.sidenav a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px; font-weight: 500;
+  color: var(--on-dark);
+  margin-bottom: 2px;
+  text-decoration: none;
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+.sidenav a:hover { background: rgba(211,195,185,0.06); }
+.sidenav a.active { background: var(--teal); color: var(--on-teal); }
+.sidenav a.active svg { color: var(--on-teal); }
+.sidenav svg {
+  color: var(--muted); flex-shrink: 0;
+  transition: color .2s var(--ease);
+  width: 18px; height: 18px;
+}
+.sidenav a:hover svg { color: var(--on-dark); }
+
+.badge {
+  margin-left: auto;
+  background: var(--bronze); color: var(--on-bronze);
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+.sidenav a.active .badge { background: var(--on-teal); color: var(--teal); }
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.sidenav-footer {
+  margin-top: auto;
+  padding: 16px 14px 20px;
+  border-top: 1px solid var(--border-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.support-agent-badge {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: rgba(27,91,110,0.12);
+  border: 1px solid rgba(27,91,110,0.25);
+  border-radius: 14px;
+}
+
+.agent-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--teal); color: var(--on-teal);
+  display: grid; place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 15px;
+  flex-shrink: 0;
+}
+
+.agent-role-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--teal); margin-bottom: 2px;
+}
+
+.agent-name {
+  font-size: 13px; font-weight: 600; color: var(--on-dark);
+}
+
+.signout-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13px; font-weight: 600; font-family: inherit;
+  background: rgba(211,195,185,0.06);
+  border: 1px solid var(--border-dark);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .2s var(--ease);
+}
+.signout-btn:hover { background: rgba(181,69,69,0.12); border-color: rgba(181,69,69,0.3); color: #c47070; }
+.signout-btn svg { flex-shrink: 0; }

@@ -30,6 +30,7 @@ import { AdminNotifications } from './pages/admin/notifications/notifications';
 import { AdminSupport } from './pages/admin/support/support';
 import { AdminSupportAgents } from './pages/admin/support-agents/support-agents';
 import { SupportLogin } from './pages/support-login/support-login';
+import { SupportDashboard } from './pages/support-dashboard/support-dashboard';
 import { SupportPortal } from './pages/support-portal/support-portal';
 import { supportGuard } from './guards/support-guard';
 import { ContactPage } from './pages/contact/contact';
@@ -91,9 +92,17 @@ export const routes: Routes = [
     ]
   },
 
-  // Support staff — separate auth flow, outside the main dashboard shell
-  { path: 'support-login',  component: SupportLogin },
-  { path: 'support-portal', component: SupportPortal, canActivate: [supportGuard] },
+  // Support staff — separate auth flow, own dashboard shell
+  { path: 'support-login', component: SupportLogin },
+  {
+    path: 'support-portal',
+    component: SupportDashboard,
+    canActivate: [supportGuard],
+    children: [
+      { path: '',        redirectTo: 'tickets', pathMatch: 'full' },
+      { path: 'tickets', component: SupportPortal },
+    ]
+  },
 
   { path: '**', redirectTo: '' }
 ];

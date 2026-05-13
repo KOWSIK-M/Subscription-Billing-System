@@ -31,7 +31,7 @@ export class SupportLogin {
     this.supportAuth.login(this.username, this.password).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/support-portal']);
+        this.router.navigate(['/support-portal/tickets']);
       },
       error: (err) => {
         this.loading.set(false);

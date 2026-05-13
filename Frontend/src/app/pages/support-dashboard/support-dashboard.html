@@ -1,0 +1,13 @@
+<div class="shell" [class.nav-open]="navOpen()">
+
+  <app-topbar (toggleNav)="toggleNav()"></app-topbar>
+
+  <app-support-sidenav [open]="navOpen()" (linkClicked)="closeNav()"></app-support-sidenav>
+
+  <div class="nav-backdrop" (click)="closeNav()"></div>
+
+  <main class="main">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>
