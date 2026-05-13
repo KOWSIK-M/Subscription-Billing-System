@@ -8,18 +8,8 @@
 }
 .header.scrolled { border-bottom-color: var(--border); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
-.logo {
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--font-display); font-weight: 600; font-size: 22px;
-  letter-spacing: -0.02em; color: var(--text);
-}
-.logo-mark {
-  width: 34px; height: 34px; border-radius: 9px;
-  background: var(--teal);
-  display: grid; place-items: center;
-  color: var(--on-teal);
-}
-.logo-mark svg { width: 19px; height: 19px; }
+.logo { display: flex; align-items: center; }
+.logo-img { height: 36px; width: auto; object-fit: contain; }
 .nav-main { display: flex; align-items: center; gap: 4px; }
 .nav-main a {
   padding: 9px 16px; font-size: 14px; font-weight: 500;

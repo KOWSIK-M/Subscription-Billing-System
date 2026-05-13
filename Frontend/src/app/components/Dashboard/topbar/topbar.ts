@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Output, signal, HostListener, ElementRef, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth';
 
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './topbar.html',
   styleUrl: './topbar.css'
 })
