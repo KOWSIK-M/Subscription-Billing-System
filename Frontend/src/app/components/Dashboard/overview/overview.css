@@ -137,42 +137,142 @@
 .plan-card .stat .v { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; font-family: var(--font-mono); }
 .plan-card .btn { width: 100%; }
 
+/* ── Stat cards (redesigned) ── */
 .stat-card {
-  background: var(--surface);
-  border-radius: 18px;
-  padding: 22px;
+  border-radius: 20px;
+  padding: 24px 22px 20px;
   border: 1px solid var(--border);
   display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease;
 }
-.stat-card .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.stat-card .ico {
-  width: 38px; height: 38px; border-radius: 10px;
-  background: var(--teal-tint); color: var(--teal);
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(20,27,30,0.1);
+}
+
+/* Decorative glow blob */
+.sc-glow {
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* Card 1 — Speed (teal) */
+.stat-card--speed {
+  background: linear-gradient(155deg, #f0fafa 0%, var(--surface) 60%);
+}
+.stat-card--speed .sc-glow {
+  background: radial-gradient(circle, rgba(27,91,110,0.25) 0%, transparent 70%);
+}
+.stat-card--speed .sc-icon-wrap {
+  background: linear-gradient(135deg, #1B5B6E 0%, #2a8aa8 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(27,91,110,0.35);
+}
+.stat-card--speed .sc-badge  { background: rgba(27,91,110,0.1); color: var(--teal); }
+.stat-card--speed .sc-value  { color: var(--teal); }
+.stat-card--speed .sc-footer { color: var(--teal); }
+
+/* Card 2 — OTT — active state */
+.stat-card--ott.ott-active {
+  background: linear-gradient(155deg, #fdf7f0 0%, var(--surface) 60%);
+}
+.stat-card--ott.ott-active .sc-glow {
+  background: radial-gradient(circle, rgba(197,138,85,0.25) 0%, transparent 70%);
+}
+.stat-card--ott.ott-active .sc-icon-wrap {
+  background: linear-gradient(135deg, #C58A55 0%, #e0a870 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(197,138,85,0.38);
+}
+.stat-card--ott.ott-active .sc-badge  { background: rgba(197,138,85,0.12); color: var(--bronze); }
+.stat-card--ott.ott-active .sc-value  { color: var(--bronze); }
+.stat-card--ott.ott-active .sc-footer { color: var(--bronze); }
+
+/* Card 2 — OTT — inactive state */
+.stat-card--ott.ott-inactive {
+  background: var(--surface);
+}
+.stat-card--ott.ott-inactive .sc-glow {
+  background: radial-gradient(circle, rgba(107,114,128,0.12) 0%, transparent 70%);
+}
+.stat-card--ott.ott-inactive .sc-icon-wrap {
+  background: linear-gradient(135deg, #9ca3af 0%, #d1d5db 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(107,114,128,0.22);
+}
+.stat-card--ott.ott-inactive .sc-badge--off { background: rgba(107,114,128,0.1); color: #6b7280; }
+.stat-card--ott.ott-inactive .sc-value      { color: var(--muted); }
+.stat-card--ott.ott-inactive .sc-footer     { color: var(--muted); }
+
+/* Card 3 — Devices (indigo/purple) */
+.stat-card--devices {
+  background: linear-gradient(155deg, #f4f0fa 0%, var(--surface) 60%);
+}
+.stat-card--devices .sc-glow {
+  background: radial-gradient(circle, rgba(99,74,168,0.2) 0%, transparent 70%);
+}
+.stat-card--devices .sc-icon-wrap {
+  background: linear-gradient(135deg, #634AA8 0%, #8b6fd6 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(99,74,168,0.32);
+}
+.stat-card--devices .sc-badge  { background: rgba(99,74,168,0.1); color: #634AA8; }
+.stat-card--devices .sc-value  { color: #634AA8; }
+.stat-card--devices .sc-footer { color: #634AA8; }
+
+/* ── Shared inner elements ── */
+.sc-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+
+.sc-icon-wrap {
+  width: 48px; height: 48px;
+  border-radius: 14px;
   display: grid; place-items: center;
+  flex-shrink: 0;
 }
-.stat-card .ico.bronze { background: var(--bronze-soft); color: var(--bronze); }
-.stat-card .trend {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 11px; font-weight: 600;
-  padding: 3px 8px; border-radius: 999px;
-  background: var(--teal-tint); color: var(--teal);
+
+.sc-badge {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-.stat-card .trend.down { background: rgba(181,69,69,0.1); color: #b54545; }
-.stat-card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
-.stat-card .value {
+
+.sc-label {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  position: relative; z-index: 1;
+}
+
+.sc-value {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 32px;
-  color: var(--text);
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.02em;
   line-height: 1;
+  margin-bottom: 12px;
+  position: relative; z-index: 1;
 }
-.stat-card .value small { font-size: 16px; font-weight: 500; color: var(--body); }
-.stat-card .sub { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: var(--font-mono); }
-.stat-card .ico.muted-ico { background: var(--surface-2, #F5F2EF); color: var(--muted); }
-.stat-card .value.plan-value { font-size: 22px; letter-spacing: -0.01em; }
-.stat-card .value.ott-yes { color: var(--teal); }
-.stat-card .value.ott-no  { color: var(--muted); }
+
+.sc-footer {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 500;
+  margin-top: auto;
+  position: relative; z-index: 1;
+  opacity: 0.75;
+}
 
 .chart-card { padding: 24px; }
 .chart {
