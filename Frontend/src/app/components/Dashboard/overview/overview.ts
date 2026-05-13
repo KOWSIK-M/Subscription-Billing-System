@@ -69,7 +69,7 @@ export class Overview implements OnInit {
   get nextBillingDate(): string {
     const date = this.activeSubscription()?.nextBillingDate;
     if (!date) return '—';
-    return new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    return new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   get subscriptionActive(): boolean {
@@ -91,7 +91,7 @@ export class Overview implements OnInit {
   get subscriptionStartMonth(): string {
     const d = this.activeSubscription()?.startDate;
     if (!d) return '—';
-    return new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   // ── Invoice getters ─────────────────────────────────────────
