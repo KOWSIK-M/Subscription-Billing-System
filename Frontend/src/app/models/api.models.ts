@@ -85,7 +85,7 @@ export interface PlanRequest {
 }
 
 // ─── Subscriptions ─────────────────────────────────────────────
-export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'PENDING' | 'SCHEDULED';
+export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'PENDING' ;
 
 export interface Subscription {
   id: number;

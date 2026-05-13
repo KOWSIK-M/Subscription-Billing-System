@@ -15,5 +15,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
     Optional<Subscription> findByUserIdAndStatus(Long userId, SubscriptionStatus status);
     List<Subscription> findAllByUserIdAndStatus(Long userId, SubscriptionStatus status);
     List<Subscription> findByNextBillingDateLessThanEqualAndStatus(LocalDate date, SubscriptionStatus status);
+    List<Subscription> findByNextBillingDateLessThanEqualAndStatusIn(LocalDate date, List<SubscriptionStatus> statuses);
     boolean existsByUserIdAndPlanIdAndStatus(Long userId, Long planId, SubscriptionStatus status);
 }

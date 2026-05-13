@@ -12,8 +12,22 @@
 } @else if (invoices().length === 0) {
   <div class="empty-state">No invoices yet. They'll appear here after your first payment.</div>
 } @else {
+  <div class="filter-bar">
+    @for (opt of filterOptions; track opt.key) {
+      <button
+        class="filter-chip"
+        [class.active]="statusFilter() === opt.key"
+        (click)="setFilter(opt.key)">
+        {{ opt.label }}
+      </button>
+    }
+  </div>
+
+  @if (filteredInvoices().length === 0) {
+    <div class="empty-state">No invoices match this filter.</div>
+  } @else {
   <div class="invoice-list">
-    @for (inv of invoices(); track inv.id) {
+    @for (inv of filteredInvoices(); track inv.id) {
       <div class="invoice-card reveal">
         <div class="invoice-left">
           <div class="invoice-number">{{ inv.invoiceNumber }}</div>
@@ -47,4 +61,5 @@
       </div>
     }
   </div>
+  }
 }

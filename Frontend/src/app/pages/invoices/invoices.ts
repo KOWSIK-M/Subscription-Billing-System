@@ -1,7 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { BillingService } from '../../services/billing';
 import { InvoiceResponse } from '../../models/api.models';
+
+type StatusFilter = 'ALL' | 'PAID' | 'PENDING' | 'FAILED';
 
 @Component({
   selector: 'app-invoices',
@@ -16,6 +18,24 @@ export class Invoices implements OnInit {
   loading  = signal(true);
   invoices = signal<InvoiceResponse[]>([]);
   error    = signal('');
+
+  statusFilter = signal<StatusFilter>('ALL');
+  readonly filterOptions: { key: StatusFilter; label: string }[] = [
+    { key: 'ALL',     label: 'All'     },
+    { key: 'PAID',    label: 'Paid'    },
+    { key: 'PENDING', label: 'Pending' },
+    { key: 'FAILED',  label: 'Failed'  }
+  ];
+
+  filteredInvoices = computed(() => {
+    const f = this.statusFilter();
+    if (f === 'ALL') return this.invoices();
+    // PENDING filter also catches OVERDUE since they're both "unpaid".
+    if (f === 'PENDING') return this.invoices().filter(i => i.status === 'PENDING' || i.status === 'OVERDUE');
+    return this.invoices().filter(i => i.status === f);
+  });
+
+  setFilter(f: StatusFilter) { this.statusFilter.set(f); }
 
   ngOnInit() {
     this.billingService.getMyInvoices().subscribe({

@@ -6,7 +6,10 @@ import { AuthService } from '../../services/auth';
 import { PlanService } from '../../services/plan';
 import { SubscriptionService } from '../../services/subscription';
 import { BillingService } from '../../services/billing';
-import { Plan, Subscription, Category } from '../../models/api.models';
+import { Plan, Subscription, Category, BillingCycle, Tier } from '../../models/api.models';
+
+type CycleFilter = 'ALL' | BillingCycle;
+type TierFilter  = 'ALL' | Tier;
 
 type DialogStep = 'switch-confirm' | 'provider' | null;
 
@@ -38,6 +41,26 @@ export class BrowsePlans implements OnInit {
 
   readonly categories: Category[] = ['HOME', 'OFFICE'];
 
+  // Filters
+  cycleFilter = signal<CycleFilter>('ALL');
+  tierFilter  = signal<TierFilter>('ALL');
+
+  readonly cycleOptions: { key: CycleFilter; label: string }[] = [
+    { key: 'ALL',     label: 'All'     },
+    { key: 'MONTHLY', label: 'Monthly' },
+    { key: 'YEARLY',  label: 'Yearly'  }
+  ];
+
+  readonly tierOptions: { key: TierFilter; label: string }[] = [
+    { key: 'ALL',    label: 'All'    },
+    { key: 'LITE',   label: 'Lite'   },
+    { key: 'MEDIUM', label: 'Medium' },
+    { key: 'HEAVY',  label: 'Heavy'  }
+  ];
+
+  setCycleFilter(c: CycleFilter) { this.cycleFilter.set(c); }
+  setTierFilter(t: TierFilter)   { this.tierFilter.set(t); }
+
   ngOnInit() {
     const subs$ = this.isAdmin
       ? of([])
@@ -57,7 +80,13 @@ export class BrowsePlans implements OnInit {
   }
 
   plansByCategory(cat: Category): Plan[] {
-    return this.plans().filter(p => p.category === cat);
+    const cycle = this.cycleFilter();
+    const tier  = this.tierFilter();
+    return this.plans().filter(p =>
+      p.category === cat &&
+      (cycle === 'ALL' || p.billingCycle === cycle) &&
+      (tier  === 'ALL' || p.tier         === tier)
+    );
   }
 
   isCurrentPlan(plan: Plan): boolean {

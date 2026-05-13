@@ -1,6 +1,7 @@
 package com.cts.subscriptionservice.service.Impl;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
 import com.cts.subscriptionservice.dto.request.SubscribeRequest;
@@ -64,8 +65,12 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Override
     public List<Subscription> getSubscriptionsDueToday() {
         LocalDate today = LocalDate.now();
-        log.info("Fetching ACTIVE subscriptions due on or before {}", today);
-        return subscriptionRepo.findByNextBillingDateLessThanEqualAndStatus(today, SubscriptionStatus.ACTIVE);
+        log.info("Fetching ACTIVE/EXPIRED subscriptions due on or before {}", today);
+        // Include EXPIRED so the lazy auto-billing in BillingService can still find a
+        // subscription whose status already flipped to EXPIRED but for which no
+        // PENDING invoice has been raised yet (BillingService dedupes on existing PENDING).
+        return subscriptionRepo.findByNextBillingDateLessThanEqualAndStatusIn(
+                today, Arrays.asList(SubscriptionStatus.ACTIVE, SubscriptionStatus.EXPIRED));
     }
 
     @Override

@@ -28,7 +28,7 @@ public class BillingSchedulerService {
     private final BillingCycleRepository billingCycleRepository;
     private final InvoiceRepository invoiceRepository;
 
-    @Scheduled(cron = "0 24 21 * * *")
+    @Scheduled(cron = "0 0 1 * * *")
     @CircuitBreaker(name = "subscriptionService")
     public void runDailyBillingCycle() {
         log.info("Daily billing cycle started");

@@ -100,11 +100,35 @@
   </div>
 }
 
+@if (!loading() && plans().length > 0) {
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Billing</span>
+      @for (opt of cycleOptions; track opt.key) {
+        <button class="filter-chip" [class.active]="cycleFilter() === opt.key" (click)="setCycleFilter(opt.key)">
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Tier</span>
+      @for (opt of tierOptions; track opt.key) {
+        <button class="filter-chip" [class.active]="tierFilter() === opt.key" (click)="setTierFilter(opt.key)">
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+  </div>
+}
+
 @if (loading()) {
   <div class="empty-state">Loading plans…</div>
 } @else if (plans().length === 0) {
   <div class="empty-state">No plans available.</div>
 } @else {
+  @if (plansByCategory('HOME').length === 0 && plansByCategory('OFFICE').length === 0) {
+    <div class="empty-state">No plans match these filters.</div>
+  }
   @for (cat of categories; track cat) {
     @if (plansByCategory(cat).length > 0) {
       <div class="cat-section reveal">

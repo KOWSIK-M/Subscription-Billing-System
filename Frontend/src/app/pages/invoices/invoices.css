@@ -6,6 +6,15 @@
 .empty-state { padding:48px 24px; text-align:center; font-size:14px; color:var(--muted); }
 .empty-state.err { color:#b54545; }
 
+.filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+.filter-chip {
+  font-size:13px; font-weight:600; padding:7px 14px; border-radius:999px;
+  border:1px solid var(--border); background:var(--surface); color:var(--body);
+  cursor:pointer; transition:all .15s var(--ease);
+}
+.filter-chip:hover { border-color:var(--teal); color:var(--teal); }
+.filter-chip.active { background:var(--teal); border-color:var(--teal); color:#fff; }
+
 .invoice-list { display:flex; flex-direction:column; gap:12px; }
 
 .invoice-card {
