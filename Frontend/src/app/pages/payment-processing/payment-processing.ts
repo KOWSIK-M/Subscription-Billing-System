@@ -2,7 +2,9 @@ import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { interval, Subscription, switchMap, catchError, of } from 'rxjs';
 import { PaymentService } from '../../services/payment';
+import { BillingService } from '../../services/billing';
 import { PaymentStatus } from '../../models/api.models';
+import { environment } from '../../../environments/environment';
 
 type PageState = 'polling' | 'success' | 'failed' | 'error';
 
@@ -17,6 +19,7 @@ export class PaymentProcessing implements OnInit, OnDestroy {
   private route          = inject(ActivatedRoute);
   private router         = inject(Router);
   private paymentService = inject(PaymentService);
+  private billingService = inject(BillingService);
 
   pageState     = signal<PageState>('polling');
   paymentStatus = signal<PaymentStatus>('INITIATED');
@@ -33,6 +36,16 @@ export class PaymentProcessing implements OnInit, OnDestroy {
   private pollAttempts = 0;
   private readonly MAX_POLL_ATTEMPTS = 60;
 
+  /** beforeunload handler — uses fetch+keepalive so it fires even on hard reload/close. */
+  private readonly beforeUnloadHandler = () => {
+    if (this.pageState() === 'polling' && this.invoiceNumber) {
+      fetch(
+        `${environment.apiBaseUrl}/api/v1/cancel-payment/${this.invoiceNumber}`,
+        { method: 'POST', keepalive: true, credentials: 'include' }
+      );
+    }
+  };
+
   ngOnInit() {
     const p = this.route.snapshot.queryParamMap;
     this.invoiceNumber = p.get('invoiceNumber') ?? '';
@@ -47,11 +60,19 @@ export class PaymentProcessing implements OnInit, OnDestroy {
       return;
     }
 
+    window.addEventListener('beforeunload', this.beforeUnloadHandler);
     this.startPolling();
   }
 
   ngOnDestroy() {
     this.pollSub?.unsubscribe();
+    window.removeEventListener('beforeunload', this.beforeUnloadHandler);
+
+    // If the user navigated away via the Angular router before payment completed,
+    // cancel the pending invoice so it shows as FAILED rather than stuck on PENDING.
+    if (this.pageState() === 'polling' && this.invoiceNumber) {
+      this.billingService.cancelPayment(this.invoiceNumber).subscribe();
+    }
   }
 
   get formattedAmount(): string {

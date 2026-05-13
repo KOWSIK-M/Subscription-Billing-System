@@ -1,9 +1,7 @@
 package com.cts.billingservice.service;
 
 import com.cts.billingservice.client.PaymentServiceClient;
-import com.cts.billingservice.client.SubscriptionServiceClient;
 import com.cts.billingservice.dto.request.PaymentChargeRequest;
-import com.cts.billingservice.dto.request.SubscriptionStatusUpdateRequest;
 import com.cts.billingservice.entity.Invoice;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +17,6 @@ import java.util.UUID;
 public class PaymentOrchestrator {
 
     private final PaymentServiceClient paymentClient;
-    private final SubscriptionServiceClient subscriptionClient;
 
     @Value("${billing.payment.default-provider:UPI}")
     private String defaultProvider;
@@ -59,21 +56,5 @@ public class PaymentOrchestrator {
             throw new IllegalArgumentException("Provider must be UPI or NETBANKING");
         }
         return normalized;
-    }
-
-    private void notifySubscriptionService(Long subscriptionId, String status) {
-        try {
-            SubscriptionStatusUpdateRequest statusRequest = SubscriptionStatusUpdateRequest.builder()
-                    .subscriptionId(subscriptionId)
-                    .status(status)
-                    .build();
-
-            subscriptionClient.updateStatus(statusRequest);
-            log.info("Notified Subscription Service: subscriptionId={}, status={}", subscriptionId, status);
-        } catch (Exception e) {
-            // Don't let notification failure break the payment flow
-            log.error("Failed to notify Subscription Service for subscriptionId={}: {}",
-                    subscriptionId, e.getMessage());
-        }
     }
 }

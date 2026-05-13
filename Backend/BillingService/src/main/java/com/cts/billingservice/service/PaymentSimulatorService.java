@@ -35,6 +35,13 @@ public class PaymentSimulatorService {
                 return;
             }
 
+            // Guard: if the invoice was cancelled/failed while we were sleeping, do not override it.
+            if (invoice.getStatus() != Invoice.InvoiceStatus.PENDING) {
+                log.info("simulatePayment: invoice {} is {} (not PENDING) — skipping PAID transition",
+                        invoiceNumber, invoice.getStatus());
+                return;
+            }
+
             invoiceService.markAsPaid(invoice.getId());
             log.info("Invoice {} marked PAID by simulator", invoiceNumber);
 
@@ -47,9 +54,29 @@ public class PaymentSimulatorService {
             log.error("Payment simulation failed for invoice {}: {}", invoiceNumber, e.getMessage());
             try {
                 Invoice inv = invoiceService.getInvoiceByNumber(invoiceNumber);
-                if (inv != null) invoiceService.markAsFailed(inv.getId());
+                if (inv != null && inv.getStatus() == Invoice.InvoiceStatus.PENDING) {
+                    invoiceService.markAsFailed(inv.getId());
+                }
             } catch (Exception ignored) { }
         }
+    }
+
+    /**
+     * Cancels a pending invoice — called when the user abandons the payment flow.
+     * No-ops if the invoice is already in a final state (PAID, FAILED).
+     */
+    public void cancelPayment(String invoiceNumber) {
+        Invoice invoice = invoiceService.getInvoiceByNumber(invoiceNumber);
+        if (invoice == null) {
+            log.warn("cancelPayment: invoice {} not found", invoiceNumber);
+            return;
+        }
+        if (invoice.getStatus() != Invoice.InvoiceStatus.PENDING) {
+            log.info("cancelPayment: invoice {} already in state {}, ignoring", invoiceNumber, invoice.getStatus());
+            return;
+        }
+        invoiceService.markAsFailed(invoice.getId());
+        log.info("Invoice {} marked FAILED (user cancelled/abandoned payment)", invoiceNumber);
     }
 
     /**
@@ -62,22 +89,38 @@ public class PaymentSimulatorService {
             log.warn("handleSuccessfulPayment: invoice {} not found", invoiceNumber);
             return;
         }
-        if (invoice.getSubscriptionId() != 0L || invoice.getPlanId() == null) {
-            return; // existing subscription renewal — nothing to create
+
+        log.info("handleSuccessfulPayment: invoice={}, subscriptionId={}, planId={}",
+                invoiceNumber, invoice.getSubscriptionId(), invoice.getPlanId());
+
+        // Renewal invoice — advance nextBillingDate
+        if (invoice.getSubscriptionId() != null && invoice.getSubscriptionId() != 0L) {
+            try {
+                subscriptionServiceClient.renewSubscription(invoice.getSubscriptionId());
+                log.info("handleSuccessfulPayment: subscription {} nextBillingDate advanced", invoice.getSubscriptionId());
+            } catch (Exception e) {
+                log.error("handleSuccessfulPayment: CRITICAL — failed to advance nextBillingDate for subscriptionId={}: {}",
+                        invoice.getSubscriptionId(), e.getMessage(), e);
+            }
+            return;
+        }
+
+        // New-plan invoice — create the subscription
+        if (invoice.getPlanId() == null) {
+            log.warn("handleSuccessfulPayment: planId is null for invoice {} — skipping", invoiceNumber);
+            return;
         }
 
         InternalSubscribeRequest req = InternalSubscribeRequest.builder()
                 .userId(invoice.getUserId())
                 .planId(invoice.getPlanId())
-                .activationMode(invoice.getActivationMode() != null ? invoice.getActivationMode() : "IMMEDIATE")
                 .build();
         try {
             subscriptionServiceClient.internalSubscribe(req);
-            log.info("Subscription created: userId={}, planId={}, mode={}",
-                    req.getUserId(), req.getPlanId(), req.getActivationMode());
+            log.info("handleSuccessfulPayment: subscription created for invoice={}, userId={}, planId={}",
+                    invoiceNumber, req.getUserId(), req.getPlanId());
         } catch (Exception e) {
-            log.error("Failed to create subscription after payment for invoice {}: {}",
-                    invoiceNumber, e.getMessage());
+            log.error("handleSuccessfulPayment: internalSubscribe FAILED for invoice={}: {}", invoiceNumber, e.getMessage(), e);
         }
     }
 }

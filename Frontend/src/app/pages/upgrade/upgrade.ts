@@ -7,7 +7,7 @@ import { SubscriptionService } from '../../services/subscription';
 import { BillingService } from '../../services/billing';
 import { Plan, Subscription, Category } from '../../models/api.models';
 
-type DialogStep = 'mode' | 'provider' | null;
+type DialogStep = 'switch-confirm' | 'provider' | null;
 
 @Component({
   selector: 'app-upgrade',
@@ -22,16 +22,15 @@ export class Upgrade implements OnInit {
   private billingService      = inject(BillingService);
   private router              = inject(Router);
 
-  loading      = signal(true);
-  initiating   = signal(false);
-  toast        = signal<{ msg: string; type: 'ok' | 'err' } | null>(null);
+  loading    = signal(true);
+  initiating = signal(false);
+  toast      = signal<{ msg: string; type: 'ok' | 'err' } | null>(null);
 
-  plans        = signal<Plan[]>([]);
-  activePlan   = signal<Subscription | null>(null);
+  plans      = signal<Plan[]>([]);
+  activePlan = signal<Subscription | null>(null);
 
   dialogStep   = signal<DialogStep>(null);
   selectedPlan = signal<Plan | null>(null);
-  selectedMode = signal<'IMMEDIATE' | 'AFTER_EXPIRY'>('IMMEDIATE');
 
   readonly categories: Category[] = ['HOME', 'OFFICE'];
 
@@ -41,10 +40,8 @@ export class Upgrade implements OnInit {
       subs:  this.subscriptionService.getMySubscriptions()
     }).subscribe({
       next: ({ plans, subs }) => {
-        const active = subs.find(s => s.status === 'ACTIVE') ?? null;
-        this.activePlan.set(active);
-        // Exclude current active plan
-        this.plans.set(plans.filter(p => p.active && p.id !== active?.plan?.id));
+        this.activePlan.set(subs.find(s => s.status === 'ACTIVE') ?? null);
+        this.plans.set(plans.filter(p => p.active));
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
@@ -55,18 +52,21 @@ export class Upgrade implements OnInit {
     return this.plans().filter(p => p.category === cat);
   }
 
+  isCurrentPlan(plan: Plan): boolean {
+    return this.activePlan()?.plan?.id === plan.id;
+  }
+
   openSwitchDialog(plan: Plan) {
+    if (this.isCurrentPlan(plan)) return;
     this.selectedPlan.set(plan);
-    this.selectedMode.set('IMMEDIATE');
     if (this.activePlan()) {
-      this.dialogStep.set('mode');
+      this.dialogStep.set('switch-confirm');
     } else {
       this.dialogStep.set('provider');
     }
   }
 
-  selectMode(mode: 'IMMEDIATE' | 'AFTER_EXPIRY') {
-    this.selectedMode.set(mode);
+  confirmSwitch() {
     this.dialogStep.set('provider');
   }
 
@@ -75,7 +75,7 @@ export class Upgrade implements OnInit {
     if (!plan) return;
 
     this.initiating.set(true);
-    this.billingService.initiateForPlan({ planId: plan.id, provider, activationMode: this.selectedMode() }).subscribe({
+    this.billingService.initiateForPlan({ planId: plan.id, provider, activationMode: 'IMMEDIATE' }).subscribe({
       next: res => {
         this.initiating.set(false);
         this.dialogStep.set(null);

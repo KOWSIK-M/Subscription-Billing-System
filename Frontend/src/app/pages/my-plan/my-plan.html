@@ -11,7 +11,7 @@
   </div>
 }
 
-<!-- Confirm cancel ACTIVE plan -->
+<!-- Confirm cancel active plan -->
 @if (confirmCancel()) {
   <div class="modal-backdrop">
     <div class="modal-card reveal">
@@ -21,44 +21,11 @@
         </svg>
       </div>
       <h3>Cancel your plan?</h3>
-      @if (scheduledPlan()) {
-        <p>
-          Your current plan will be cancelled immediately and your upcoming
-          <strong>{{ scheduledPlan()!.plan?.name }}</strong> plan will activate right away —
-          no need to wait till the scheduled date.
-        </p>
-      } @else {
-        <p>Your plan will be cancelled immediately. You will lose access to your current plan benefits. This cannot be undone.</p>
-      }
+      <p>Your plan will be cancelled immediately. You will lose access to your current plan benefits. This cannot be undone.</p>
       <div class="modal-actions">
         <button class="btn btn-ghost" (click)="closeCancelConfirm()">Keep plan</button>
         <button class="btn btn-danger" [disabled]="cancelling()" (click)="cancelPlan()">
           {{ cancelling() ? 'Cancelling…' : 'Yes, cancel' }}
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
-<!-- Confirm cancel SCHEDULED (upcoming) plan -->
-@if (confirmCancelScheduled()) {
-  <div class="modal-backdrop">
-    <div class="modal-card reveal">
-      <div class="modal-icon warn">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-      </div>
-      <h3>Remove upcoming plan?</h3>
-      <p>
-        The scheduled <strong>{{ scheduledPlan()!.plan?.name }}</strong> plan
-        (activates on <strong>{{ formatDate(scheduledPlan()!.startDate) }}</strong>)
-        will be cancelled. Your current plan remains active.
-      </p>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" (click)="closeCancelScheduledConfirm()">Keep it</button>
-        <button class="btn btn-danger" [disabled]="cancellingScheduled()" (click)="cancelScheduledPlan()">
-          {{ cancellingScheduled() ? 'Removing…' : 'Remove upcoming plan' }}
         </button>
       </div>
     </div>
@@ -75,7 +42,9 @@
       <div class="section-label">Current plan</div>
       <div class="current-plan-card">
         <div class="current-plan-left">
-          <div class="plan-badge">Active</div>
+          <div class="plan-badge" [class.expired]="isPlanExpired()">
+            {{ isPlanExpired() ? 'Expired' : 'Active' }}
+          </div>
           <h2 class="plan-name">{{ activePlan()!.plan?.name ?? '—' }}</h2>
           <div class="plan-meta-row">
             <span class="meta-chip">{{ activePlan()!.plan?.category }}</span>
@@ -101,17 +70,9 @@
           <div class="billing-info">
             <div class="billing-row"><span class="k">Started</span><span class="v">{{ formatDate(activePlan()!.startDate) }}</span></div>
             <div class="billing-row">
-              <span class="k">{{ scheduledPlan() ? 'Ends on' : 'Next bill' }}</span>
+              <span class="k">Next bill</span>
               <span class="v">{{ formatDate(activePlan()!.nextBillingDate) }}</span>
             </div>
-            @if (scheduledPlan()) {
-              <div class="billing-row upcoming-notice">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <span>{{ scheduledPlan()!.plan?.name }} starts next</span>
-              </div>
-            }
           </div>
           <div class="plan-action-btns">
             <button class="btn btn-teal" (click)="upgradePlan()">Upgrade plan →</button>
@@ -134,62 +95,6 @@
           <p>You don't have an active subscription. Browse our plans to get started.</p>
         </div>
         <button class="btn btn-teal" (click)="browsePlans()">Browse plans →</button>
-      </div>
-    </section>
-  }
-
-  <!-- Upcoming / Scheduled Plan -->
-  @if (scheduledPlan()) {
-    <section class="section-block reveal">
-      <div class="section-label">Upcoming plan</div>
-      <div class="scheduled-plan-card">
-        <div class="scheduled-left">
-          <div class="scheduled-badge">Scheduled</div>
-          <div class="scheduled-info">
-            <div class="scheduled-name">{{ scheduledPlan()!.plan?.name ?? '—' }}</div>
-            <div class="scheduled-meta">
-              <span>{{ scheduledPlan()!.plan?.category }}</span>
-              <span>·</span>
-              <span>{{ scheduledPlan()!.plan?.tier }}</span>
-              <span>·</span>
-              <span>{{ scheduledPlan()!.plan?.billingCycle === 'MONTHLY' ? 'Monthly' : 'Yearly' }}</span>
-              <span>·</span>
-              <span>₹{{ scheduledPlan()!.plan?.price?.toFixed(0) ?? '—' }} / {{ scheduledPlan()!.plan?.billingCycle === 'MONTHLY' ? 'mo' : 'yr' }}</span>
-            </div>
-            <div class="scheduled-specs">
-              @if (scheduledPlan()!.plan?.data) {
-                <span class="sched-spec">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 5c0 1.66 4 3 9 3s9-1.34 9-3-4-3-9-3-9 1.34-9 3z"/></svg>
-                  {{ scheduledPlan()!.plan!.data }}
-                </span>
-              }
-              @if (scheduledPlan()!.plan?.speed) {
-                <span class="sched-spec">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                  {{ scheduledPlan()!.plan!.speed }}
-                </span>
-              }
-            </div>
-            <div class="scheduled-date">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-              </svg>
-              Activates on {{ formatDate(scheduledPlan()!.startDate) }}
-            </div>
-          </div>
-        </div>
-        <div class="scheduled-right">
-          <div class="scheduled-price">
-            ₹{{ scheduledPlan()!.plan?.price?.toFixed(0) ?? '—' }}
-            <small>/ {{ scheduledPlan()!.plan?.billingCycle === 'MONTHLY' ? 'mo' : 'yr' }}</small>
-          </div>
-          <button class="btn btn-cancel-sched" (click)="openCancelScheduledConfirm()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
-            </svg>
-            Cancel upcoming
-          </button>
-        </div>
       </div>
     </section>
   }

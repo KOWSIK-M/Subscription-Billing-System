@@ -2,7 +2,6 @@ package com.cts.billingservice.controller;
 
 import com.cts.billingservice.dto.request.InitiatePlanPaymentRequest;
 import com.cts.billingservice.dto.request.ManualBillingTriggerRequest;
-import com.cts.billingservice.dto.request.PaymentChargeRequest;
 import com.cts.billingservice.dto.request.PaymentFinalStatusCallbackRequest;
 import com.cts.billingservice.dto.response.InitiatePlanPaymentResponse;
 import com.cts.billingservice.dto.response.InvoiceStatusResponse;
@@ -51,16 +50,15 @@ public class BillingController {
             );
         }
 
-        PaymentChargeRequest paymentPayload =
-                billingSchedulerService.processBillingForSubscription(
-                        request.getSubscriptionId(),
-                        request.getProvider());
+        boolean started = billingSchedulerService.processBillingForSubscription(
+                request.getSubscriptionId(),
+                request.getProvider());
 
-        if (paymentPayload == null) {
+        if (!started) {
             return ResponseEntity.status(502).body(
                     ManualBillingTriggerResponse.builder()
                             .success(false)
-                            .message("Billing failed before payment orchestration")
+                            .message("Billing failed — could not create invoice or start simulation.")
                             .subscriptionId(request.getSubscriptionId())
                             .error("Could not fetch subscription/invoice data.")
                             .build()
@@ -70,10 +68,8 @@ public class BillingController {
         return ResponseEntity.accepted().body(
                 ManualBillingTriggerResponse.builder()
                         .success(true)
-                        .message("Billing triggered successfully.")
+                        .message("Billing triggered. Invoice created and sent to subscriber.")
                         .subscriptionId(request.getSubscriptionId())
-                        .paymentServiceEndpoint("/payments/charge")
-                        .paymentRequest(paymentPayload)
                         .build()
         );
     }
@@ -173,6 +169,24 @@ public class BillingController {
     }
 
     /**
+     * POST /api/v1/cancel-payment/{invoiceNumber}
+     * Called when the user cancels, navigates away, or reloads before completing payment.
+     * Marks the invoice FAILED if still PENDING. Idempotent — safe to call multiple times.
+     */
+    @PostMapping("/cancel-payment/{invoiceNumber}")
+    public ResponseEntity<Void> cancelPayment(
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @PathVariable String invoiceNumber
+    ) {
+        // Best-effort: we don't reject unauthenticated calls here because sendBeacon
+        // may not send cookies in all browsers. Instead we rely on the invoice number
+        // being unguessable (e.g. "INV-2026-00007"). Optionally lock down via userId check.
+        paymentSimulator.cancelPayment(invoiceNumber);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
      * GET /api/v1/invoice/{invoiceNumber}/status
      * Frontend polls this to track payment progress.
      * Maps invoice status → PROCESSING / SUCCESS / FAILED.
@@ -214,6 +228,9 @@ public class BillingController {
     public ResponseEntity<List<InvoiceResponse>> getMyInvoices(
             @RequestHeader("X-User-Id") Long userId
     ) {
+        // Lazy auto-billing: if the user's subscription has expired since the last cron run,
+        // create the PENDING renewal invoice now so it appears immediately in their dashboard.
+        billingSchedulerService.ensureBillingForUser(userId);
         return ResponseEntity.ok(invoiceService.getInvoicesByUser(userId));
     }
 

@@ -2,7 +2,6 @@ package com.cts.billingservice.client;
 
 import com.cts.billingservice.client.fallback.SubscriptionServiceFallback;
 import com.cts.billingservice.dto.request.InternalSubscribeRequest;
-import com.cts.billingservice.dto.request.SubscriptionStatusUpdateRequest;
 import com.cts.billingservice.dto.response.PlanResponse;
 import com.cts.billingservice.dto.response.SubscriptionResponse;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -22,12 +21,12 @@ public interface SubscriptionServiceClient {
     @GetMapping("/subscriptions/internal/due-today")
     List<SubscriptionResponse> getSubscriptionsDueToday();
 
-    @PostMapping("/subscriptions/internal/status")
-    void updateStatus(@RequestBody SubscriptionStatusUpdateRequest request);
-
     @GetMapping("/plans/{id}")
     PlanResponse getPlanById(@PathVariable("id") Long id);
 
     @PostMapping("/subscriptions/internal/subscribe")
     void internalSubscribe(@RequestBody InternalSubscribeRequest request);
+
+    @PostMapping("/subscriptions/internal/renew/{id}")
+    void renewSubscription(@PathVariable("id") Long id);
 }

@@ -21,7 +21,7 @@
       @if (currentDueInvoice) {
         <div>
           <div class="small">Current bill · Due {{ nextBillingDate }}</div>
-          <h2>{{ currentDueInvoice.amount }}<small>.00</small></h2>
+          <h2>{{ currentDueInvoice.amount }}</h2>
           <div class="due">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
@@ -179,7 +179,7 @@
           </div>
           <div class="amt">
             {{ inv.amount }}
-            <span class="status" [class.paid]="inv.status === 'paid'" [class.due]="inv.status === 'due'" [class.overdue]="inv.status === 'overdue'">
+            <span class="status" [class.paid]="inv.status === 'paid'" [class.due]="inv.status === 'due'" [class.overdue]="inv.status === 'overdue'" [class.failed]="inv.status === 'failed'">
               {{ inv.status }}
             </span>
           </div>

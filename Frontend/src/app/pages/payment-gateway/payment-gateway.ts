@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BillingService } from '../../services/billing';
+import { environment } from '../../../environments/environment';
 
 type GatewayState = 'loading' | 'form' | 'authenticating';
 type Provider = 'UPI' | 'NETBANKING';
@@ -52,7 +53,21 @@ export class PaymentGateway implements OnInit, OnDestroy {
 
   private loadTimer?: ReturnType<typeof setTimeout>;
   private authTimer?: ReturnType<typeof setTimeout>;
+
+  /** Set to true once the user clicks Pay and we navigate to payment-processing. */
+  private paymentConfirmed = false;
+  /** Set to true when cancel() is explicitly called to avoid double-cancelling in ngOnDestroy. */
   private cancelled = false;
+
+  /** beforeunload handler — uses fetch+keepalive so the request survives page close/reload. */
+  private readonly beforeUnloadHandler = () => {
+    if (!this.paymentConfirmed && this.invoiceNumber) {
+      fetch(
+        `${environment.apiBaseUrl}/api/v1/cancel-payment/${this.invoiceNumber}`,
+        { method: 'POST', keepalive: true, credentials: 'include' }
+      );
+    }
+  };
 
   ngOnInit() {
     const p = this.route.snapshot.queryParamMap;
@@ -68,12 +83,22 @@ export class PaymentGateway implements OnInit, OnDestroy {
       return;
     }
 
+    // Register beforeunload so a page reload/close also cancels the pending invoice.
+    window.addEventListener('beforeunload', this.beforeUnloadHandler);
+
     this.loadTimer = setTimeout(() => this.state.set('form'), 1800);
   }
 
   ngOnDestroy() {
     clearTimeout(this.loadTimer);
     clearTimeout(this.authTimer);
+    window.removeEventListener('beforeunload', this.beforeUnloadHandler);
+
+    // If the user navigated away via the Angular router (back button, sidebar, etc.)
+    // without completing payment and without clicking Cancel, cancel the invoice now.
+    if (!this.paymentConfirmed && !this.cancelled && this.invoiceNumber) {
+      this.billingService.cancelPayment(this.invoiceNumber).subscribe();
+    }
   }
 
   get formattedAmount(): string {
@@ -116,13 +141,12 @@ export class PaymentGateway implements OnInit, OnDestroy {
 
   private startAuthTimer() {
     this.authTimer = setTimeout(() => {
-      // Backend simulation is fired ONLY after the user has successfully
-      // completed the gateway auth wait. If they cancelled during the
-      // 2.8s authenticating window, this never runs and the invoice stays PENDING.
       if (this.cancelled) return;
 
       const navigate = () => {
         if (this.cancelled) return;
+        // Mark confirmed BEFORE navigating so ngOnDestroy doesn't fire a cancel.
+        this.paymentConfirmed = true;
         this.router.navigate(['/dashboard/payment-processing'], {
           queryParams: {
             invoiceNumber: this.invoiceNumber,
@@ -134,15 +158,12 @@ export class PaymentGateway implements OnInit, OnDestroy {
         });
       };
 
-      if (this.mode === 'invoice') {
-        this.billingService.payPendingInvoice(this.invoiceNumber).subscribe({
-          next:  navigate,
-          error: navigate // processing page will reflect final state
-        });
-      } else {
-        // Plan subscription: backend simulation was already started by initiateForPlan
-        navigate();
-      }
+      // Start the payment simulation only now — when the user clicks "Pay".
+      // Works for both new-plan invoices (subscriptionId=0) and billing-cycle renewals.
+      this.billingService.payPendingInvoice(this.invoiceNumber).subscribe({
+        next:  navigate,
+        error: navigate // payment-processing page will reflect the final status
+      });
     }, 2800);
   }
 
@@ -154,6 +175,12 @@ export class PaymentGateway implements OnInit, OnDestroy {
     this.cancelled = true;
     clearTimeout(this.loadTimer);
     clearTimeout(this.authTimer);
+
+    // Mark the invoice as FAILED so it doesn't linger as PENDING.
+    if (this.invoiceNumber) {
+      this.billingService.cancelPayment(this.invoiceNumber).subscribe();
+    }
+
     if (this.mode === 'invoice') {
       this.router.navigate(['/dashboard/pay-bill']);
     } else {

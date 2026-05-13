@@ -12,4 +12,5 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     List<Invoice> findByUserId(Long userId);
     List<Invoice> findBySubscriptionId(Long subscriptionId);
     Optional<Invoice> findByInvoiceNumber(String invoiceNumber);
+    boolean existsBySubscriptionIdAndStatus(Long subscriptionId, Invoice.InvoiceStatus status);
 }

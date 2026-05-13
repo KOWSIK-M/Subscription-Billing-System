@@ -11,8 +11,8 @@
   </div>
 }
 
-<!-- ── DIALOG: Same plan warning ──────────────────────────────────────── -->
-@if (dialogStep() === 'same-warn') {
+<!-- ── DIALOG: Confirm cancel current plan and switch ─────────────────── -->
+@if (dialogStep() === 'switch-confirm') {
   <div class="modal-backdrop">
     <div class="modal-card reveal">
       <div class="modal-icon warn">
@@ -20,51 +20,15 @@
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
       </div>
-      <h3>Already your current plan</h3>
+      <h3>Switch to {{ selectedPlan()?.name }}?</h3>
       <p>
-        <strong>{{ selectedPlan()?.name }}</strong> is already your active plan (expires <strong>{{ activePlan() ? formatDate(activePlan()!.nextBillingDate) : '' }}</strong>).
-        You can subscribe again — the new subscription will activate after your current one expires.
+        Your current plan <strong>{{ activePlan()!.plan?.name }}</strong> will be cancelled immediately
+        and <strong>{{ selectedPlan()?.name }}</strong> will be activated after payment.
       </p>
       <div class="modal-actions">
         <button class="btn btn-ghost" (click)="closeDialog()">Cancel</button>
-        <button class="btn btn-teal" (click)="confirmSamePlan()">Subscribe for next cycle →</button>
+        <button class="btn btn-teal" (click)="confirmSwitch()">Continue to payment →</button>
       </div>
-    </div>
-  </div>
-}
-
-<!-- ── DIALOG: Choose activation mode ────────────────────────────────── -->
-@if (dialogStep() === 'mode') {
-  <div class="modal-backdrop">
-    <div class="modal-card reveal">
-      <div class="modal-icon info">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-        </svg>
-      </div>
-      <h3>Switch to {{ selectedPlan()?.name }}?</h3>
-      <p>You currently have an active plan. When would you like to activate the new plan?</p>
-      <div class="choice-cards">
-        <button class="choice-card" (click)="selectMode('IMMEDIATE')">
-          <div class="choice-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-            </svg>
-          </div>
-          <div class="choice-label">Activate now</div>
-          <div class="choice-desc">Cancel current plan immediately. New plan activates today after payment.</div>
-        </button>
-        <button class="choice-card" (click)="selectMode('AFTER_EXPIRY')">
-          <div class="choice-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-          </div>
-          <div class="choice-label">After current plan ends</div>
-          <div class="choice-desc">Keep current plan until <strong>{{ activePlan() ? formatDate(activePlan()!.nextBillingDate) : '' }}</strong>, then switch.</div>
-        </button>
-      </div>
-      <div class="modal-cancel"><button class="btn btn-ghost" (click)="closeDialog()">Cancel</button></div>
     </div>
   </div>
 }
@@ -82,9 +46,7 @@
           <span>·</span>
           <span>₹{{ selectedPlan()?.price?.toFixed(0) }} / {{ selectedPlan()?.billingCycle === 'MONTHLY' ? 'mo' : 'yr' }}</span>
         </div>
-        @if (selectedMode() === 'AFTER_EXPIRY' && activePlan()) {
-          <div class="plan-summary-note">Activates after {{ formatDate(activePlan()!.nextBillingDate) }}</div>
-        } @else if (selectedMode() === 'IMMEDIATE' && activePlan()) {
+        @if (activePlan()) {
           <div class="plan-summary-note">Activates today · current plan will be cancelled</div>
         }
       </div>
@@ -177,9 +139,11 @@
                 }
               </div>
               @if (!isAdmin) {
-                <button class="btn-subscribe" [class.btn-current]="isCurrentPlan(plan)" (click)="openSubscribeDialog(plan)">
-                  {{ isCurrentPlan(plan) ? 'Subscribe again' : 'Subscribe →' }}
-                </button>
+                @if (isCurrentPlan(plan)) {
+                  <button class="btn-subscribe btn-current" disabled>Your current plan</button>
+                } @else {
+                  <button class="btn-subscribe" (click)="openSubscribeDialog(plan)">Subscribe →</button>
+                }
               }
             </div>
           }

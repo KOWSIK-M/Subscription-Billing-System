@@ -1,6 +1,5 @@
 package com.cts.subscriptionservice.controller;
 
-import com.cts.subscriptionservice.client.AuthServiceClient;
 import com.cts.subscriptionservice.dto.request.InternalSubscribeRequest;
 import com.cts.subscriptionservice.dto.request.SubscribeRequest;
 import com.cts.subscriptionservice.dto.response.SubscribeResponse;
@@ -22,13 +21,7 @@ import java.util.List;
 public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;
-    private final AuthServiceClient authServiceClient;
 
-    /**
-     * GET /subscriptions/{id}
-     * ADMIN can view any subscription.
-     * SUBSCRIBER can only view their own.
-     */
     @GetMapping("/{id}")
     public ResponseEntity<Subscription> getSubscription(
             @RequestHeader("X-User-Id") Long userId,
@@ -43,11 +36,6 @@ public class SubscriptionController {
         return ResponseEntity.ok(subscription);
     }
 
-    /**
-     * GET /subscriptions/my
-     * Subscriber views their own subscriptions.
-     * userId comes from Gateway header — not from URL.
-     */
     @GetMapping("/my")
     public ResponseEntity<List<Subscription>> getMySubscriptions(
             @RequestHeader("X-User-Id") Long userId
@@ -56,10 +44,6 @@ public class SubscriptionController {
         return ResponseEntity.ok(subscriptionService.getSubscriptionsByUser(userId));
     }
 
-    /**
-     * GET /subscriptions/due-today
-     * ADMIN only — views all subscriptions due today.
-     */
     @GetMapping("/due-today")
     public ResponseEntity<List<Subscription>> getSubscriptionsDueToday(
             @RequestHeader("X-User-Roles") String roles
@@ -72,11 +56,6 @@ public class SubscriptionController {
         return ResponseEntity.ok(subscriptionService.getSubscriptionsDueToday());
     }
 
-    /**
-     * PUT /subscriptions/{id}/cancel
-     * SUBSCRIBER can cancel their own subscription.
-     * ADMIN can cancel any subscription.
-     */
     @PutMapping("/{id}/cancel")
     public ResponseEntity<Subscription> cancelSubscription(
             @RequestHeader("X-User-Id") Long userId,
@@ -94,25 +73,25 @@ public class SubscriptionController {
         return ResponseEntity.ok(cancelled);
     }
 
-    // Internal — Billing Service fetches subscription by ID
     @GetMapping("/internal/{id}")
     public ResponseEntity<Subscription> getSubscriptionInternal(@PathVariable Long id) {
         log.info("GET /subscriptions/internal/{} — internal/feign access", id);
         return ResponseEntity.ok(subscriptionService.getSubscription(id));
     }
 
-    // Internal — Billing Service fetches all subscriptions due today
     @GetMapping("/internal/due-today")
     public ResponseEntity<List<Subscription>> getDueTodayInternal() {
         log.info("GET /subscriptions/internal/due-today — internal/feign access");
         return ResponseEntity.ok(subscriptionService.getSubscriptionsDueToday());
     }
 
-    /**
-     * POST /subscriptions/subscribe
-     * Subscribe to a plan. Handles same-plan (schedule after expiry) and
-     * different-plan (immediate cancel vs schedule) scenarios.
-     */
+    @PostMapping("/internal/renew/{id}")
+    public ResponseEntity<Void> renewSubscription(@PathVariable Long id) {
+        log.info("POST /subscriptions/internal/renew/{} — advancing nextBillingDate", id);
+        subscriptionService.renewSubscription(id);
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping("/subscribe")
     public ResponseEntity<SubscribeResponse> subscribe(
             @RequestHeader("X-User-Id") Long userId,
@@ -122,25 +101,23 @@ public class SubscriptionController {
         if (!roleList.contains("SUBSCRIBER") && !roleList.contains("ADMIN")) {
             throw new AccessDeniedException("Only authenticated users can subscribe to plans");
         }
-        SubscribeResponse response = subscriptionService.subscribe(userId, request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(subscriptionService.subscribe(userId, request));
     }
 
-    /**
-     * POST /subscriptions/internal/subscribe
-     * Called by BillingService (via Feign) after a successful payment.
-     * No gateway headers — internal service-to-service only.
-     */
     @PostMapping("/internal/subscribe")
     public ResponseEntity<SubscribeResponse> internalSubscribe(
             @RequestBody InternalSubscribeRequest request) {
-        log.info("Internal subscribe: userId={}, planId={}, mode={}",
-                request.getUserId(), request.getPlanId(), request.getActivationMode());
+        log.info("internalSubscribe: userId={}, planId={}", request.getUserId(), request.getPlanId());
         SubscribeRequest sr = new SubscribeRequest();
         sr.setPlanId(request.getPlanId());
-        sr.setActivationMode(request.getActivationMode());
-        SubscribeResponse response = subscriptionService.subscribe(request.getUserId(), sr);
-        return ResponseEntity.ok(response);
+        try {
+            SubscribeResponse response = subscriptionService.subscribe(request.getUserId(), sr);
+            log.info("internalSubscribe SUCCESS: userId={}, planId={}", request.getUserId(), request.getPlanId());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("internalSubscribe FAILED: userId={}, planId={}, error={}",
+                    request.getUserId(), request.getPlanId(), e.getMessage(), e);
+            throw e;
+        }
     }
-
 }

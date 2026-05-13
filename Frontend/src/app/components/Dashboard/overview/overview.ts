@@ -10,7 +10,7 @@ interface InvoiceRow {
   date: string;
   description: string;
   amount: string;
-  status: 'paid' | 'due' | 'overdue';
+  status: 'paid' | 'due' | 'overdue' | 'failed';
 }
 
 interface UsageBar {
@@ -96,8 +96,14 @@ export class Overview implements OnInit {
 
   // ── Invoice getters ─────────────────────────────────────────
 
+  /**
+   * The bill hero card shows ONLY auto-billing cycle invoices (subscriptionId !== 0).
+   * Plan-subscription payment invoices (subscriptionId === 0) are never shown here —
+   * they are one-time charges that don't represent a recurring "bill due" to the user.
+   */
   get currentDueInvoice(): InvoiceRow | null {
-    return this.invoices().find(inv => inv.status === 'due' || inv.status === 'overdue') ?? null;
+    const raw = this.dueRawInvoice();
+    return raw ? this.mapInvoice(raw) : null;
   }
 
   // ── Usage chart (no usage API exists yet — placeholder data) ──
@@ -120,8 +126,9 @@ export class Overview implements OnInit {
 
     this.subscriptionService.getMySubscriptions().subscribe({
       next: subs => {
-        const active = subs.find(s => s.status === 'ACTIVE') ?? subs[0] ?? null;
-        this.activeSubscription.set(active);
+        // Only ACTIVE counts as a "current plan" on the dashboard.
+        // EXPIRED / CANCELLED / no-subscription all render the "No active plan" empty state.
+        this.activeSubscription.set(subs.find(s => s.status === 'ACTIVE') ?? null);
       },
       error: () => this.activeSubscription.set(null)
     });
@@ -131,7 +138,12 @@ export class Overview implements OnInit {
         const sorted = [...invoices].sort(
           (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
-        const due = invoices.find(inv => inv.status === 'PENDING' || inv.status === 'OVERDUE') ?? null;
+        // Bill hero: only auto-billing cycle renewals (subscriptionId !== 0) that are unpaid.
+        // Plan-subscription invoices (subscriptionId === 0) are never "bills due" on the dashboard.
+        const due = invoices.find(inv =>
+          (inv.status === 'PENDING' || inv.status === 'OVERDUE') &&
+          inv.subscriptionId !== 0
+        ) ?? null;
         this.dueRawInvoice.set(due);
         this.invoices.set(sorted.slice(0, 4).map(inv => this.mapInvoice(inv)));
         this.loading.set(false);
@@ -154,8 +166,12 @@ export class Overview implements OnInit {
   private mapInvoice(inv: InvoiceResponse): InvoiceRow {
     const date = new Date(inv.dueDate ?? inv.createdAt);
     const status: InvoiceRow['status'] =
-      inv.status === 'PAID' ? 'paid' :
-      inv.status === 'OVERDUE' ? 'overdue' : 'due';
+      inv.status === 'PAID'                          ? 'paid'    :
+      inv.status === 'OVERDUE'                       ? 'overdue' :
+      (inv.status === 'FAILED' ||
+       inv.status === 'CANCELLED')                   ? 'failed'  :
+      inv.status === 'PENDING' && inv.subscriptionId === 0 ? 'failed'  : // abandoned plan payment
+      'due';
     const description =
       inv.lineItems?.[0]?.description ??
       `${this.planName} · ${date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`;

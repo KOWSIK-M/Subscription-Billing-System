@@ -11,9 +11,9 @@ import com.cts.subscriptionservice.model.Subscription;
 
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
 	List<Subscription> findByUserId(Long userId);
-    List<Subscription> findByUserIdAndNextBillingDate(Long userId,LocalDate nextBillingDate);
     Optional<Subscription> findByIdAndUserId(Long id, Long userId);
     Optional<Subscription> findByUserIdAndStatus(Long userId, SubscriptionStatus status);
-    List<Subscription> findByNextBillingDate(LocalDate date);
+    List<Subscription> findAllByUserIdAndStatus(Long userId, SubscriptionStatus status);
+    List<Subscription> findByNextBillingDateLessThanEqualAndStatus(LocalDate date, SubscriptionStatus status);
     boolean existsByUserIdAndPlanIdAndStatus(Long userId, Long planId, SubscriptionStatus status);
 }

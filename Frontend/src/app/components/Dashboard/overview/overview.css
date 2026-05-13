@@ -238,8 +238,10 @@
   text-transform: uppercase; letter-spacing: 0.06em;
   margin-left: 8px;
 }
-.invoice-row .status.paid { background: var(--teal-tint); color: var(--teal); }
-.invoice-row .status.due { background: var(--bronze-soft); color: var(--bronze); }
+.invoice-row .status.paid    { background: var(--teal-tint);  color: var(--teal); }
+.invoice-row .status.due     { background: var(--bronze-soft); color: var(--bronze); }
+.invoice-row .status.overdue { background: #fde8e8;            color: #c0392b; }
+.invoice-row .status.failed  { background: rgba(181,69,69,0.12); color: #b54545; }
 
 .reveal { opacity: 0; transform: translateY(12px); animation: reveal .6s var(--ease) forwards; }
 .reveal:nth-child(2) { animation-delay: .05s; }
