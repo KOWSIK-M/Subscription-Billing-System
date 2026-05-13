@@ -107,14 +107,10 @@
         </button>
       </div>
 
-      @if (error()) {
-        <div class="error-banner">{{ error() }}</div>
-      }
-
       <div class="pay-footer">
-        <button class="btn btn-ghost" (click)="cancel()" [disabled]="paying()">Cancel</button>
-        <button class="btn btn-teal" (click)="pay()" [disabled]="paying()">
-          {{ paying() ? 'Processing…' : 'Pay ' + formatAmount(dueInvoice()!.amount) }}
+        <button class="btn btn-ghost" (click)="cancel()">Cancel</button>
+        <button class="btn btn-teal" (click)="pay()">
+          Pay {{ formatAmount(dueInvoice()!.amount) }}
         </button>
       </div>
     </section>

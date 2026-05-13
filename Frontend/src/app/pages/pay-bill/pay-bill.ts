@@ -16,11 +16,9 @@ export class PayBill implements OnInit {
   private billingService = inject(BillingService);
   private router = inject(Router);
 
-  loading  = signal(true);
-  paying   = signal(false);
+  loading    = signal(true);
   dueInvoice = signal<InvoiceResponse | null>(null);
-  provider = signal<Provider>('UPI');
-  error    = signal<string | null>(null);
+  provider   = signal<Provider>('UPI');
 
   ngOnInit() {
     this.billingService.getMyInvoices().subscribe({
@@ -37,32 +35,22 @@ export class PayBill implements OnInit {
     this.provider.set(p);
   }
 
+  /**
+   * Navigate to the payment gateway.
+   * The actual payment simulation is triggered only when the user
+   * clicks "Pay" inside the gateway — not here.
+   */
   pay() {
     const inv = this.dueInvoice();
-    if (!inv || this.paying()) return;
-    this.paying.set(true);
-    this.error.set(null);
-
-    this.billingService.payPendingInvoice(inv.invoiceNumber).subscribe({
-      next: res => {
-        if (res.success) {
-          this.router.navigate(['/dashboard/payment-gateway'], {
-            queryParams: {
-              invoiceNumber: res.invoiceNumber,
-              provider:      this.provider(),
-              amount:        res.amount,
-              currency:      res.currency,
-              planName:      'Bill payment'
-            }
-          });
-        } else {
-          this.error.set(res.error ?? 'Payment initiation failed.');
-          this.paying.set(false);
-        }
-      },
-      error: (e: any) => {
-        this.error.set(e?.error?.message ?? 'Payment initiation failed. Please try again.');
-        this.paying.set(false);
+    if (!inv) return;
+    this.router.navigate(['/dashboard/payment-gateway'], {
+      queryParams: {
+        invoiceNumber: inv.invoiceNumber,
+        provider:      this.provider(),
+        amount:        inv.amount,
+        currency:      inv.currency,
+        planName:      'Bill payment',
+        mode:          'invoice'
       }
     });
   }

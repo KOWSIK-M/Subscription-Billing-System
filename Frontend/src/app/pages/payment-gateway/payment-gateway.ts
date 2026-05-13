@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { BillingService } from '../../services/billing';
 
 type GatewayState = 'loading' | 'form' | 'authenticating';
 type Provider = 'UPI' | 'NETBANKING';
@@ -27,8 +28,9 @@ const BANKS: Bank[] = [
   styleUrl: './payment-gateway.css'
 })
 export class PaymentGateway implements OnInit, OnDestroy {
-  private route  = inject(ActivatedRoute);
-  private router = inject(Router);
+  private route          = inject(ActivatedRoute);
+  private router         = inject(Router);
+  private billingService = inject(BillingService);
 
   state        = signal<GatewayState>('loading');
   provider     = signal<Provider>('UPI');
@@ -37,6 +39,8 @@ export class PaymentGateway implements OnInit, OnDestroy {
   amount        = '';
   currency      = 'INR';
   planName      = '';
+  /** 'invoice' → billing-cycle payment initiated here; anything else → plan payment already initiated */
+  mode          = '';
 
   upiId        = signal('user@sbi');
   upiError     = signal('');
@@ -56,6 +60,7 @@ export class PaymentGateway implements OnInit, OnDestroy {
     this.amount   = p.get('amount')   ?? '';
     this.currency = p.get('currency') ?? 'INR';
     this.planName = p.get('planName') ?? '';
+    this.mode     = p.get('mode')     ?? '';
 
     if (!this.invoiceNumber) {
       this.router.navigate(['/dashboard/overview']);
@@ -105,6 +110,19 @@ export class PaymentGateway implements OnInit, OnDestroy {
 
   private authenticate() {
     this.state.set('authenticating');
+    if (this.mode === 'invoice') {
+      // Simulation starts only NOW — when the user confirmed payment inside the gateway
+      this.billingService.payPendingInvoice(this.invoiceNumber).subscribe({
+        next:  () => this.startAuthTimer(),
+        error: () => this.startAuthTimer() // proceed anyway; processing page will reflect final state
+      });
+    } else {
+      // Plan subscription: simulation already started by initiateForPlan
+      this.startAuthTimer();
+    }
+  }
+
+  private startAuthTimer() {
     this.authTimer = setTimeout(() => {
       this.router.navigate(['/dashboard/payment-processing'], {
         queryParams: {
@@ -123,6 +141,12 @@ export class PaymentGateway implements OnInit, OnDestroy {
   }
 
   cancel() {
-    this.router.navigate(['/dashboard/browse-plans']);
+    clearTimeout(this.loadTimer);
+    clearTimeout(this.authTimer);
+    if (this.mode === 'invoice') {
+      this.router.navigate(['/dashboard/pay-bill']);
+    } else {
+      this.router.navigate(['/dashboard/browse-plans']);
+    }
   }
 }
