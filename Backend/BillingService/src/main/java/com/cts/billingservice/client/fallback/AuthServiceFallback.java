@@ -14,7 +14,7 @@ public class AuthServiceFallback implements AuthServiceClient {
         log.warn("Auth Service unavailable — fallback for userId: {}", userId);
         SubscriberResponse fallback = new SubscriberResponse();
         fallback.setUserId(userId);
-        fallback.setCurrency("USD");
+        fallback.setCurrency("INR");
         return fallback;
     }
 }

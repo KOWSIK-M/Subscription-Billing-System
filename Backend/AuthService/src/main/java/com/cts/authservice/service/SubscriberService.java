@@ -81,8 +81,8 @@ public class SubscriberService {
         log.info("Creating subscriber profile for: {}", user.getUsername());
         Subscriber subscriber = Subscriber.builder()
                 .user(user)
-                .currency("USD")
-                .timezone("UTC")
+                .currency("INR")
+                .timezone("Asia/Kolkata")
                 .build();
         return subscriberRepository.save(subscriber);
     }

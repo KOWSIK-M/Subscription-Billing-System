@@ -44,7 +44,7 @@ export class Invoices implements OnInit {
     const lineItemsHtml = inv.lineItems.map(li =>
       `<tr>
         <td>${li.description}</td>
-        <td class="amount">${inv.currency} ${Number(li.amount).toFixed(2)}</td>
+        <td class="amount">&#8377;${Number(li.amount).toFixed(2)}</td>
       </tr>`
     ).join('');
 
@@ -81,8 +81,8 @@ export class Invoices implements OnInit {
 <body>
 <div class="header">
   <div>
-    <div class="brand">SBS<span> Broadband</span></div>
-    <div style="font-size:12px;color:#666;margin-top:6px;">Subscription Billing System</div>
+    <div class="brand">LEVI</div>
+    <div style="font-size:12px;color:#666;margin-top:6px;">LEVI Networks Pvt. Ltd.</div>
   </div>
   <div class="invoice-meta">
     <div class="invoice-number">${inv.invoiceNumber}</div>
@@ -101,7 +101,7 @@ export class Invoices implements OnInit {
   <div class="section">
     <div class="section-label">Invoice details</div>
     <div class="section-value">Due: ${new Date(inv.dueDate).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div>
-    <div class="section-value">Currency: ${inv.currency}</div>
+    <div class="section-value">Currency: INR (&#8377;)</div>
   </div>
 </div>
 
@@ -116,13 +116,13 @@ export class Invoices implements OnInit {
     ${lineItemsHtml}
     <tr class="total-row">
       <td>Total</td>
-      <td class="amount">${inv.currency} ${Number(inv.amount).toFixed(2)}</td>
+      <td class="amount">&#8377;${Number(inv.amount).toFixed(2)}</td>
     </tr>
   </tbody>
 </table>
 
 <div class="footer">
-  Thank you for your business. For queries, contact support@sbs-broadband.com
+  Thank you for your business. For queries, contact support@levi.in
 </div>
 
 <script>window.onload = () => window.print();</script>

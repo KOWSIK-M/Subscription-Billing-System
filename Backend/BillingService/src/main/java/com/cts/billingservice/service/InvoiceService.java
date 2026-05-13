@@ -42,7 +42,7 @@ public class InvoiceService {
                 .subscriptionId(subscription.getId())
                 .userId(subscription.getUserId())
                 .amount(total)
-                .currency("USD")
+                .currency("INR")
                 .dueDate(LocalDate.now().plusDays(7))
                 .build();
 
