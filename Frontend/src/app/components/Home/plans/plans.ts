@@ -24,7 +24,7 @@ export class PlansComponent {
         speed: '50', unit: 'Mbps',
         data: '1 TB monthly data',
         monthlyPrice: 499, yearlyPrice: 4990,
-        features: ['Free dual-band router', 'Free installation', 'Up to 8 connected devices', 'Chat & email support']
+        features: [ 'Free installation', 'Up to 8 connected devices', 'Chat & email support']
       },
       {
         name: 'Medium',
@@ -32,7 +32,7 @@ export class PlansComponent {
         speed: '150', unit: 'Mbps',
         data: 'Unlimited data',
         monthlyPrice: 799, yearlyPrice: 7990,
-        features: ['Free Wi-Fi 6 router', 'Free installation', 'Up to 20 devices', '24/7 priority support', 'OTT bundle (4 apps)'],
+        features: ['Free installation', 'Up to 20 connected devices', '24/7 priority support'],
         featured: true, badge: 'Most popular'
       },
       {
@@ -41,7 +41,7 @@ export class PlansComponent {
         speed: '300', unit: 'Mbps',
         data: 'Unlimited data',
         monthlyPrice: 1299, yearlyPrice: 12990,
-        features: ['Wi-Fi 6 mesh router', 'Free installation', 'Unlimited devices', 'Dedicated account support', 'OTT bundle (6 apps)']
+        features: ['Free installation', 'Unlimited devices', 'Dedicated account support']
       }
     ],
     office: [

@@ -111,7 +111,7 @@
   overflow: hidden;
 }
 .plan-card .ribbon {
-  position: absolute; top: 16px; right: -32px;
+  position: absolute; top: 5px; right: -32px;
   background: var(--bronze); color: var(--on-bronze);
   font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
   padding: 3px 36px; transform: rotate(35deg);
