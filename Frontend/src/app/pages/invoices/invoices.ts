@@ -1,12 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, CurrencyPipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { BillingService } from '../../services/billing';
 import { InvoiceResponse } from '../../models/api.models';
 
 @Component({
   selector: 'app-invoices',
   standalone: true,
-  imports: [DatePipe, CurrencyPipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe],
   templateUrl: './invoices.html',
   styleUrl: './invoices.css'
 })

@@ -10,6 +10,8 @@ public class UpdateUserRequest {
     @Size(min = 3, max = 50, message = "Username must be 3-50 characters")
     private String username;
 
+    private String email;
+
     private String firstName;
     private String lastName;
 }

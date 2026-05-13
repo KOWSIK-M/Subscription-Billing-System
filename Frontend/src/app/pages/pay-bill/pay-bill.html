@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      @if (dueInvoice()!.lineItems?.length) {
+      @if (dueInvoice()!.lineItems && dueInvoice()!.lineItems.length) {
         <div class="line-items">
           <div class="li-head">Breakdown</div>
           @for (item of dueInvoice()!.lineItems; track item.description) {
