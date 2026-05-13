@@ -1,4 +1,4 @@
-.hero { position: relative; padding: 72px 0 96px; overflow: hidden; }
+.hero { position: relative; padding: 36px 0 80px; overflow: hidden; }
 .hero::before {
   content: ""; position: absolute; inset: 0;
   background-image: radial-gradient(circle at 1px 1px, var(--muted) 1px, transparent 0);

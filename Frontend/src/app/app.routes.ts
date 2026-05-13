@@ -32,12 +32,18 @@ import { AdminSupportAgents } from './pages/admin/support-agents/support-agents'
 import { SupportLogin } from './pages/support-login/support-login';
 import { SupportPortal } from './pages/support-portal/support-portal';
 import { supportGuard } from './guards/support-guard';
+import { ContactPage } from './pages/contact/contact';
+import { FaqPage } from './pages/faq/faq';
 
 export const routes: Routes = [
   // Public — redirect to dashboard if already logged in
   { path: '',                component: HomeComponent,  canActivate: [guestGuard] },
   { path: 'login',    component: Login, canActivate: [guestGuard] },
   { path: 'register', component: Login, canActivate: [guestGuard], data: { mode: 'register' } },
+
+  // Public info pages
+  { path: 'contact', component: ContactPage },
+  { path: 'faq',     component: FaqPage },
 
   // Password reset flow — public
   { path: 'forgot-password', component: ForgotPassword },

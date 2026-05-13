@@ -19,8 +19,12 @@
 .burger:hover { background: rgba(211,195,185,0.08); }
 .burger svg { width: 20px; height: 20px; }
 
-.logo { display: flex; align-items: center; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo-img { height: 32px; width: auto; object-fit: contain; }
+.logo-text {
+  font-family: var(--font-display); font-weight: 700; font-size: 20px;
+  letter-spacing: -0.02em; color: var(--on-dark);
+}
 
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 .icon-btn {

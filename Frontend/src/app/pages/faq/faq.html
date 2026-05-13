@@ -1,0 +1,91 @@
+<div class="faq-page">
+
+  <!-- ── Hero ── -->
+  <section class="faq-hero">
+    <div class="wrap">
+      <a routerLink="/" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Home
+      </a>
+      <h1>Frequently Asked <em>Questions</em></h1>
+      <p class="hero-sub">Everything you need to know about LEVI Networks — plans, billing, technical support and your account.</p>
+    </div>
+  </section>
+
+  <!-- ── Body ── -->
+  <section class="faq-body">
+    <div class="wrap faq-layout">
+
+      <!-- Category tabs (sidebar) -->
+      <aside class="faq-sidebar">
+        @for (cat of categories; track cat.label; let i = $index) {
+          <button class="cat-tab" [class.active]="activeCategory() === i" (click)="activeCategory.set(i)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path [attr.d]="cat.icon"/>
+            </svg>
+            {{ cat.label }}
+          </button>
+        }
+
+        <div class="sidebar-cta">
+          <p>Still have questions?</p>
+          <a routerLink="/contact" class="cta-link">
+            Contact support
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Accordion -->
+      <div class="faq-content">
+        @for (cat of categories; track cat.label; let ci = $index) {
+          @if (activeCategory() === ci) {
+            <div class="faq-category">
+              <h2 class="cat-title">{{ cat.label }}</h2>
+              <div class="accordion">
+                @for (item of cat.items; track item.q; let ii = $index) {
+                  <div class="accordion-item" [class.open]="item.open">
+                    <button class="accordion-trigger" (click)="toggle(ci, ii)">
+                      <span>{{ item.q }}</span>
+                      <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </button>
+                    @if (item.open) {
+                      <div class="accordion-body">
+                        <p>{{ item.a }}</p>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Bottom CTA ── -->
+  <section class="faq-bottom-cta">
+    <div class="wrap">
+      <h3>Didn't find what you were looking for?</h3>
+      <p>Our support team is available 7 days a week to help you.</p>
+      <div class="cta-actions">
+        <a routerLink="/contact" class="btn-primary">Contact us</a>
+        <a href="tel:+914460001234" class="btn-outline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.56 3.39 2 2 0 0 1 3.53 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.44a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          Call us now
+        </a>
+      </div>
+    </div>
+  </section>
+
+</div>
