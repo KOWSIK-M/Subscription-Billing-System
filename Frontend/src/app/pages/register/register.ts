@@ -23,7 +23,7 @@ export class Register {
   registerForm = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.minLength(2)]],
     lastName:  ['', [Validators.required, Validators.minLength(2)]],
-    username:  ['', [Validators.required, Validators.minLength(3), Validators.pattern(/^[a-zA-Z0-9_]+$/)]],
+    username:  ['', [Validators.required, Validators.minLength(3), Validators.pattern(/^(?=.*[a-zA-Z])[a-zA-Z0-9_]{3,}$/)]],
     email:     ['', [Validators.required, Validators.email]],
     password:  ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]],
     confirmPassword: ['', [Validators.required]]

@@ -14,6 +14,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition: box-shadow .3s var(--ease), background .3s var(--ease);
 }
+.header.scrolled { border-bottom-color: var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
+.logo { display: flex; align-items: center; }
+.logo-img { height: 36px; width: auto; object-fit: contain; }
 .header.scrolled {
   background: rgba(234, 234, 234, 0.65);
   box-shadow:

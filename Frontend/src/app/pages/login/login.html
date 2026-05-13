@@ -1,4 +1,39 @@
 <div class="auth-page">
+  <div class="auth-card">
+    <a routerLink="/" class="logo">
+      <img src="/levi.png" class="logo-img" alt="LEVI" />
+    </a>
+
+    <h1>Welcome <em>back</em>.</h1>
+    <p class="sub">Sign in to manage your connection.</p>
+
+    @if (errorMessage()) {
+      <div class="alert error">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="your_username"
+          autocomplete="username"
+          [class.invalid]="username.invalid && username.touched"
+        />
+        @if (username.invalid && username.touched) {
+          <span class="error-text">
+            @if (username.errors?.['required']) { Username is required. }
+            @else if (username.errors?.['minlength']) { Username must be at least 3 characters. }
+          </span>
   <div class="auth-shell" [class.register-active]="isRegister()">
 
     <!-- ── Login Form Panel (right by default) ── -->
@@ -86,6 +121,8 @@
           </div>
         }
 
+    <div class="footer-link">
+      New to LEVI? <a routerLink="/register">Create an account</a>
         <form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()" novalidate>
           <div class="field-row">
             <div class="field">

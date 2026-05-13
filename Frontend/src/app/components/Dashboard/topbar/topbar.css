@@ -19,18 +19,8 @@
 .burger:hover { background: rgba(211,195,185,0.08); }
 .burger svg { width: 20px; height: 20px; }
 
-.logo {
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--font-display); font-weight: 600; font-size: 19px;
-  letter-spacing: -0.02em; color: var(--on-dark);
-}
-.logo-mark {
-  width: 30px; height: 30px; border-radius: 8px;
-  background: var(--teal);
-  display: grid; place-items: center;
-  color: var(--on-teal);
-}
-.logo-mark svg { width: 17px; height: 17px; }
+.logo { display: flex; align-items: center; }
+.logo-img { height: 32px; width: auto; object-fit: contain; }
 
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 .icon-btn {
