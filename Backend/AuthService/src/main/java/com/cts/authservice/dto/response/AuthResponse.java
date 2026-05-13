@@ -9,5 +9,7 @@ public class AuthResponse {
     private String message;
     private Long userId;
     private String username;
+    private String firstName;
+    private String lastName;
     private List<String> roles;
 }

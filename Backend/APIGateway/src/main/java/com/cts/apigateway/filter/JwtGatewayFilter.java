@@ -46,6 +46,8 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
             "/auth/reset-password",
             "/auth/verify-otp",
             "/auth/resend-otp",
+            "/support/auth/login",   // support staff login — no JWT yet
+            "/support/auth/logout",  // support staff logout — cookie may be expired
             "/payments/webhook",     // payment provider callback — no auth
             "/actuator",             // health checks — no auth needed
             "/v3/api-docs",

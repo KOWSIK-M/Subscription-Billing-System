@@ -1,0 +1,175 @@
+<div class="portal-shell">
+
+  <!-- Top bar -->
+  <header class="portal-top">
+    <div class="portal-brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Support Portal</div>
+        <div class="brand-sub">SBS Broadband</div>
+      </div>
+    </div>
+    <div class="agent-pill">
+      <div class="agent-avatar">{{ (currentAgent()?.firstName ?? 'S')[0] }}</div>
+      <div>
+        <div class="agent-name">{{ currentAgent()?.firstName }} {{ currentAgent()?.lastName }}</div>
+        <div class="agent-role">Support Agent</div>
+      </div>
+    </div>
+    <button class="btn-logout" (click)="logout()">Log out</button>
+  </header>
+
+  <!-- Main -->
+  <main class="portal-main">
+
+    <div class="page-head">
+      <div>
+        <h1>Ticket <em>queue</em>.</h1>
+        <div class="sub">Take unassigned tickets and resolve your open cases.</div>
+      </div>
+    </div>
+
+    @if (actionMsg()) {
+      <div class="alert-ok">{{ actionMsg() }}</div>
+    }
+    @if (error()) {
+      <div class="alert-err">{{ error() }}</div>
+    }
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button [class.active]="activeTab() === 'unassigned'" (click)="switchTab('unassigned')">
+        Unassigned queue
+        @if (unassigned().length > 0) {
+          <span class="tab-badge">{{ unassigned().length }}</span>
+        }
+      </button>
+      <button [class.active]="activeTab() === 'mine'" (click)="switchTab('mine')">
+        My tickets
+        @if (myTickets().length > 0) {
+          <span class="tab-badge">{{ myTickets().length }}</span>
+        }
+      </button>
+    </div>
+
+    <!-- Unassigned queue -->
+    @if (activeTab() === 'unassigned') {
+      @if (loadingU()) {
+        <div class="empty-state">Loading…</div>
+      } @else if (unassigned().length === 0) {
+        <div class="empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--teal);margin-bottom:10px"><polyline points="20 6 9 17 4 12"/></svg>
+          <div>No unassigned tickets — queue is clear!</div>
+        </div>
+      } @else {
+        <div class="ticket-list">
+          @for (t of unassigned(); track t.id) {
+            <div class="ticket-card reveal">
+              <div class="ticket-main">
+                <div class="ticket-num">{{ t.ticketNumber }}</div>
+                <div class="ticket-subject">{{ t.subject }}</div>
+                <div class="ticket-meta">
+                  <span class="tag">{{ t.category }}</span>
+                  <span class="dot">·</span>
+                  <span>{{ t.username }}</span>
+                  <span class="dot">·</span>
+                  <span>{{ t.createdAt | date:'d MMM yyyy, HH:mm' }}</span>
+                </div>
+                <div class="ticket-desc">{{ t.description }}</div>
+              </div>
+              <div class="ticket-actions">
+                <span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span>
+                <button class="btn-take" (click)="takeTicket(t)">Take ticket →</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- My tickets -->
+    @if (activeTab() === 'mine') {
+      @if (loadingMine()) {
+        <div class="empty-state">Loading…</div>
+      } @else if (myTickets().length === 0) {
+        <div class="empty-state">You have no assigned tickets yet. Take one from the queue!</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket #</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of myTickets(); track t.id) {
+                <tr class="reveal">
+                  <td class="mono">{{ t.ticketNumber }}</td>
+                  <td>{{ t.username }}</td>
+                  <td><span class="tag">{{ t.category }}</span></td>
+                  <td class="subject-col">{{ t.subject }}</td>
+                  <td><span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span></td>
+                  <td class="muted small">{{ t.updatedAt | date:'d MMM yyyy' }}</td>
+                  <td>
+                    @if (t.status !== 'CLOSED' && t.status !== 'RESOLVED') {
+                      <button class="btn-update" (click)="openUpdate(t)">Update</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+  </main>
+</div>
+
+<!-- Update modal -->
+@if (editingTicket()) {
+  <div class="modal-overlay" (click)="closeUpdate()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-title">
+        Update — <span class="mono">{{ editingTicket()!.ticketNumber }}</span>
+      </div>
+      <div class="modal-subject">{{ editingTicket()!.subject }}</div>
+
+      <div class="form-row">
+        <label>New status</label>
+        <select [(ngModel)]="updateForm.status">
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ statusLabel(s) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Agent notes / resolution</label>
+        <textarea [(ngModel)]="updateForm.agentNotes" rows="4"
+          placeholder="Add resolution notes visible to the customer…"></textarea>
+      </div>
+
+      @if (updateError()) {
+        <div class="form-error">{{ updateError() }}</div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn-ghost" (click)="closeUpdate()" [disabled]="updating()">Cancel</button>
+        <button class="btn-primary" (click)="submitUpdate()" [disabled]="updating()">
+          {{ updating() ? 'Saving…' : 'Save update' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,6 +1,7 @@
 package com.cts.authservice.controller;
 
 import com.cts.authservice.dto.request.ChangePasswordRequest;
+import com.cts.authservice.dto.request.CreateSupportAgentRequest;
 import com.cts.authservice.dto.request.UpdateUserRequest;
 import com.cts.authservice.dto.response.ApiResponse;
 import com.cts.authservice.dto.response.UserResponse;
@@ -43,6 +44,23 @@ public class UserController {
             Principal principal, @Valid @RequestBody ChangePasswordRequest request) {
         log.info("POST /users/change-password — user: {}", principal.getName());
         return userService.changePassword(principal.getName(), request);
+    }
+
+    // ---- Support agent management (admin only) ----
+
+    @PostMapping("/support-agents")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponse> createSupportAgent(
+            @Valid @RequestBody CreateSupportAgentRequest request) {
+        log.info("POST /users/support-agents — admin creating agent: {}", request.getUsername());
+        return userService.createSupportAgent(request);
+    }
+
+    @GetMapping("/support-agents")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<UserResponse>> getAllSupportAgents() {
+        log.info("GET /users/support-agents — admin listing agents");
+        return userService.getAllSupportAgents();
     }
 
     // ---- Admin only ----

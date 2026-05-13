@@ -1,10 +1,14 @@
 package com.cts.authservice.service;
 
 import com.cts.authservice.dto.request.ChangePasswordRequest;
+import com.cts.authservice.dto.request.CreateSupportAgentRequest;
 import com.cts.authservice.dto.request.UpdateUserRequest;
 import com.cts.authservice.dto.response.ApiResponse;
 import com.cts.authservice.dto.response.UserResponse;
+import com.cts.authservice.model.Role;
 import com.cts.authservice.model.Users;
+import com.cts.authservice.model.enums.RoleName;
+import com.cts.authservice.repository.RoleRepository;
 import com.cts.authservice.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -21,7 +26,46 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+
+    // ---- Support Agent management ----
+
+    @Transactional
+    public ResponseEntity<UserResponse> createSupportAgent(CreateSupportAgentRequest request) {
+        if (userRepository.existsByUsername(request.getUsername())) {
+            return ResponseEntity.status(409)
+                    .body(UserResponse.builder().username("Username already exists").build());
+        }
+        if (userRepository.existsByEmail(request.getEmail())) {
+            return ResponseEntity.status(409)
+                    .body(UserResponse.builder().username("Email already in use").build());
+        }
+        Role supportRole = roleRepository.findByName(RoleName.SUPPORT)
+                .orElseThrow(() -> new RuntimeException("SUPPORT role not found. Check data.sql seeding."));
+        Users user = Users.builder()
+                .username(request.getUsername())
+                .email(request.getEmail())
+                .firstName(request.getFirstName())
+                .lastName(request.getLastName())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .status("ACTIVE")
+                .roles(Set.of(supportRole))
+                .build();
+        userRepository.save(user);
+        log.info("Support agent created: {}", user.getUsername());
+        return ResponseEntity.ok(mapToResponse(user));
+    }
+
+    public ResponseEntity<List<UserResponse>> getAllSupportAgents() {
+        List<UserResponse> agents = userRepository.findAll().stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getName() == RoleName.SUPPORT))
+                .map(this::mapToResponse)
+                .toList();
+        return ResponseEntity.ok(agents);
+    }
+
+    // ---- General user management ----
 
     public ResponseEntity<List<UserResponse>> getAllUsers() {
         log.info("Fetching all users");

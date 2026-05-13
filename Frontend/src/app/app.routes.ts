@@ -21,9 +21,20 @@ import { AdminPlans } from './pages/admin/plans/plans';
 import { AdminBilling } from './pages/admin/billing/billing';
 import { Invoices } from './pages/invoices/invoices';
 import { PaymentGateway } from './pages/payment-gateway/payment-gateway';
+<<<<<<< Updated upstream
 import { PayBill } from './pages/pay-bill/pay-bill';
 import { PaymentMethods } from './pages/payment-methods/payment-methods';
 import { OttAddons } from './pages/ott/ott';
+=======
+import { Notifications } from './pages/notifications/notifications';
+import { Tickets } from './pages/tickets/tickets';
+import { AdminNotifications } from './pages/admin/notifications/notifications';
+import { AdminSupport } from './pages/admin/support/support';
+import { AdminSupportAgents } from './pages/admin/support-agents/support-agents';
+import { SupportLogin } from './pages/support-login/support-login';
+import { SupportPortal } from './pages/support-portal/support-portal';
+import { supportGuard } from './guards/support-guard';
+>>>>>>> Stashed changes
 
 export const routes: Routes = [
   // Public — redirect to dashboard if already logged in
@@ -45,32 +56,44 @@ export const routes: Routes = [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },
 
       // Subscriber routes
-      { path: 'overview',      component: Overview },
-      { path: 'profile',       component: Profile },
+      { path: 'overview',           component: Overview },
+      { path: 'profile',            component: Profile },
       { path: 'my-plan',            component: MyPlan },
       { path: 'browse-plans',       component: BrowsePlans },
       { path: 'upgrade',            component: Upgrade },
       { path: 'payment-gateway',    component: PaymentGateway },
       { path: 'payment-processing', component: PaymentProcessing },
       { path: 'invoices',           component: Invoices },
+<<<<<<< Updated upstream
       { path: 'pay-bill',           component: PayBill },
       { path: 'payment-methods',    component: PaymentMethods },
       { path: 'ott',                component: OttAddons },
+=======
+      { path: 'notifications',      component: Notifications },
+      { path: 'tickets',            component: Tickets },
+>>>>>>> Stashed changes
 
       // Admin-only routes — double-guarded (authGuard on parent + adminGuard here)
       {
         path: 'admin',
         canActivate: [adminGuard],
         children: [
-          { path: '',           redirectTo: 'analytics', pathMatch: 'full' },
-          { path: 'analytics',  component: AdminAnalytics },
-          { path: 'users',      component: AdminUsers },
-          { path: 'plans',      component: AdminPlans },
-          { path: 'billing',    component: AdminBilling },
+          { path: '',                redirectTo: 'analytics', pathMatch: 'full' },
+          { path: 'analytics',       component: AdminAnalytics },
+          { path: 'users',           component: AdminUsers },
+          { path: 'plans',           component: AdminPlans },
+          { path: 'billing',         component: AdminBilling },
+          { path: 'notifications',   component: AdminNotifications },
+          { path: 'support',         component: AdminSupport },
+          { path: 'support-agents',  component: AdminSupportAgents },
         ]
       }
     ]
   },
+
+  // Support staff — separate auth flow, outside the main dashboard shell
+  { path: 'support-login',  component: SupportLogin },
+  { path: 'support-portal', component: SupportPortal, canActivate: [supportGuard] },
 
   { path: '**', redirectTo: '' }
 ];

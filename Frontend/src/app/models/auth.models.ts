@@ -17,6 +17,8 @@ export interface AuthResponse {
   message: string;
   userId?: number;
   username?: string;
+  firstName?: string;
+  lastName?: string;
   roles?: string[];
 }
 

@@ -16,7 +16,8 @@ export class AuthService {
   // Reactive state — components can subscribe to these
   currentUser = signal<AuthResponse | null>(null);
   isLoggedIn = computed(() => this.currentUser() !== null);
-  isAdmin = computed(() => this.currentUser()?.roles?.includes('ADMIN') ?? false);
+  isAdmin   = computed(() => this.currentUser()?.roles?.includes('ADMIN')   ?? false);
+  isSupport = computed(() => this.currentUser()?.roles?.includes('SUPPORT') ?? false);
 
   // ────────── Login ──────────
   login(request: LoginRequest): Observable<AuthResponse> {

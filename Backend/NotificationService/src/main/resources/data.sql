@@ -128,3 +128,99 @@ Thanks,
 Subscription Billing System Team',
     NOW()
 );
+
+-- Login Alert
+INSERT IGNORE INTO templates (name, subject, body, created_at)
+VALUES (
+    'LOGIN_ALERT',
+    'New sign-in to your SBS Broadband account',
+    'Hi {{firstName}},
+
+A new sign-in was detected for your SBS Broadband account.
+
+Username: {{username}}
+Time: {{loginTime}}
+
+If this was not you, please change your password immediately from your dashboard.
+
+— SBS Broadband Team',
+    NOW()
+);
+
+-- Support Ticket Created
+INSERT IGNORE INTO templates (name, subject, body, created_at)
+VALUES (
+    'TICKET_CREATED',
+    'Support ticket {{ticketNumber}} created',
+    'Hi {{username}},
+
+Your support request has been received and our team will be in touch shortly.
+
+Ticket: {{ticketNumber}}
+Category: {{category}}
+Subject: {{subject}}
+
+We aim to respond within 24 hours. Track your ticket status in the dashboard.
+
+— SBS Support Team',
+    NOW()
+);
+
+-- Support Ticket Assigned
+INSERT IGNORE INTO templates (name, subject, body, created_at)
+VALUES (
+    'TICKET_ASSIGNED',
+    'Ticket {{ticketNumber}} assigned to a support agent',
+    'Hi {{username}},
+
+Good news — your support ticket has been picked up by an agent.
+
+Ticket: {{ticketNumber}}
+Subject: {{subject}}
+Assigned to: {{agentName}}
+
+Your agent is now reviewing your case.
+
+— SBS Support Team',
+    NOW()
+);
+
+-- Support Ticket Updated
+INSERT IGNORE INTO templates (name, subject, body, created_at)
+VALUES (
+    'TICKET_UPDATED',
+    'Ticket {{ticketNumber}} updated — status: {{status}}',
+    'Hi {{username}},
+
+Your support ticket has been updated by our team.
+
+Ticket: {{ticketNumber}}
+Subject: {{subject}}
+New Status: {{status}}
+Agent Notes: {{agentNotes}}
+
+Log in to your dashboard to view full details.
+
+— SBS Support Team',
+    NOW()
+);
+
+-- Support Ticket Resolved
+INSERT IGNORE INTO templates (name, subject, body, created_at)
+VALUES (
+    'TICKET_RESOLVED',
+    'Ticket {{ticketNumber}} has been resolved',
+    'Hi {{username}},
+
+Great news — your support ticket has been resolved!
+
+Ticket: {{ticketNumber}}
+Subject: {{subject}}
+Resolution: {{agentNotes}}
+
+If you are not satisfied, please raise a new ticket from your dashboard.
+Thank you for choosing SBS Broadband.
+
+— SBS Support Team',
+    NOW()
+);

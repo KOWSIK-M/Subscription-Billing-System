@@ -1,10 +1,13 @@
 package com.cts.notification.controller;
 
+import com.cts.notification.client.AuthServiceClient;
 import com.cts.notification.dto.request.NotificationRequestDTO;
 import com.cts.notification.dto.response.NotificationResponseDTO;
+import com.cts.notification.dto.response.UserResponse;
 import com.cts.notification.exception.TemplateNotFoundException;
 import com.cts.notification.model.Notification;
 import com.cts.notification.model.Template;
+import com.cts.notification.repository.NotificationRepository;
 import com.cts.notification.repository.TemplateRepository;
 import com.cts.notification.service.NotificationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -28,6 +32,8 @@ public class NotificationController {
 
     private final NotificationService notificationService;
     private final TemplateRepository templateRepository;
+    private final NotificationRepository notificationRepository;
+    private final AuthServiceClient authServiceClient;
 
 
     @Operation(summary = "Send a notification email using a template")
@@ -105,5 +111,38 @@ public class NotificationController {
                                 new TemplateNotFoundException(
                                         "Template not found with id: " + id))
         );
+    }
+
+    /**
+     * GET /notifications/my
+     * Subscriber — returns notifications sent to the calling user's email.
+     */
+    @GetMapping("/notifications/my")
+    public ResponseEntity<List<Notification>> getMyNotifications(
+            @RequestHeader("X-User-Id") Long userId) {
+        log.info("GET /notifications/my for userId: {}", userId);
+        UserResponse user = authServiceClient.getUserById(userId);
+        if (user == null || user.getEmail() == null) {
+            return ResponseEntity.ok(List.of());
+        }
+        return ResponseEntity.ok(
+                notificationRepository.findByRecipientEmail(user.getEmail())
+        );
+    }
+
+    /**
+     * GET /notifications/my/count
+     * Subscriber — returns the total count of notifications for the calling user.
+     */
+    @GetMapping("/notifications/my/count")
+    public ResponseEntity<Map<String, Long>> getMyNotificationCount(
+            @RequestHeader("X-User-Id") Long userId) {
+        log.info("GET /notifications/my/count for userId: {}", userId);
+        UserResponse user = authServiceClient.getUserById(userId);
+        if (user == null || user.getEmail() == null) {
+            return ResponseEntity.ok(Map.of("count", 0L));
+        }
+        long count = notificationRepository.findByRecipientEmail(user.getEmail()).size();
+        return ResponseEntity.ok(Map.of("count", count));
     }
 }

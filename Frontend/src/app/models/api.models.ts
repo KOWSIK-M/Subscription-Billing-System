@@ -7,10 +7,12 @@ export interface UserResponse {
   email: string;
   firstName: string;
   lastName: string;
-  status: string;
+  status: string;           // 'ACTIVE' | 'INACTIVE'
   roles: string[];
   createdAt: string;
   updatedAt: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
 }
 
 export interface SubscriberResponse {
@@ -161,4 +163,76 @@ export interface BillingTriggerResponse {
   message: string;
   subscriptionId: number;
   error?: string;
+}
+
+// ─── Notifications ─────────────────────────────────────────────────────────
+export type NotificationStatus = 'PENDING' | 'SENT' | 'FAILED';
+
+export interface NotificationRecord {
+  id: number;
+  recipientEmail: string;
+  templateName: string;
+  subject: string;
+  body: string;
+  status: NotificationStatus;
+  retryCount: number;
+  errorMessage: string | null;
+  sentAt: string | null;
+  createdAt: string;
+}
+
+export interface NotificationTemplate {
+  id: number;
+  name: string;
+  subject: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface NotificationSendResponse {
+  notificationId: number;
+  status: string;
+  message: string;
+}
+
+// ─── Support Tickets ───────────────────────────────────────────────────────
+export type TicketStatus = 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+export type TicketCategory = 'BILLING' | 'CONNECTIVITY' | 'SUBSCRIPTION' | 'OTHER';
+
+export interface SupportTicket {
+  id: number;
+  ticketNumber: string;
+  userId: number;
+  username: string;
+  category: TicketCategory;
+  subject: string;
+  description: string;
+  status: TicketStatus;
+  assignedAgentId: number | null;
+  assignedAgentName: string | null;
+  agentNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTicketRequest {
+  category: TicketCategory;
+  subject: string;
+  description: string;
+}
+
+export interface UpdateTicketRequest {
+  status: TicketStatus;
+  agentNotes?: string;
+}
+
+// ─── Support Agents — now managed via AuthService /users/support-agents ────
+// Uses the same UserResponse interface defined at the top of this file.
+
+export interface CreateSupportAgentRequest {
+  username: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
 }
