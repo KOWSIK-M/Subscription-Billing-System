@@ -49,17 +49,13 @@ export class Sidenav {
       title: 'Plans',
       links: [
         { label: 'Browse plans',     path: '/dashboard/browse-plans',    icon: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z' },
-        { label: 'Upgrade',          path: '/dashboard/upgrade',         icon: 'M23 6 13.5 15.5 8.5 10.5 1 18 M17 6h6v6' },
-        { label: 'OTT add-ons',      path: '/dashboard/ott',             icon: 'M5 3l14 9-14 9V3z' }
+        { label: 'Upgrade',          path: '/dashboard/upgrade',         icon: 'M23 6 13.5 15.5 8.5 10.5 1 18 M17 6h6v6' }
       ]
     },
     {
-      title: 'Account',
+      title: 'Support',
       links: [
-        { label: 'Profile',          path: '/dashboard/profile',         icon: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
-        { label: 'My router',        path: '/dashboard/router',          icon: 'M5 12.55a11 11 0 0 1 14.08 0 M1.42 9a16 16 0 0 1 21.16 0 M8.53 16.11a6 6 0 0 1 6.95 0' },
-        { label: 'Support tickets',  path: '/dashboard/tickets',         icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
-        { label: 'Settings',         path: '/dashboard/settings',        icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' }
+        { label: 'Support tickets',  path: '/dashboard/tickets',         icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' }
       ]
     }
   ];
