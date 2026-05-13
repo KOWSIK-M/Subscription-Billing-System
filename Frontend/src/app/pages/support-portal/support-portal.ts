@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SupportAuthService } from '../../services/support-auth';
 import { SupportService } from '../../services/support';
-import { SupportTicket, TicketStatus } from '../../models/api.models';
+import { SupportTicket, TicketReply, TicketStatus } from '../../models/api.models';
 
 @Component({
   selector: 'app-support-portal',
@@ -20,58 +20,73 @@ export class SupportPortal implements OnInit {
   // Agent identity
   currentAgent = this.supportAuth.currentAgent;
 
-  // Tab / list state
+  // ── Tab / list state ─────────────────────────────────────────
   activeTab     = signal<'queue' | 'mine'>('queue');
   loadingList   = signal(false);
   queueTickets  = signal<SupportTicket[]>([]);
   myTickets     = signal<SupportTicket[]>([]);
   listError     = signal('');
 
-  // Selected ticket (right-panel workspace)
+  // ── Selected ticket (right-panel workspace) ──────────────────
   selectedTicket = signal<SupportTicket | null>(null);
+  replies        = signal<TicketReply[]>([]);
+  loadingReplies = signal(false);
 
-  // Resolution form
-  noteText      = signal('');
+  // ── Quick status update ──────────────────────────────────────
   newStatus     = signal<TicketStatus>('IN_PROGRESS');
   submitting    = signal(false);
   submitMsg     = signal('');
   submitError   = signal('');
 
-  // Taking a ticket
+  // ── Reply composer ───────────────────────────────────────────
+  replyText     = signal('');
+  replyInternal = signal(false);
+  sendingReply  = signal(false);
+  replyError    = signal('');
+
+  // ── Taking a ticket ──────────────────────────────────────────
   taking        = signal(false);
 
-  // Available statuses an agent can set
-  readonly workStatuses: { value: TicketStatus; label: string; desc: string }[] = [
-    { value: 'IN_PROGRESS', label: 'In Progress', desc: 'Actively working on this' },
-    { value: 'RESOLVED',    label: 'Resolved',    desc: 'Issue fixed, pending close' },
-    { value: 'CLOSED',      label: 'Closed',      desc: 'Fully closed, no further action' },
+  // ── Available statuses an agent can set ─────────────────────
+  readonly workStatuses: { value: TicketStatus; label: string; icon: string }[] = [
+    { value: 'IN_PROGRESS', label: 'In Progress', icon: '⚙' },
+    { value: 'RESOLVED',    label: 'Resolved',    icon: '✓' },
+    { value: 'CLOSED',      label: 'Closed',      icon: '✕' },
   ];
 
-  // Computed: current tab's ticket list
+  // ── Computed ─────────────────────────────────────────────────
   currentList = computed(() =>
     this.activeTab() === 'queue' ? this.queueTickets() : this.myTickets()
   );
 
+  visibleReplies = computed(() =>
+    this.replies().filter(r => !r.internal)
+  );
+  internalNotes = computed(() =>
+    this.replies().filter(r => r.internal)
+  );
+
   ngOnInit() { this.loadQueue(); }
 
-  // ── Tab switching ───────────────────────────────────────────────
+  // ── Tab switching ─────────────────────────────────────────────
 
   switchTab(tab: 'queue' | 'mine') {
     this.activeTab.set(tab);
     this.selectedTicket.set(null);
+    this.replies.set([]);
     this.clearMessages();
     if (tab === 'queue') this.loadQueue();
-    else this.loadMine();
+    else                 this.loadMine();
   }
 
-  // ── Data loading ────────────────────────────────────────────────
+  // ── Data loading ──────────────────────────────────────────────
 
   loadQueue() {
     this.loadingList.set(true);
     this.listError.set('');
     this.supportService.getUnassignedTickets().subscribe({
-      next: list => { this.queueTickets.set(list); this.loadingList.set(false); },
-      error: () => { this.listError.set('Failed to load queue.'); this.loadingList.set(false); }
+      next:  list => { this.queueTickets.set(list);  this.loadingList.set(false); },
+      error: ()   => { this.listError.set('Failed to load queue.'); this.loadingList.set(false); }
     });
   }
 
@@ -79,24 +94,33 @@ export class SupportPortal implements OnInit {
     this.loadingList.set(true);
     this.listError.set('');
     this.supportService.getMyAssignedTickets().subscribe({
-      next: list => { this.myTickets.set(list); this.loadingList.set(false); },
-      error: () => { this.listError.set('Failed to load your tickets.'); this.loadingList.set(false); }
+      next:  list => { this.myTickets.set(list);  this.loadingList.set(false); },
+      error: ()   => { this.listError.set('Failed to load your tickets.'); this.loadingList.set(false); }
     });
   }
 
-  // ── Ticket selection ────────────────────────────────────────────
+  // ── Ticket selection ──────────────────────────────────────────
 
   selectTicket(ticket: SupportTicket) {
     this.selectedTicket.set(ticket);
+    this.replies.set([]);
+    this.replyText.set('');
+    this.replyInternal.set(false);
     this.clearMessages();
-    // Pre-fill notes with existing agent notes, status with current status
-    this.noteText.set(ticket.agentNotes ?? '');
-    const current = ticket.status;
-    const valid = this.workStatuses.map(s => s.value);
-    this.newStatus.set(valid.includes(current as TicketStatus) ? current : 'IN_PROGRESS');
+    const current = ticket.status as TicketStatus;
+    this.newStatus.set(['IN_PROGRESS','RESOLVED','CLOSED'].includes(current) ? current : 'IN_PROGRESS');
+    this.loadReplies(ticket.id);
   }
 
-  // ── Take ticket from queue ──────────────────────────────────────
+  loadReplies(ticketId: number) {
+    this.loadingReplies.set(true);
+    this.supportService.getReplies(ticketId).subscribe({
+      next:  list => { this.replies.set(list); this.loadingReplies.set(false); },
+      error: ()   => { this.loadingReplies.set(false); }
+    });
+  }
+
+  // ── Take ticket from queue ────────────────────────────────────
 
   takeTicket(ticket: SupportTicket, event: Event) {
     event.stopPropagation();
@@ -105,7 +129,6 @@ export class SupportPortal implements OnInit {
     this.supportService.assignTicket(ticket.id).subscribe({
       next: updated => {
         this.taking.set(false);
-        // Remove from queue, refresh mine, open in workspace
         this.queueTickets.update(list => list.filter(t => t.id !== ticket.id));
         this.myTickets.update(list => [...list, updated]);
         this.activeTab.set('mine');
@@ -116,45 +139,69 @@ export class SupportPortal implements OnInit {
     });
   }
 
-  // ── Submit resolution update ────────────────────────────────────
+  // ── Send a reply / internal note ─────────────────────────────
+
+  sendReply() {
+    const ticket = this.selectedTicket();
+    if (!ticket) return;
+    const text = this.replyText().trim();
+    if (!text) { this.replyError.set('Reply cannot be empty.'); return; }
+
+    this.sendingReply.set(true);
+    this.replyError.set('');
+    this.supportService.addReply(ticket.id, {
+      message: text,
+      internal: this.replyInternal()
+    }).subscribe({
+      next: reply => {
+        this.sendingReply.set(false);
+        this.replies.update(list => [...list, reply]);
+        this.replyText.set('');
+        // If we added a visible reply and ticket was OPEN/ASSIGNED, service auto-sets IN_PROGRESS
+        if (!reply.internal && ticket.status === 'OPEN') {
+          const updated = { ...ticket, status: 'IN_PROGRESS' as TicketStatus };
+          this.selectedTicket.set(updated);
+          this.myTickets.update(list => list.map(t => t.id === updated.id ? updated : t));
+        }
+      },
+      error: () => { this.sendingReply.set(false); this.replyError.set('Failed to send reply. Try again.'); }
+    });
+  }
+
+  // ── Submit status update ──────────────────────────────────────
 
   submitUpdate() {
     const ticket = this.selectedTicket();
     if (!ticket) return;
-    if (!this.noteText().trim()) {
-      this.submitError.set('Please add a note before saving.');
-      return;
-    }
     this.submitting.set(true);
     this.clearMessages();
     this.supportService.updateTicket(ticket.id, {
       status: this.newStatus(),
-      agentNotes: this.noteText()
     }).subscribe({
       next: updated => {
         this.submitting.set(false);
-        // Update ticket in list and workspace
         this.myTickets.update(list => list.map(t => t.id === updated.id ? updated : t));
-        this.selectedTicket.set(updated);
-        this.submitMsg.set(`Ticket ${updated.ticketNumber} updated to ${updated.status.replace('_', ' ')}.`);
-        // If resolved/closed, move it out of active view after 2s
+        this.selectedTicket.set({ ...updated, replies: this.replies() });
+        this.submitMsg.set(`Status updated to ${this.statusLabel(updated.status)}.`);
         if (updated.status === 'RESOLVED' || updated.status === 'CLOSED') {
           setTimeout(() => {
             this.myTickets.update(list => list.filter(t => t.id !== updated.id));
             this.selectedTicket.set(null);
-          }, 2000);
+            this.replies.set([]);
+          }, 2500);
         }
       },
       error: () => { this.submitting.set(false); this.submitError.set('Update failed. Please try again.'); }
     });
   }
 
-  // ── Helpers ─────────────────────────────────────────────────────
+  // ── Helpers ──────────────────────────────────────────────────
 
   clearMessages() {
     this.submitMsg.set('');
     this.submitError.set('');
     this.listError.set('');
+    this.replyError.set('');
   }
 
   logout() {
@@ -179,7 +226,7 @@ export class SupportPortal implements OnInit {
     return map[status] ?? 'st-open';
   }
 
-  statusLabel(s: string) { return s.replace('_', ' '); }
+  statusLabel(s: string) { return s.replace(/_/g, ' '); }
 
   categoryClass(cat: string): string {
     const map: Record<string, string> = {
@@ -199,7 +246,19 @@ export class SupportPortal implements OnInit {
     return `${Math.floor(h / 24)}d ago`;
   }
 
+  formatTime(dateStr: string): string {
+    return new Date(dateStr).toLocaleString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
   canUpdate(ticket: SupportTicket): boolean {
-    return ticket.status !== 'CLOSED' && ticket.status !== 'RESOLVED';
+    return ticket.status !== 'CLOSED';
+  }
+
+  isMyTicket(ticket: SupportTicket): boolean {
+    const agentId = this.currentAgent()?.userId;
+    return ticket.assignedAgentId === agentId;
   }
 }

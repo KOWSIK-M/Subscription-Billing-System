@@ -19,10 +19,7 @@
       <div class="hp-agent-avatar">{{ agentInitial() }}</div>
       <div class="hp-agent-text">
         <div class="hp-agent-name">{{ agentFullName() }}</div>
-        <div class="hp-agent-role">
-          <span class="hp-status-dot"></span>
-          Online
-        </div>
+        <div class="hp-agent-role"><span class="hp-online-dot"></span>Online</div>
       </div>
     </div>
 
@@ -32,33 +29,23 @@
     </button>
   </header>
 
-  <!-- ── Body: sidebar + workspace ──────────────────────────── -->
+  <!-- ── Body ────────────────────────────────────────────────── -->
   <div class="hp-body">
 
-    <!-- Left sidebar -->
+    <!-- ── Left sidebar ────────────────────────────────────────── -->
     <aside class="hp-sidebar">
-      <div class="hp-sidebar-head">
-        <span>Tickets</span>
-      </div>
+      <div class="hp-sidebar-label">Tickets</div>
 
       <!-- Tab buttons -->
       <div class="hp-tabs">
-        <button
-          class="hp-tab"
-          [class.hp-tab--active]="activeTab() === 'queue'"
-          (click)="switchTab('queue')"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <button class="hp-tab" [class.hp-tab--active]="activeTab() === 'queue'" (click)="switchTab('queue')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           Open Queue
           @if (queueTickets().length > 0) {
             <span class="hp-badge">{{ queueTickets().length }}</span>
           }
         </button>
-        <button
-          class="hp-tab"
-          [class.hp-tab--active]="activeTab() === 'mine'"
-          (click)="switchTab('mine')"
-        >
+        <button class="hp-tab" [class.hp-tab--active]="activeTab() === 'mine'" (click)="switchTab('mine')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           My Tickets
           @if (myTickets().length > 0) {
@@ -67,63 +54,47 @@
         </button>
       </div>
 
-      <!-- List error -->
       @if (listError()) {
         <div class="hp-list-error">{{ listError() }}</div>
       }
 
-      <!-- Loading -->
       @if (loadingList()) {
         <div class="hp-list-loading">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="hp-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="hp-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
           Loading…
         </div>
-      }
-
-      <!-- Ticket list -->
-      @if (!loadingList()) {
+      } @else {
         <div class="hp-list">
           @if (currentList().length === 0) {
             <div class="hp-empty-list">
-              @if (activeTab() === 'queue') {
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Queue is clear!</span>
-              } @else {
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                <span>No tickets yet</span>
-              }
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              @if (activeTab() === 'queue') { <span>Queue is clear</span> }
+              @else { <span>No tickets assigned</span> }
             </div>
           }
-
           @for (ticket of currentList(); track ticket.id) {
             <div
               class="hp-ticket-item"
               [class.hp-ticket-item--selected]="selectedTicket()?.id === ticket.id"
               (click)="selectTicket(ticket)"
             >
-              <div class="hp-item-top">
+              <div class="hp-item-row1">
                 <span class="hp-item-num">{{ ticket.ticketNumber }}</span>
                 <span [class]="'hp-item-status ' + statusClass(ticket.status)">{{ statusLabel(ticket.status) }}</span>
               </div>
               <div class="hp-item-subject">{{ ticket.subject }}</div>
               <div class="hp-item-meta">
                 <span [class]="'hp-cat ' + categoryClass(ticket.category)">{{ ticket.category }}</span>
+                <span class="hp-item-user">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  {{ ticket.username }}
+                </span>
                 <span class="hp-item-time">{{ timeAgo(ticket.createdAt) }}</span>
               </div>
-              <div class="hp-item-user">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                {{ ticket.username }}
-              </div>
-
-              <!-- Take button (queue only) -->
               @if (activeTab() === 'queue') {
-                <button
-                  class="hp-take-btn"
-                  (click)="takeTicket(ticket, $event)"
-                  [disabled]="taking()"
-                >
+                <button class="hp-take-btn" (click)="takeTicket(ticket, $event)" [disabled]="taking()">
                   {{ taking() ? 'Taking…' : 'Take ticket' }}
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </button>
               }
             </div>
@@ -132,133 +103,206 @@
       }
     </aside>
 
-    <!-- Right workspace -->
+    <!-- ── Right workspace ──────────────────────────────────────── -->
     <section class="hp-workspace">
 
       @if (!selectedTicket()) {
         <!-- Empty state -->
         <div class="hp-ws-empty">
           <div class="hp-ws-empty-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <div class="hp-ws-empty-title">No ticket selected</div>
+          <div class="hp-ws-empty-title">Select a ticket</div>
           <div class="hp-ws-empty-sub">
-            @if (activeTab() === 'queue') {
-              Pick a ticket from the queue or take one to start working.
-            } @else {
-              Select one of your assigned tickets to view and update it.
-            }
+            @if (activeTab() === 'queue') { Take a ticket from the queue to start working on it. }
+            @else { Pick one of your tickets from the list to view and respond. }
           </div>
         </div>
       } @else {
-        <!-- Ticket workspace -->
-        <div class="hp-ws-content">
+        <!-- Ticket workspace — 3-col layout: info + thread + actions -->
+        <div class="hp-ws-inner">
 
-          <!-- Ticket header -->
-          <div class="hp-ws-header">
-            <div class="hp-ws-header-left">
-              <div class="hp-ws-ticket-num">{{ selectedTicket()!.ticketNumber }}</div>
-              <h2 class="hp-ws-subject">{{ selectedTicket()!.subject }}</h2>
-              <div class="hp-ws-meta">
+          <!-- ── Left: ticket info ──────────────────────────────── -->
+          <div class="hp-ws-info">
+            <div class="hp-ws-info-top">
+              <div class="hp-ws-num">{{ selectedTicket()!.ticketNumber }}</div>
+              <span [class]="'hp-ws-status-badge ' + statusClass(selectedTicket()!.status)">
+                {{ statusLabel(selectedTicket()!.status) }}
+              </span>
+            </div>
+            <div class="hp-ws-subject">{{ selectedTicket()!.subject }}</div>
+
+            <div class="hp-info-block">
+              <div class="hp-info-row">
+                <span class="hp-info-label">Customer</span>
+                <span class="hp-info-val">{{ selectedTicket()!.username }}</span>
+              </div>
+              <div class="hp-info-row">
+                <span class="hp-info-label">Category</span>
                 <span [class]="'hp-cat ' + categoryClass(selectedTicket()!.category)">{{ selectedTicket()!.category }}</span>
-                <span class="hp-meta-sep">·</span>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span class="hp-ws-username">{{ selectedTicket()!.username }}</span>
-                <span class="hp-meta-sep">·</span>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>{{ timeAgo(selectedTicket()!.createdAt) }}</span>
               </div>
+              <div class="hp-info-row">
+                <span class="hp-info-label">Opened</span>
+                <span class="hp-info-val">{{ timeAgo(selectedTicket()!.createdAt) }}</span>
+              </div>
+              @if (selectedTicket()!.assignedAgentName) {
+                <div class="hp-info-row">
+                  <span class="hp-info-label">Assigned to</span>
+                  <span class="hp-info-val">{{ selectedTicket()!.assignedAgentName }}</span>
+                </div>
+              }
             </div>
-            <span [class]="'hp-ws-badge ' + statusClass(selectedTicket()!.status)">{{ statusLabel(selectedTicket()!.status) }}</span>
+
+            <!-- Original description -->
+            <div class="hp-ws-desc-card">
+              <div class="hp-ws-desc-label">Original message</div>
+              <div class="hp-ws-desc-body">{{ selectedTicket()!.description }}</div>
+            </div>
+
+            <!-- Status update (if not closed) -->
+            @if (canUpdate(selectedTicket()!)) {
+              <div class="hp-status-card">
+                <div class="hp-status-card-label">Update status</div>
+                <div class="hp-status-opts">
+                  @for (s of workStatuses; track s.value) {
+                    <button
+                      class="hp-status-opt"
+                      [class.hp-status-opt--active]="newStatus() === s.value"
+                      (click)="newStatus.set(s.value)"
+                    >
+                      {{ s.label }}
+                    </button>
+                  }
+                </div>
+                @if (submitMsg()) {
+                  <div class="hp-msg-ok">{{ submitMsg() }}</div>
+                }
+                @if (submitError()) {
+                  <div class="hp-msg-err">{{ submitError() }}</div>
+                }
+                <button class="hp-update-btn" (click)="submitUpdate()" [disabled]="submitting()">
+                  @if (submitting()) {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="hp-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                    Saving…
+                  } @else {
+                    Apply status
+                  }
+                </button>
+              </div>
+            } @else {
+              <div class="hp-closed-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Ticket {{ statusLabel(selectedTicket()!.status) }} — no further action needed
+              </div>
+            }
           </div>
 
-          <!-- Customer description -->
-          <div class="hp-ws-card">
-            <div class="hp-ws-card-label">Customer message</div>
-            <div class="hp-ws-description">{{ selectedTicket()!.description }}</div>
-          </div>
-
-          <!-- Previous agent notes (if any) -->
-          @if (selectedTicket()!.agentNotes) {
-            <div class="hp-ws-card hp-ws-card--note">
-              <div class="hp-ws-card-label">Previous agent notes</div>
-              <div class="hp-ws-prev-notes">{{ selectedTicket()!.agentNotes }}</div>
+          <!-- ── Centre: conversation thread ────────────────────── -->
+          <div class="hp-thread">
+            <div class="hp-thread-head">
+              Conversation
+              @if (internalNotes().length > 0) {
+                <span class="hp-thread-note-count">{{ internalNotes().length }} internal note{{ internalNotes().length > 1 ? 's' : '' }}</span>
+              }
             </div>
-          }
 
-          <!-- Resolution workspace -->
-          @if (canUpdate(selectedTicket()!)) {
-            <div class="hp-ws-card hp-ws-resolve">
-              <div class="hp-ws-card-label">Resolve / Update</div>
+            @if (loadingReplies()) {
+              <div class="hp-thread-loading">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="hp-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                Loading conversation…
+              </div>
+            }
 
-              <!-- Status selector -->
-              <div class="hp-status-group">
-                @for (s of workStatuses; track s.value) {
+            <div class="hp-messages">
+              @if (!loadingReplies() && replies().length === 0) {
+                <div class="hp-no-msgs">No messages yet. Send the first reply below.</div>
+              }
+
+              @for (reply of replies(); track reply.id) {
+                <div
+                  class="hp-msg"
+                  [class.hp-msg--support]="reply.authorRole === 'SUPPORT'"
+                  [class.hp-msg--customer]="reply.authorRole === 'SUBSCRIBER'"
+                  [class.hp-msg--internal]="reply.internal"
+                >
+                  <div class="hp-msg-meta">
+                    <span class="hp-msg-author">{{ reply.authorName }}</span>
+                    @if (reply.internal) {
+                      <span class="hp-msg-internal-tag">Internal note</span>
+                    }
+                    <span class="hp-msg-time">{{ formatTime(reply.createdAt) }}</span>
+                  </div>
+                  <div class="hp-msg-bubble">{{ reply.message }}</div>
+                </div>
+              }
+            </div>
+
+            <!-- Reply composer -->
+            @if (canUpdate(selectedTicket()!)) {
+              <div class="hp-composer">
+                <div class="hp-composer-tabs">
                   <button
-                    class="hp-status-opt"
-                    [class.hp-status-opt--active]="newStatus() === s.value"
-                    (click)="newStatus.set(s.value)"
+                    class="hp-compose-tab"
+                    [class.hp-compose-tab--active]="!replyInternal()"
+                    (click)="replyInternal.set(false)"
                   >
-                    <span class="hp-status-opt-dot"></span>
-                    <span class="hp-status-opt-label">{{ s.label }}</span>
-                    <span class="hp-status-opt-desc">{{ s.desc }}</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Reply to customer
                   </button>
+                  <button
+                    class="hp-compose-tab hp-compose-tab--internal"
+                    [class.hp-compose-tab--active]="replyInternal()"
+                    (click)="replyInternal.set(true)"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Internal note
+                  </button>
+                </div>
+                @if (replyInternal()) {
+                  <div class="hp-internal-banner">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    This note is <strong>visible to agents only</strong> — not sent to the customer.
+                  </div>
                 }
-              </div>
-
-              <!-- Notes textarea -->
-              <div class="hp-notes-wrap">
-                <label class="hp-notes-label">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  Resolution notes
-                </label>
                 <textarea
-                  class="hp-notes-textarea"
-                  rows="5"
-                  placeholder="Describe the resolution, steps taken, or any relevant information…"
-                  [value]="noteText()"
-                  (input)="noteText.set($any($event.target).value)"
+                  class="hp-compose-input"
+                  [class.hp-compose-input--internal]="replyInternal()"
+                  [placeholder]="replyInternal() ? 'Add an internal note for your team…' : 'Type your reply to the customer…'"
+                  rows="4"
+                  [value]="replyText()"
+                  (input)="replyText.set($any($event.target).value)"
+                  (keydown.ctrl.enter)="sendReply()"
                 ></textarea>
-              </div>
-
-              <!-- Feedback messages -->
-              @if (submitMsg()) {
-                <div class="hp-submit-ok">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  {{ submitMsg() }}
-                </div>
-              }
-              @if (submitError()) {
-                <div class="hp-submit-err">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  {{ submitError() }}
-                </div>
-              }
-
-              <!-- Submit -->
-              <button
-                class="hp-submit-btn"
-                (click)="submitUpdate()"
-                [disabled]="submitting()"
-              >
-                @if (submitting()) {
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="hp-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-                  Saving…
-                } @else {
-                  Save update
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                @if (replyError()) {
+                  <div class="hp-msg-err hp-compose-err">{{ replyError() }}</div>
                 }
-              </button>
-            </div>
-          } @else {
-            <!-- Closed / Resolved — read-only -->
-            <div class="hp-ws-card hp-ws-closed-notice">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              This ticket is <strong>{{ statusLabel(selectedTicket()!.status) }}</strong> and can no longer be edited.
-            </div>
-          }
+                <div class="hp-compose-footer">
+                  <span class="hp-compose-hint">Ctrl+Enter to send</span>
+                  <button
+                    class="hp-send-btn"
+                    [class.hp-send-btn--internal]="replyInternal()"
+                    (click)="sendReply()"
+                    [disabled]="sendingReply()"
+                  >
+                    @if (sendingReply()) {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="hp-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                      Sending…
+                    } @else if (replyInternal()) {
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      Save note
+                    } @else {
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                      Send reply
+                    }
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="hp-closed-thread">
+                This ticket is {{ statusLabel(selectedTicket()!.status) }}. No new replies can be added.
+              </div>
+            }
+          </div>
 
         </div>
       }

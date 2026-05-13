@@ -1,7 +1,9 @@
 package com.cts.supportservice.controller;
 
+import com.cts.supportservice.dto.request.AddReplyRequest;
 import com.cts.supportservice.dto.request.CreateTicketRequest;
 import com.cts.supportservice.dto.request.UpdateTicketRequest;
+import com.cts.supportservice.dto.response.TicketReplyResponse;
 import com.cts.supportservice.dto.response.TicketResponse;
 import com.cts.supportservice.service.SupportTicketService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -44,19 +46,52 @@ public class SupportTicketController {
         return ResponseEntity.ok(ticketService.getMyTickets(userId));
     }
 
-    @Operation(summary = "Get a single ticket (subscriber sees own, admin/support see any)")
+    @Operation(summary = "Get a single ticket with full reply thread")
     @GetMapping("/{id}")
     public ResponseEntity<TicketResponse> getTicketById(
             @RequestHeader("X-User-Roles") String roles,
             @RequestHeader("X-User-Id") Long callerId,
             @PathVariable Long id) {
-        TicketResponse ticket = ticketService.getTicketById(id);
         List<String> roleList = Arrays.asList(roles.split(","));
         boolean isPrivileged = roleList.contains("ADMIN") || roleList.contains("SUPPORT");
+        TicketResponse ticket = ticketService.getTicketWithReplies(id, isPrivileged);
         if (!isPrivileged && !ticket.getUserId().equals(callerId)) {
             return ResponseEntity.status(403).build();
         }
         return ResponseEntity.ok(ticket);
+    }
+
+    // ─── Reply endpoints ───────────────────────────────────────────────────────
+
+    @Operation(summary = "Add a reply to a ticket (support or subscriber)")
+    @PostMapping("/{id}/replies")
+    public ResponseEntity<TicketReplyResponse> addReply(
+            @RequestHeader("X-User-Roles") String roles,
+            @RequestHeader("X-User-Id") Long authorId,
+            @RequestHeader("X-Username") String authorName,
+            @PathVariable Long id,
+            @Valid @RequestBody AddReplyRequest request) {
+        List<String> roleList = Arrays.asList(roles.split(","));
+        boolean isSupport = roleList.contains("SUPPORT") || roleList.contains("ADMIN");
+        // Only support/admin can post internal notes
+        if (request.isInternal() && !isSupport) {
+            return ResponseEntity.status(403).build();
+        }
+        String authorRole = isSupport ? "SUPPORT" : "SUBSCRIBER";
+        log.info("POST /support/tickets/{}/replies by {} ({}), internal={}", id, authorName, authorRole, request.isInternal());
+        return ResponseEntity.ok(ticketService.addReply(id, authorId, authorName, authorRole, request));
+    }
+
+    @Operation(summary = "Get all replies for a ticket")
+    @GetMapping("/{id}/replies")
+    public ResponseEntity<List<TicketReplyResponse>> getReplies(
+            @RequestHeader("X-User-Roles") String roles,
+            @RequestHeader("X-User-Id") Long callerId,
+            @PathVariable Long id) {
+        List<String> roleList = Arrays.asList(roles.split(","));
+        boolean isPrivileged = roleList.contains("ADMIN") || roleList.contains("SUPPORT");
+        // Subscribers may only fetch replies for their own ticket — validation inside service
+        return ResponseEntity.ok(ticketService.getReplies(id, isPrivileged));
     }
 
     // ─── Support agent endpoints ───────────────────────────────────────────────

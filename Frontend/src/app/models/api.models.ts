@@ -199,6 +199,22 @@ export interface NotificationSendResponse {
 export type TicketStatus = 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
 export type TicketCategory = 'BILLING' | 'CONNECTIVITY' | 'SUBSCRIPTION' | 'OTHER';
 
+export interface TicketReply {
+  id: number;
+  ticketId: number;
+  authorId: number;
+  authorName: string;
+  authorRole: 'SUPPORT' | 'SUBSCRIBER';
+  message: string;
+  internal: boolean;
+  createdAt: string;
+}
+
+export interface AddReplyRequest {
+  message: string;
+  internal: boolean;
+}
+
 export interface SupportTicket {
   id: number;
   ticketNumber: string;
@@ -213,6 +229,7 @@ export interface SupportTicket {
   agentNotes: string | null;
   createdAt: string;
   updatedAt: string;
+  replies?: TicketReply[];
 }
 
 export interface CreateTicketRequest {

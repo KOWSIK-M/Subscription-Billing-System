@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   SupportTicket,
+  TicketReply,
+  AddReplyRequest,
   CreateTicketRequest,
   UpdateTicketRequest
 } from '../models/api.models';
@@ -47,5 +49,15 @@ export class SupportService {
 
   updateTicket(id: number, request: UpdateTicketRequest): Observable<SupportTicket> {
     return this.http.put<SupportTicket>(`${this.base}/${id}/update`, request);
+  }
+
+  // ── Replies ──────────────────────────────────────────────────────────────────
+
+  getReplies(ticketId: number): Observable<TicketReply[]> {
+    return this.http.get<TicketReply[]>(`${this.base}/${ticketId}/replies`);
+  }
+
+  addReply(ticketId: number, request: AddReplyRequest): Observable<TicketReply> {
+    return this.http.post<TicketReply>(`${this.base}/${ticketId}/replies`, request);
   }
 }

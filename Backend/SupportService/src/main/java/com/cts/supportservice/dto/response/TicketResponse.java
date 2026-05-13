@@ -5,6 +5,7 @@ import com.cts.supportservice.model.TicketStatus;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -24,4 +25,6 @@ public class TicketResponse {
     private String agentNotes;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    /** Full conversation thread — populated when a single ticket is fetched. */
+    private List<TicketReplyResponse> replies;
 }
