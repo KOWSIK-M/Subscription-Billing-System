@@ -1,16 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SupportAuthService } from '../../services/support-auth';
 import { SupportService } from '../../services/support';
-import { SupportTicket, UpdateTicketRequest, TicketStatus } from '../../models/api.models';
-import { AuthResponse } from '../../models/auth.models';
+import { SupportTicket, TicketStatus } from '../../models/api.models';
 
 @Component({
   selector: 'app-support-portal',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [FormsModule],
   templateUrl: './support-portal.html',
   styleUrl: './support-portal.css'
 })
@@ -19,99 +17,189 @@ export class SupportPortal implements OnInit {
   private supportService = inject(SupportService);
   private router         = inject(Router);
 
+  // Agent identity
   currentAgent = this.supportAuth.currentAgent;
 
-  activeTab   = signal<'unassigned' | 'mine'>('unassigned');
-  loadingU    = signal(true);
-  loadingMine = signal(false);
-  unassigned  = signal<SupportTicket[]>([]);
-  myTickets   = signal<SupportTicket[]>([]);
-  error       = signal('');
-  actionMsg   = signal('');
+  // Tab / list state
+  activeTab     = signal<'queue' | 'mine'>('queue');
+  loadingList   = signal(false);
+  queueTickets  = signal<SupportTicket[]>([]);
+  myTickets     = signal<SupportTicket[]>([]);
+  listError     = signal('');
 
-  editingTicket = signal<SupportTicket | null>(null);
-  updateForm: UpdateTicketRequest = { status: 'IN_PROGRESS', agentNotes: '' };
-  updating      = signal(false);
-  updateError   = signal('');
+  // Selected ticket (right-panel workspace)
+  selectedTicket = signal<SupportTicket | null>(null);
 
-  statuses: TicketStatus[] = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+  // Resolution form
+  noteText      = signal('');
+  newStatus     = signal<TicketStatus>('IN_PROGRESS');
+  submitting    = signal(false);
+  submitMsg     = signal('');
+  submitError   = signal('');
 
-  ngOnInit() { this.loadUnassigned(); }
+  // Taking a ticket
+  taking        = signal(false);
 
-  switchTab(tab: 'unassigned' | 'mine') {
+  // Available statuses an agent can set
+  readonly workStatuses: { value: TicketStatus; label: string; desc: string }[] = [
+    { value: 'IN_PROGRESS', label: 'In Progress', desc: 'Actively working on this' },
+    { value: 'RESOLVED',    label: 'Resolved',    desc: 'Issue fixed, pending close' },
+    { value: 'CLOSED',      label: 'Closed',      desc: 'Fully closed, no further action' },
+  ];
+
+  // Computed: current tab's ticket list
+  currentList = computed(() =>
+    this.activeTab() === 'queue' ? this.queueTickets() : this.myTickets()
+  );
+
+  ngOnInit() { this.loadQueue(); }
+
+  // ── Tab switching ───────────────────────────────────────────────
+
+  switchTab(tab: 'queue' | 'mine') {
     this.activeTab.set(tab);
-    this.error.set('');
-    this.actionMsg.set('');
-    if (tab === 'unassigned') this.loadUnassigned();
+    this.selectedTicket.set(null);
+    this.clearMessages();
+    if (tab === 'queue') this.loadQueue();
     else this.loadMine();
   }
 
-  loadUnassigned() {
-    this.loadingU.set(true);
+  // ── Data loading ────────────────────────────────────────────────
+
+  loadQueue() {
+    this.loadingList.set(true);
+    this.listError.set('');
     this.supportService.getUnassignedTickets().subscribe({
-      next: list => { this.unassigned.set(list); this.loadingU.set(false); },
-      error: () => { this.error.set('Failed to load unassigned tickets.'); this.loadingU.set(false); }
+      next: list => { this.queueTickets.set(list); this.loadingList.set(false); },
+      error: () => { this.listError.set('Failed to load queue.'); this.loadingList.set(false); }
     });
   }
 
   loadMine() {
-    this.loadingMine.set(true);
+    this.loadingList.set(true);
+    this.listError.set('');
     this.supportService.getMyAssignedTickets().subscribe({
-      next: list => { this.myTickets.set(list); this.loadingMine.set(false); },
-      error: () => { this.error.set('Failed to load your tickets.'); this.loadingMine.set(false); }
+      next: list => { this.myTickets.set(list); this.loadingList.set(false); },
+      error: () => { this.listError.set('Failed to load your tickets.'); this.loadingList.set(false); }
     });
   }
 
-  takeTicket(ticket: SupportTicket) {
+  // ── Ticket selection ────────────────────────────────────────────
+
+  selectTicket(ticket: SupportTicket) {
+    this.selectedTicket.set(ticket);
+    this.clearMessages();
+    // Pre-fill notes with existing agent notes, status with current status
+    this.noteText.set(ticket.agentNotes ?? '');
+    const current = ticket.status;
+    const valid = this.workStatuses.map(s => s.value);
+    this.newStatus.set(valid.includes(current as TicketStatus) ? current : 'IN_PROGRESS');
+  }
+
+  // ── Take ticket from queue ──────────────────────────────────────
+
+  takeTicket(ticket: SupportTicket, event: Event) {
+    event.stopPropagation();
+    this.taking.set(true);
+    this.clearMessages();
     this.supportService.assignTicket(ticket.id).subscribe({
       next: updated => {
-        this.actionMsg.set(`Ticket ${updated.ticketNumber} assigned to you.`);
-        this.loadUnassigned();
+        this.taking.set(false);
+        // Remove from queue, refresh mine, open in workspace
+        this.queueTickets.update(list => list.filter(t => t.id !== ticket.id));
+        this.myTickets.update(list => [...list, updated]);
+        this.activeTab.set('mine');
+        this.selectTicket(updated);
+        this.submitMsg.set(`Ticket ${updated.ticketNumber} is now yours.`);
       },
-      error: () => { this.error.set('Failed to take ticket. Please try again.'); }
+      error: () => { this.taking.set(false); this.listError.set('Failed to take ticket.'); }
     });
   }
 
-  openUpdate(ticket: SupportTicket) {
-    this.editingTicket.set(ticket);
-    this.updateForm = { status: ticket.status, agentNotes: ticket.agentNotes ?? '' };
-    this.updateError.set('');
-  }
-
-  closeUpdate() { this.editingTicket.set(null); }
+  // ── Submit resolution update ────────────────────────────────────
 
   submitUpdate() {
-    const ticket = this.editingTicket();
+    const ticket = this.selectedTicket();
     if (!ticket) return;
-    this.updating.set(true);
-    this.supportService.updateTicket(ticket.id, this.updateForm).subscribe({
+    if (!this.noteText().trim()) {
+      this.submitError.set('Please add a note before saving.');
+      return;
+    }
+    this.submitting.set(true);
+    this.clearMessages();
+    this.supportService.updateTicket(ticket.id, {
+      status: this.newStatus(),
+      agentNotes: this.noteText()
+    }).subscribe({
       next: updated => {
-        this.updating.set(false);
-        this.editingTicket.set(null);
-        this.actionMsg.set(`Ticket ${updated.ticketNumber} updated to ${updated.status}.`);
-        this.loadMine();
+        this.submitting.set(false);
+        // Update ticket in list and workspace
+        this.myTickets.update(list => list.map(t => t.id === updated.id ? updated : t));
+        this.selectedTicket.set(updated);
+        this.submitMsg.set(`Ticket ${updated.ticketNumber} updated to ${updated.status.replace('_', ' ')}.`);
+        // If resolved/closed, move it out of active view after 2s
+        if (updated.status === 'RESOLVED' || updated.status === 'CLOSED') {
+          setTimeout(() => {
+            this.myTickets.update(list => list.filter(t => t.id !== updated.id));
+            this.selectedTicket.set(null);
+          }, 2000);
+        }
       },
-      error: () => {
-        this.updating.set(false);
-        this.updateError.set('Update failed. Please try again.');
-      }
+      error: () => { this.submitting.set(false); this.submitError.set('Update failed. Please try again.'); }
     });
+  }
+
+  // ── Helpers ─────────────────────────────────────────────────────
+
+  clearMessages() {
+    this.submitMsg.set('');
+    this.submitError.set('');
+    this.listError.set('');
   }
 
   logout() {
     this.supportAuth.logout().subscribe(() => this.router.navigate(['/support-login']));
   }
 
+  agentInitial() {
+    return (this.currentAgent()?.firstName ?? this.currentAgent()?.username ?? 'A')[0].toUpperCase();
+  }
+
+  agentFullName() {
+    const a = this.currentAgent();
+    if (!a) return '';
+    return (a.firstName && a.lastName) ? `${a.firstName} ${a.lastName}` : (a.username ?? '');
+  }
+
   statusClass(status: string): string {
-    switch (status) {
-      case 'OPEN':        return 'badge-open';
-      case 'ASSIGNED':    return 'badge-assigned';
-      case 'IN_PROGRESS': return 'badge-inprogress';
-      case 'RESOLVED':    return 'badge-resolved';
-      case 'CLOSED':      return 'badge-closed';
-      default:            return 'badge-open';
-    }
+    const map: Record<string, string> = {
+      OPEN: 'st-open', ASSIGNED: 'st-assigned', IN_PROGRESS: 'st-progress',
+      RESOLVED: 'st-resolved', CLOSED: 'st-closed'
+    };
+    return map[status] ?? 'st-open';
   }
 
   statusLabel(s: string) { return s.replace('_', ' '); }
+
+  categoryClass(cat: string): string {
+    const map: Record<string, string> = {
+      BILLING: 'cat-billing', CONNECTIVITY: 'cat-conn',
+      SUBSCRIPTION: 'cat-sub', OTHER: 'cat-other'
+    };
+    return map[cat] ?? 'cat-other';
+  }
+
+  timeAgo(dateStr: string): string {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const m = Math.floor(diff / 60000);
+    if (m < 1)  return 'just now';
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h / 24)}d ago`;
+  }
+
+  canUpdate(ticket: SupportTicket): boolean {
+    return ticket.status !== 'CLOSED' && ticket.status !== 'RESOLVED';
+  }
 }

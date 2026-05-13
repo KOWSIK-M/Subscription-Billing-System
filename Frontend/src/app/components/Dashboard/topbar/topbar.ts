@@ -1,11 +1,6 @@
-<<<<<<< Updated upstream
-import { Component, EventEmitter, Output, signal, HostListener, ElementRef, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-=======
 import { Component, EventEmitter, Output, signal, HostListener, ElementRef, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
->>>>>>> Stashed changes
 import { AuthService } from '../../../services/auth';
 import { NotificationService } from '../../../services/notification';
 import { NotificationRecord } from '../../../models/api.models';
@@ -13,11 +8,7 @@ import { NotificationRecord } from '../../../models/api.models';
 @Component({
   selector: 'app-topbar',
   standalone: true,
-<<<<<<< Updated upstream
-  imports: [RouterLink],
-=======
   imports: [DatePipe, RouterLink],
->>>>>>> Stashed changes
   templateUrl: './topbar.html',
   styleUrl: './topbar.css'
 })
