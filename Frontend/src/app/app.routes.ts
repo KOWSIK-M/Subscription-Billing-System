@@ -24,12 +24,18 @@ import { PaymentGateway } from './pages/payment-gateway/payment-gateway';
 import { PayBill } from './pages/pay-bill/pay-bill';
 import { PaymentMethods } from './pages/payment-methods/payment-methods';
 import { OttAddons } from './pages/ott/ott';
+import { ContactPage } from './pages/contact/contact';
+import { FaqPage } from './pages/faq/faq';
 
 export const routes: Routes = [
   // Public — redirect to dashboard if already logged in
   { path: '',                component: HomeComponent,  canActivate: [guestGuard] },
   { path: 'login',    component: Login, canActivate: [guestGuard] },
   { path: 'register', component: Login, canActivate: [guestGuard], data: { mode: 'register' } },
+
+  // Public info pages
+  { path: 'contact', component: ContactPage },
+  { path: 'faq',     component: FaqPage },
 
   // Password reset flow — public
   { path: 'forgot-password', component: ForgotPassword },

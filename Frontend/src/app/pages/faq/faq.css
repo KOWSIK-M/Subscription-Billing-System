@@ -1,0 +1,244 @@
+/* ── Page ── */
+.faq-page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* ── Hero ── */
+.faq-hero {
+  background: var(--slate);
+  padding: 60px 0 56px;
+  position: relative;
+  overflow: hidden;
+}
+.faq-hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(167,158,156,0.12) 1px, transparent 0);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(244,236,227,0.55);
+  text-decoration: none;
+  margin-bottom: 28px;
+  transition: color .2s ease, gap .2s ease;
+}
+.back-link:hover { color: var(--on-teal); gap: 10px; }
+
+.faq-hero h1 {
+  font-size: clamp(30px, 4.5vw, 50px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--on-teal);
+  margin: 0 0 14px;
+  line-height: 1.1;
+}
+.faq-hero h1 em { font-style: italic; font-weight: 400; color: var(--teal-light, #5bb8d4); }
+
+.hero-sub {
+  font-size: 16px;
+  color: rgba(244,236,227,0.62);
+  max-width: 520px;
+  line-height: 1.65;
+}
+
+/* ── Body ── */
+.faq-body { padding: 60px 0 80px; }
+
+.faq-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+/* ── Sidebar ── */
+.faq-sidebar {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cat-tab {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 11px 16px;
+  background: none; border: none;
+  border-radius: 10px;
+  font-size: 14px; font-weight: 500;
+  font-family: inherit;
+  color: var(--body, var(--muted));
+  cursor: pointer;
+  text-align: left;
+  transition: background .2s ease, color .2s ease;
+}
+.cat-tab svg { opacity: 0.55; transition: opacity .2s ease; flex-shrink: 0; }
+.cat-tab:hover { background: var(--surface); color: var(--text); }
+.cat-tab:hover svg { opacity: 0.8; }
+.cat-tab.active {
+  background: var(--surface);
+  color: var(--teal);
+  font-weight: 600;
+}
+.cat-tab.active svg { opacity: 1; color: var(--teal); }
+
+.sidebar-cta {
+  margin-top: 24px;
+  padding: 18px 16px;
+  background: linear-gradient(145deg, rgba(27,91,110,0.08), rgba(27,91,110,0.04));
+  border: 1px solid rgba(27,91,110,0.12);
+  border-radius: 12px;
+}
+.sidebar-cta p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.cta-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 600;
+  color: var(--teal);
+  text-decoration: none;
+  transition: gap .2s ease;
+}
+.cta-link:hover { gap: 8px; text-decoration: underline; }
+
+/* ── FAQ Content ── */
+.faq-content {}
+
+.cat-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 24px;
+}
+
+/* ── Accordion ── */
+.accordion { display: flex; flex-direction: column; gap: 10px; }
+
+.accordion-item {
+  background: var(--surface);
+  border: 1px solid var(--border-strong, rgba(0,0,0,0.08));
+  border-radius: 14px;
+  overflow: hidden;
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+.accordion-item:hover { box-shadow: 0 4px 16px rgba(20,27,30,0.07); }
+.accordion-item.open {
+  border-color: rgba(27,91,110,0.25);
+  box-shadow: 0 6px 24px rgba(27,91,110,0.08);
+}
+
+.accordion-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%;
+  padding: 18px 22px;
+  background: none; border: none;
+  font-size: 15px; font-weight: 500;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.accordion-trigger:hover { color: var(--teal); }
+.accordion-item.open .accordion-trigger { color: var(--teal); font-weight: 600; }
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform .3s cubic-bezier(0.4,0,0.2,1);
+  color: var(--muted);
+}
+.accordion-item.open .chevron { transform: rotate(180deg); color: var(--teal); }
+
+.accordion-body {
+  padding: 0 22px 20px;
+  animation: fadeDown .25s ease forwards;
+}
+.accordion-body p {
+  font-size: 14px;
+  color: var(--body, var(--muted));
+  line-height: 1.75;
+  margin: 0;
+  border-top: 1px solid var(--border-strong, rgba(0,0,0,0.06));
+  padding-top: 16px;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Bottom CTA ── */
+.faq-bottom-cta {
+  background: var(--slate);
+  padding: 64px 0;
+  text-align: center;
+}
+.faq-bottom-cta h3 {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 600;
+  color: var(--on-teal);
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+}
+.faq-bottom-cta p {
+  font-size: 15px;
+  color: rgba(244,236,227,0.62);
+  margin: 0 0 28px;
+}
+.cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 32px;
+  background: var(--teal);
+  color: var(--on-teal);
+  border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 600;
+  font-family: inherit; text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.btn-primary:hover { background: var(--teal-deep, #145068); transform: translateY(-1px); }
+
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px;
+  background: transparent;
+  color: var(--on-teal);
+  border: 1.5px solid rgba(244,236,227,0.4);
+  border-radius: 10px;
+  font-size: 15px; font-weight: 600;
+  font-family: inherit; text-decoration: none;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.btn-outline:hover {
+  border-color: rgba(244,236,227,0.8);
+  background: rgba(255,255,255,0.07);
+  transform: translateY(-1px);
+}
+
+/* ── Responsive ── */
+@media (max-width: 760px) {
+  .faq-layout { grid-template-columns: 1fr; }
+  .faq-sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cat-tab { flex: 1 1 auto; justify-content: center; font-size: 13px; padding: 9px 12px; }
+  .sidebar-cta { display: none; }
+}
+@media (max-width: 480px) {
+  .accordion-trigger { font-size: 14px; padding: 14px 16px; }
+  .accordion-body { padding: 0 16px 16px; }
+}
