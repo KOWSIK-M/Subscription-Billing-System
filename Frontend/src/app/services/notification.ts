@@ -5,7 +5,8 @@ import { environment } from '../../environments/environment';
 import {
   NotificationRecord,
   NotificationTemplate,
-  NotificationSendResponse
+  NotificationSendResponse,
+  UpdateTemplateRequest
 } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
@@ -35,5 +36,13 @@ export class NotificationService {
 
   getTemplateById(id: number): Observable<NotificationTemplate> {
     return this.http.get<NotificationTemplate>(`${this.base}/templates/${id}`);
+  }
+
+  updateTemplate(id: number, request: UpdateTemplateRequest): Observable<NotificationTemplate> {
+    return this.http.put<NotificationTemplate>(`${this.base}/templates/${id}`, request);
+  }
+
+  resendNotification(id: number): Observable<NotificationSendResponse> {
+    return this.http.post<NotificationSendResponse>(`${this.base}/notifications/${id}/resend`, {});
   }
 }

@@ -195,6 +195,11 @@ export interface NotificationSendResponse {
   message: string;
 }
 
+export interface UpdateTemplateRequest {
+  subject?: string;
+  body?: string;
+}
+
 // ─── Support Tickets ───────────────────────────────────────────────────────
 export type TicketStatus = 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
 export type TicketCategory = 'BILLING' | 'CONNECTIVITY' | 'SUBSCRIPTION' | 'OTHER';

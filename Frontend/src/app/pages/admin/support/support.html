@@ -1,7 +1,7 @@
 <div class="page-head">
   <div>
     <h1>Support <em>overview</em>.</h1>
-    <div class="sub">Read-only view of all customer tickets. Support agents handle assignments and updates.</div>
+    <div class="sub">Read-only view of all customer tickets and conversations.</div>
   </div>
 </div>
 
@@ -22,7 +22,7 @@
     </div>
     <div class="stat-card">
       <div class="stat-value resolved">{{ resolvedCount() }}</div>
-      <div class="stat-label">Resolved</div>
+      <div class="stat-label">Resolved / Closed</div>
     </div>
     <div class="stat-card">
       <div class="stat-value">{{ allTickets().length }}</div>
@@ -42,7 +42,7 @@
   <button [class.active]="activeTab() === 'all'" (click)="switchTab('all')">All tickets</button>
 </div>
 
-<!-- Unassigned Tab -->
+<!-- ── Unassigned Tab ── -->
 @if (activeTab() === 'unassigned') {
   @if (loadingU()) {
     <div class="empty-state">Loading…</div>
@@ -54,7 +54,7 @@
   } @else {
     <div class="ticket-list">
       @for (t of unassigned(); track t.id) {
-        <div class="ticket-card reveal">
+        <div class="ticket-card reveal" [class.ticket-card--open]="selectedTicket()?.id === t.id">
           <div class="ticket-main">
             <div class="ticket-num">{{ t.ticketNumber }}</div>
             <div class="ticket-subject">{{ t.subject }}</div>
@@ -69,47 +69,150 @@
           </div>
           <div class="ticket-actions">
             <span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span>
+            <button class="btn-thread" (click)="openThread(t)">
+              @if (selectedTicket()?.id === t.id) {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+                Hide thread
+              } @else {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                View thread
+              }
+            </button>
           </div>
         </div>
+
+        @if (selectedTicket()?.id === t.id) {
+          <div class="thread-panel reveal">
+            <div class="thread-panel-head">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Conversation — {{ t.ticketNumber }}
+              @if (threadReplies().length > 0) {
+                <span class="thread-count">{{ threadReplies().length }} message{{ threadReplies().length !== 1 ? 's' : '' }}</span>
+              }
+            </div>
+            @if (loadingThread()) {
+              <div class="thread-loading">Loading conversation…</div>
+            } @else if (threadError()) {
+              <div class="thread-error">{{ threadError() }}</div>
+            } @else if (threadReplies().length === 0) {
+              <div class="thread-empty">No replies yet on this ticket.</div>
+            } @else {
+              <div class="thread-messages">
+                @for (reply of threadReplies(); track reply.id) {
+                  <div class="thread-msg"
+                       [class.thread-msg--agent]="reply.authorRole === 'SUPPORT'"
+                       [class.thread-msg--customer]="reply.authorRole === 'SUBSCRIBER'"
+                       [class.thread-msg--internal]="reply.internal">
+                    <div class="thread-msg-meta">
+                      <span class="thread-msg-author">{{ reply.authorName }}</span>
+                      @if (reply.internal) {
+                        <span class="thread-tag thread-tag--note">Internal note</span>
+                      } @else if (reply.authorRole === 'SUPPORT') {
+                        <span class="thread-tag thread-tag--agent">Support</span>
+                      } @else {
+                        <span class="thread-tag thread-tag--customer">Customer</span>
+                      }
+                      <span class="thread-msg-time">{{ formatTime(reply.createdAt) }}</span>
+                    </div>
+                    <div class="thread-msg-bubble">{{ reply.message }}</div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
       }
     </div>
   }
 }
 
-<!-- All Tickets Tab -->
+<!-- ── All Tickets Tab ── -->
 @if (activeTab() === 'all') {
   @if (loadingAll()) {
     <div class="empty-state">Loading…</div>
   } @else if (allTickets().length === 0) {
     <div class="empty-state">No tickets in the system yet.</div>
   } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Ticket #</th>
-            <th>Customer</th>
-            <th>Category</th>
-            <th>Subject</th>
-            <th>Status</th>
-            <th>Assigned to</th>
-            <th>Created</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (t of allTickets(); track t.id) {
-            <tr class="reveal">
-              <td class="mono">{{ t.ticketNumber }}</td>
-              <td>{{ t.username }}</td>
-              <td><span class="tag">{{ t.category }}</span></td>
-              <td class="subject-col">{{ t.subject }}</td>
-              <td><span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span></td>
-              <td class="muted">{{ t.assignedAgentName ?? '—' }}</td>
-              <td class="muted small">{{ t.createdAt | date:'d MMM yyyy' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="ticket-list">
+      @for (t of allTickets(); track t.id) {
+        <div class="ticket-card reveal" [class.ticket-card--open]="selectedTicket()?.id === t.id">
+          <div class="ticket-main">
+            <div class="ticket-num">{{ t.ticketNumber }}</div>
+            <div class="ticket-subject">{{ t.subject }}</div>
+            <div class="ticket-meta">
+              <span class="tag">{{ t.category }}</span>
+              <span class="dot">·</span>
+              <span>{{ t.username }}</span>
+              @if (t.assignedAgentName) {
+                <span class="dot">·</span>
+                <span>→ <strong>{{ t.assignedAgentName }}</strong></span>
+              }
+              <span class="dot">·</span>
+              <span>{{ t.createdAt | date:'d MMM yyyy' }}</span>
+            </div>
+            @if (t.agentNotes) {
+              <div class="ticket-notes">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                {{ t.agentNotes }}
+              </div>
+            }
+          </div>
+          <div class="ticket-actions">
+            <span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span>
+            <button class="btn-thread" (click)="openThread(t)">
+              @if (selectedTicket()?.id === t.id) {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+                Hide thread
+              } @else {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                View thread
+              }
+            </button>
+          </div>
+        </div>
+
+        @if (selectedTicket()?.id === t.id) {
+          <div class="thread-panel reveal">
+            <div class="thread-panel-head">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Conversation — {{ t.ticketNumber }}
+              @if (threadReplies().length > 0) {
+                <span class="thread-count">{{ threadReplies().length }} message{{ threadReplies().length !== 1 ? 's' : '' }}</span>
+              }
+            </div>
+
+            @if (loadingThread()) {
+              <div class="thread-loading">Loading conversation…</div>
+            } @else if (threadError()) {
+              <div class="thread-error">{{ threadError() }}</div>
+            } @else if (threadReplies().length === 0) {
+              <div class="thread-empty">No replies yet on this ticket.</div>
+            } @else {
+              <div class="thread-messages">
+                @for (reply of threadReplies(); track reply.id) {
+                  <div class="thread-msg"
+                       [class.thread-msg--agent]="reply.authorRole === 'SUPPORT'"
+                       [class.thread-msg--customer]="reply.authorRole === 'SUBSCRIBER'"
+                       [class.thread-msg--internal]="reply.internal">
+                    <div class="thread-msg-meta">
+                      <span class="thread-msg-author">{{ reply.authorName }}</span>
+                      @if (reply.internal) {
+                        <span class="thread-tag thread-tag--note">Internal note</span>
+                      } @else if (reply.authorRole === 'SUPPORT') {
+                        <span class="thread-tag thread-tag--agent">Support</span>
+                      } @else {
+                        <span class="thread-tag thread-tag--customer">Customer</span>
+                      }
+                      <span class="thread-msg-time">{{ formatTime(reply.createdAt) }}</span>
+                    </div>
+                    <div class="thread-msg-bubble">{{ reply.message }}</div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
     </div>
   }
 }

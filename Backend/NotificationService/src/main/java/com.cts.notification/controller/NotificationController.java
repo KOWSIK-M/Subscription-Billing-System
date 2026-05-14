@@ -145,4 +145,48 @@ public class NotificationController {
         long count = notificationRepository.findByRecipientEmail(user.getEmail()).size();
         return ResponseEntity.ok(Map.of("count", count));
     }
+
+    /**
+     * POST /notifications/{id}/resend
+     * ADMIN only — resend a FAILED notification using its stored body & subject.
+     */
+    @PostMapping("/notifications/{id}/resend")
+    public ResponseEntity<NotificationResponseDTO> resendNotification(
+            @RequestHeader("X-User-Roles") String roles,
+            @PathVariable Long id) {
+        List<String> roleList = Arrays.asList(roles.split(","));
+        if (!roleList.contains("ADMIN")) {
+            return ResponseEntity.status(403).build();
+        }
+        log.info("POST /notifications/{}/resend (admin)", id);
+        com.cts.notification.model.Notification notification =
+                notificationRepository.findById(id)
+                        .orElseThrow(() -> new TemplateNotFoundException("Notification not found: " + id));
+        return ResponseEntity.ok(notificationService.resendNotification(notification));
+    }
+
+    /**
+     * PUT /templates/{id}
+     * ADMIN only — update a template's subject and/or body.
+     */
+    @PutMapping("/templates/{id}")
+    public ResponseEntity<Template> updateTemplate(
+            @RequestHeader("X-User-Roles") String roles,
+            @PathVariable Long id,
+            @RequestBody Map<String, String> updates) {
+        List<String> roleList = Arrays.asList(roles.split(","));
+        if (!roleList.contains("ADMIN")) {
+            return ResponseEntity.status(403).build();
+        }
+        log.info("PUT /templates/{} (admin)", id);
+        Template template = templateRepository.findById(id)
+                .orElseThrow(() -> new TemplateNotFoundException("Template not found: " + id));
+        if (updates.containsKey("subject") && updates.get("subject") != null) {
+            template.setSubject(updates.get("subject"));
+        }
+        if (updates.containsKey("body") && updates.get("body") != null) {
+            template.setBody(updates.get("body"));
+        }
+        return ResponseEntity.ok(templateRepository.save(template));
+    }
 }

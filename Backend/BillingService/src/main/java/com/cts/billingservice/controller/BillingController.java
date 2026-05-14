@@ -28,7 +28,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Billing", description = "Invoice and billing management")
-public class BillingController {
+public class
+BillingController {
 
     private final InvoiceService invoiceService;
     private final BillingSchedulerService billingSchedulerService;

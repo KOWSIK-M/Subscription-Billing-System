@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SupportService } from '../../../services/support';
-import { SupportTicket } from '../../../models/api.models';
+import { SupportTicket, TicketReply } from '../../../models/api.models';
 
 @Component({
   selector: 'app-admin-support',
@@ -20,11 +20,18 @@ export class AdminSupport implements OnInit {
   allTickets = signal<SupportTicket[]>([]);
   error      = signal('');
 
+  // ── Thread expansion ────────────────────────────────────────────
+  selectedTicket  = signal<SupportTicket | null>(null);
+  threadReplies   = signal<TicketReply[]>([]);
+  loadingThread   = signal(false);
+  threadError     = signal('');
+
   ngOnInit() { this.loadUnassigned(); }
 
   switchTab(tab: 'unassigned' | 'all') {
     this.activeTab.set(tab);
     this.error.set('');
+    this.closeThread();
     if (tab === 'unassigned') this.loadUnassigned();
     else this.loadAll();
   }
@@ -45,6 +52,30 @@ export class AdminSupport implements OnInit {
     });
   }
 
+  // ── Thread ────────────────────────────────────────────────────────
+  openThread(ticket: SupportTicket) {
+    if (this.selectedTicket()?.id === ticket.id) {
+      this.closeThread();
+      return;
+    }
+    this.selectedTicket.set(ticket);
+    this.threadReplies.set([]);
+    this.threadError.set('');
+    this.loadingThread.set(true);
+    // Admin uses full ticket detail endpoint (includes internal notes — same getReplies returns all)
+    this.supportService.getReplies(ticket.id).subscribe({
+      next: replies => { this.threadReplies.set(replies); this.loadingThread.set(false); },
+      error: () => { this.threadError.set('Could not load replies.'); this.loadingThread.set(false); }
+    });
+  }
+
+  closeThread() {
+    this.selectedTicket.set(null);
+    this.threadReplies.set([]);
+    this.threadError.set('');
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────
   statusClass(status: string): string {
     switch (status) {
       case 'OPEN':        return 'badge-open';
@@ -56,7 +87,14 @@ export class AdminSupport implements OnInit {
     }
   }
 
-  statusLabel(s: string) { return s.replace('_', ' '); }
+  statusLabel(s: string) { return s.replace(/_/g, ' '); }
+
+  formatTime(dateStr: string): string {
+    return new Date(dateStr).toLocaleString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
 
   openCount()       { return this.allTickets().filter(t => t.status === 'OPEN').length; }
   inProgressCount() { return this.allTickets().filter(t => t.status === 'IN_PROGRESS' || t.status === 'ASSIGNED').length; }

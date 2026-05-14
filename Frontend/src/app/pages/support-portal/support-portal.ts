@@ -33,6 +33,7 @@ export class SupportPortal implements OnInit {
 
   // ── Status update ────────────────────────────────────────────
   newStatus   = signal<TicketStatus>('IN_PROGRESS');
+  agentNotes  = signal('');
   submitting  = signal(false);
   submitMsg   = signal('');
   submitError = signal('');
@@ -105,6 +106,7 @@ export class SupportPortal implements OnInit {
     this.replies.set([]);
     this.replyText.set('');
     this.replyInternal.set(false);
+    this.agentNotes.set(ticket.agentNotes ?? '');
     this.clearMessages();
     const cur = ticket.status as TicketStatus;
     this.newStatus.set(['IN_PROGRESS','RESOLVED','CLOSED'].includes(cur) ? cur : 'IN_PROGRESS');
@@ -154,21 +156,45 @@ export class SupportPortal implements OnInit {
     });
   }
 
+  // ── Quick-accept (ASSIGNED → IN_PROGRESS) ────────────────────
+  quickAccept() {
+    const ticket = this.selectedTicket();
+    if (!ticket || ticket.status !== 'ASSIGNED') return;
+    this.submitting.set(true);
+    this.clearMessages();
+    this.supportService.updateTicket(ticket.id, { status: 'IN_PROGRESS' }).subscribe({
+      next: updated => {
+        this.submitting.set(false);
+        this.myTickets.update(l => l.map(t => t.id === updated.id ? updated : t));
+        this.selectedTicket.set({ ...updated, replies: this.replies() });
+        this.newStatus.set('IN_PROGRESS');
+        this.submitMsg.set('Ticket accepted — status set to In Progress.');
+      },
+      error: () => { this.submitting.set(false); this.submitError.set('Could not accept ticket.'); }
+    });
+  }
+
   // ── Status update ─────────────────────────────────────────────
   submitUpdate() {
     const ticket = this.selectedTicket();
     if (!ticket) return;
     this.submitting.set(true); this.clearMessages();
-    this.supportService.updateTicket(ticket.id, { status: this.newStatus() }).subscribe({
+    const notes = this.agentNotes().trim();
+    this.supportService.updateTicket(ticket.id, {
+      status: this.newStatus(),
+      agentNotes: notes || undefined
+    }).subscribe({
       next: updated => {
         this.submitting.set(false);
         this.myTickets.update(l => l.map(t => t.id === updated.id ? updated : t));
         this.selectedTicket.set({ ...updated, replies: this.replies() });
+        this.agentNotes.set(updated.agentNotes ?? '');
         this.submitMsg.set(`Status updated to ${this.statusLabel(updated.status)}.`);
         if (updated.status === 'RESOLVED' || updated.status === 'CLOSED') {
           setTimeout(() => {
             this.myTickets.update(l => l.filter(t => t.id !== updated.id));
             this.selectedTicket.set(null); this.replies.set([]);
+            this.agentNotes.set('');
           }, 2500);
         }
       },

@@ -13,6 +13,7 @@
   <div class="alert-ok">{{ submitOk() }}</div>
 }
 
+<!-- ── New ticket form ───────────────────────────────────────────────────── -->
 @if (showForm()) {
   <div class="form-card reveal">
     <div class="form-title">New support request</div>
@@ -43,12 +44,17 @@
     <div class="form-actions">
       <button class="btn-ghost" (click)="closeForm()" [disabled]="submitting()">Cancel</button>
       <button class="btn-primary" (click)="submit()" [disabled]="submitting()">
-        {{ submitting() ? 'Submitting…' : 'Submit ticket' }}
+        @if (submitting()) {
+          <span class="spinner-sm"></span> Submitting…
+        } @else {
+          Submit ticket
+        }
       </button>
     </div>
   </div>
 }
 
+<!-- ── Ticket list ───────────────────────────────────────────────────────── -->
 @if (loading()) {
   <div class="empty-state">Loading tickets…</div>
 } @else if (error()) {
@@ -58,7 +64,9 @@
 } @else {
   <div class="ticket-list">
     @for (t of tickets(); track t.id) {
-      <div class="ticket-card reveal">
+
+      <!-- ── Ticket row ── -->
+      <div class="ticket-card reveal" [class.ticket-card--open]="selectedTicket()?.id === t.id">
         <div class="ticket-left">
           <div class="ticket-number">{{ t.ticketNumber }}</div>
           <div class="ticket-subject">{{ t.subject }}</div>
@@ -78,8 +86,84 @@
             </div>
           }
         </div>
-        <span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span>
+        <div class="ticket-right">
+          <span [class]="'badge ' + statusClass(t.status)">{{ statusLabel(t.status) }}</span>
+          <button class="btn-thread" (click)="openThread(t)">
+            @if (selectedTicket()?.id === t.id) {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+              Hide
+            } @else {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              View thread
+            }
+          </button>
+        </div>
       </div>
+
+      <!-- ── Thread expansion ── -->
+      @if (selectedTicket()?.id === t.id) {
+        <div class="thread-panel reveal">
+
+          <div class="thread-panel-head">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Conversation
+          </div>
+
+          @if (loadingThread()) {
+            <div class="thread-loading">Loading conversation…</div>
+          } @else if (threadError()) {
+            <div class="thread-error">{{ threadError() }}</div>
+          } @else if (threadReplies().length === 0) {
+            <div class="thread-empty">No replies yet — the support team will respond shortly.</div>
+          } @else {
+            <div class="thread-messages">
+              @for (reply of threadReplies(); track reply.id) {
+                <div class="thread-msg"
+                     [class.thread-msg--agent]="reply.authorRole === 'SUPPORT'"
+                     [class.thread-msg--customer]="reply.authorRole === 'SUBSCRIBER'">
+                  <div class="thread-msg-meta">
+                    <span class="thread-msg-author">{{ reply.authorRole === 'SUPPORT' ? reply.authorName + ' (Support)' : 'You' }}</span>
+                    <span class="thread-msg-time">{{ formatTime(reply.createdAt) }}</span>
+                  </div>
+                  <div class="thread-msg-bubble">{{ reply.message }}</div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Reply composer (only if ticket isn't closed) -->
+          @if (canReply(t)) {
+            <div class="thread-composer">
+              @if (replyError()) {
+                <div class="form-error">{{ replyError() }}</div>
+              }
+              <textarea
+                class="thread-textarea"
+                placeholder="Reply to support…"
+                rows="3"
+                [value]="replyText()"
+                (input)="replyText.set($any($event.target).value)"
+                (keydown.ctrl.enter)="sendReply()"
+              ></textarea>
+              <div class="thread-composer-foot">
+                <span class="thread-hint">Ctrl + Enter to send</span>
+                <button class="btn-primary btn-sm" (click)="sendReply()" [disabled]="sendingReply()">
+                  @if (sendingReply()) {
+                    Sending…
+                  } @else {
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    Send reply
+                  }
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="thread-closed-note">This ticket is closed. No further replies can be added.</div>
+          }
+
+        </div>
+      }
+
     }
   </div>
 }

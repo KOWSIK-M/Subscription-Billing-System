@@ -9,13 +9,10 @@ import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 /**
- * CORS configuration at the gateway level.
- *
- * Since ALL frontend requests come through the gateway,
- * CORS only needs to be configured HERE — not in individual services.
- *
- * allowCredentials(true) is required because we use HttpOnly cookies.
- * Without it, the browser won't send cookies cross-origin.
+ * CORS is configured ONLY here at the gateway.
+ * Individual downstream services must NOT set their own CORS headers —
+ * doing so causes duplicate Access-Control-Allow-Origin values because the
+ * gateway copies the downstream response headers and then also adds its own.
  */
 @Configuration
 public class CorsConfig {
@@ -23,8 +20,6 @@ public class CorsConfig {
     @Bean
     public CorsWebFilter corsWebFilter() {
         CorsConfiguration config = new CorsConfiguration();
-
-        // Allow local and LAN hosts across ports used by frontend, gateway, and Swagger UI.
         config.setAllowedOriginPatterns(List.of(
             "http://localhost:*",
             "http://127.0.0.1:*",
@@ -33,12 +28,11 @@ public class CorsConfig {
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Set-Cookie"));
-        config.setAllowCredentials(true);   // MUST be true for cookies
+        config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
-
         return new CorsWebFilter(source);
     }
 }

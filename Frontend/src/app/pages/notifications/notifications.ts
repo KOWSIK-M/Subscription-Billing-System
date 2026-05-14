@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { NotificationService } from '../../services/notification';
 import { NotificationRecord } from '../../models/api.models';
@@ -16,6 +16,15 @@ export class Notifications implements OnInit {
   loading       = signal(true);
   notifications = signal<NotificationRecord[]>([]);
   error         = signal('');
+  filterStatus  = signal<'ALL' | 'SENT' | 'FAILED' | 'PENDING'>('ALL');
+  expandedId    = signal<number | null>(null);
+
+  filteredNotifications = computed(() => {
+    const f = this.filterStatus();
+    return f === 'ALL'
+      ? this.notifications()
+      : this.notifications().filter(n => n.status === f);
+  });
 
   ngOnInit() {
     this.notificationService.getMyNotifications().subscribe({
@@ -34,6 +43,10 @@ export class Notifications implements OnInit {
     });
   }
 
+  toggleBody(id: number) {
+    this.expandedId.set(this.expandedId() === id ? null : id);
+  }
+
   statusClass(status: string): string {
     switch (status) {
       case 'SENT':    return 'badge-sent';
@@ -41,4 +54,7 @@ export class Notifications implements OnInit {
       default:        return 'badge-pending';
     }
   }
+
+  sentCount()    { return this.notifications().filter(n => n.status === 'SENT').length; }
+  failedCount()  { return this.notifications().filter(n => n.status === 'FAILED').length; }
 }

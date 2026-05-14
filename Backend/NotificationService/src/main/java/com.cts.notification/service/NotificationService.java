@@ -96,6 +96,53 @@ public class NotificationService {
                 .build();
     }
 
+    /**
+     * Resend a previously FAILED (or PENDING) notification using its stored subject + body.
+     * Resets retryCount and tries up to maxRetryAttempts times.
+     */
+    public NotificationResponseDTO resendNotification(Notification notification) {
+        notification.setRetryCount(0);
+        notification.setErrorMessage(null);
+        notification.setStatus(NotificationStatus.PENDING);
+        notificationRepository.save(notification);
+
+        int attempts = 0;
+        while (attempts < maxRetryAttempts) {
+            try {
+                emailService.sendEmail(
+                        notification.getRecipientEmail(),
+                        notification.getSubject(),
+                        notification.getBody());
+                notification.setStatus(NotificationStatus.SENT);
+                notification.setSentAt(LocalDateTime.now());
+                notificationRepository.save(notification);
+                log.info("Resend successful for notification {} to {}",
+                        notification.getId(), notification.getRecipientEmail());
+                return NotificationResponseDTO.builder()
+                        .notificationId(notification.getId())
+                        .status("SENT")
+                        .message("Notification resent successfully")
+                        .build();
+            } catch (Exception e) {
+                attempts++;
+                notification.setRetryCount(attempts);
+                notification.setErrorMessage(e.getMessage());
+                log.warn("Resend attempt {} failed for notification {}: {}",
+                        attempts, notification.getId(), e.getMessage());
+            }
+        }
+
+        notification.setStatus(NotificationStatus.FAILED);
+        notificationRepository.save(notification);
+        log.error("Resend FAILED after {} attempts for notification {}",
+                maxRetryAttempts, notification.getId());
+        return NotificationResponseDTO.builder()
+                .notificationId(notification.getId())
+                .status("FAILED")
+                .message("Resend failed after " + maxRetryAttempts + " attempts")
+                .build();
+    }
+
     public List<Notification> getAllNotifications() {
         return notificationRepository.findAll();
     }

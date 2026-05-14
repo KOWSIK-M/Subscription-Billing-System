@@ -1,7 +1,11 @@
 package com.cts.billingservice.service;
 
+import com.cts.billingservice.client.AuthServiceClient;
+import com.cts.billingservice.client.NotificationServiceClient;
+import com.cts.billingservice.dto.request.NotificationRequest;
 import com.cts.billingservice.dto.response.InvoiceResponse;
 import com.cts.billingservice.dto.response.SubscriptionResponse;
+import com.cts.billingservice.dto.response.UserResponse;
 import com.cts.billingservice.dto.request.PaymentFinalStatusCallbackRequest;
 import com.cts.billingservice.entity.AuditLog;
 import com.cts.billingservice.entity.Invoice;
@@ -18,7 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +37,8 @@ public class InvoiceService {
     private final AuditLogRepository auditLogRepository;
     private final InvoiceNumberGenerator invoiceNumberGenerator;
     private final TaxCalculator taxCalculator;
+    private final NotificationServiceClient notificationServiceClient;
+    private final AuthServiceClient authServiceClient;
 
     @Transactional
     public Invoice createInvoice(SubscriptionResponse subscription) {
@@ -69,6 +78,20 @@ public class InvoiceService {
         audit("INVOICE", saved.getId(), "CREATED",
                 "Invoice created for userId " + subscription.getUserId());
 
+        // Notify user — fire-and-forget so invoice creation is never delayed
+        final Long userId        = saved.getUserId();
+        final String invoiceNum  = saved.getInvoiceNumber();
+        final String currency    = saved.getCurrency();
+        final String amount      = saved.getAmount().toPlainString();
+        final String dueDate     = saved.getDueDate() != null ? saved.getDueDate().toString() : "N/A";
+
+        sendNotificationAsync(userId, "INVOICE_CREATED", Map.of(
+                "invoiceNumber", invoiceNum,
+                "currency",      currency,
+                "amount",        amount,
+                "dueDate",       dueDate
+        ));
+
         return saved;
     }
 
@@ -79,6 +102,12 @@ public class InvoiceService {
         invoiceRepository.save(invoice);
         log.info("Invoice {} marked PAID", invoice.getInvoiceNumber());
         audit("INVOICE", invoiceId, "PAID", "Payment successful");
+
+        sendNotificationAsync(invoice.getUserId(), "PAYMENT_SUCCESS", Map.of(
+                "invoiceNumber", invoice.getInvoiceNumber(),
+                "currency",      invoice.getCurrency(),
+                "amount",        invoice.getAmount().toPlainString()
+        ));
     }
 
     @Transactional
@@ -88,11 +117,16 @@ public class InvoiceService {
         invoiceRepository.save(invoice);
         log.warn("Invoice {} marked FAILED", invoice.getInvoiceNumber());
         audit("INVOICE", invoiceId, "FAILED", "Payment failed");
+
+        sendNotificationAsync(invoice.getUserId(), "PAYMENT_FAILED", Map.of(
+                "invoiceNumber", invoice.getInvoiceNumber(),
+                "currency",      invoice.getCurrency(),
+                "amount",        invoice.getAmount().toPlainString()
+        ));
     }
 
     @Transactional
     public void updateFromPaymentCallback(PaymentFinalStatusCallbackRequest request) {
-        // invoiceId in callback is the invoice NUMBER (e.g. "INV-2026-00004"), not the DB id
         Invoice invoice = invoiceRepository.findByInvoiceNumber(request.getInvoiceId())
                 .orElseThrow(() -> new InvoiceNotFoundException(
                         "Invoice not found for number: " + request.getInvoiceId()));
@@ -136,9 +170,44 @@ public class InvoiceService {
         return invoiceRepository.findByInvoiceNumber(invoiceNumber).orElse(null);
     }
 
+    // ── Helpers ─────────────────────────────────────────────────────────────────
+
     private Invoice getEntityById(Long id) {
         return invoiceRepository.findById(id)
                 .orElseThrow(() -> new InvoiceNotFoundException(id));
+    }
+
+    /**
+     * Resolves user email + firstName from AuthService then sends the given
+     * notification template. Runs asynchronously so it never blocks billing
+     * or payment flows.
+     */
+    private void sendNotificationAsync(Long userId, String templateName,
+                                       Map<String, String> basePlaceholders) {
+        CompletableFuture.runAsync(() -> {
+            try {
+                UserResponse user = authServiceClient.getUserById(userId);
+                if (user == null || user.getEmail() == null) {
+                    log.warn("sendNotification: no email for userId {} — {} dropped", userId, templateName);
+                    return;
+                }
+                String firstName = (user.getFirstName() != null && !user.getFirstName().isBlank())
+                        ? user.getFirstName() : user.getUsername();
+
+                Map<String, String> placeholders = new HashMap<>(basePlaceholders);
+                placeholders.put("firstName", firstName);
+
+                notificationServiceClient.sendNotification(NotificationRequest.builder()
+                        .recipientEmail(user.getEmail())
+                        .templateName(templateName)
+                        .placeholders(placeholders)
+                        .build());
+
+                log.info("Notification {} queued for userId {} ({})", templateName, userId, user.getEmail());
+            } catch (Exception e) {
+                log.warn("Notification {} failed for userId {}: {}", templateName, userId, e.getMessage());
+            }
+        });
     }
 
     private InvoiceResponse toResponse(Invoice inv) {

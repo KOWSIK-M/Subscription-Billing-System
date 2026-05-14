@@ -224,3 +224,25 @@ Thank you for choosing SBS Broadband.
 — SBS Support Team',
     NOW()
 );
+
+-- Support Ticket Reply (sent to subscriber when a support agent replies)
+INSERT IGNORE INTO templates (name, subject, body, created_at)
+VALUES (
+    'TICKET_REPLY',
+    'New reply on your ticket {{ticketNumber}}',
+    'Hi {{username}},
+
+Your support agent has replied to your ticket.
+
+Ticket: {{ticketNumber}}
+Subject: {{subject}}
+Agent: {{agentName}}
+
+Reply:
+{{message}}
+
+Log in to your dashboard to continue the conversation and view the full thread.
+
+— SBS Support Team',
+    NOW()
+);

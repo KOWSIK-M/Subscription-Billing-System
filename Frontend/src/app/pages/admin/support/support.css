@@ -83,5 +83,91 @@ tbody td { padding:12px 14px; color:var(--body); vertical-align:middle; }
 .btn-ghost:hover { border-color:var(--teal); color:var(--teal); }
 .btn-ghost:disabled { opacity:.5; cursor:not-allowed; }
 
+/* Thread expansion */
+.ticket-card--open { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,91,110,0.08); }
+
+.btn-thread {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 10px; border-radius:8px;
+  font-size:12px; font-weight:600; font-family:inherit;
+  background:var(--bg); color:var(--body);
+  border:1px solid var(--border); cursor:pointer;
+  transition:border-color .2s, color .2s; white-space:nowrap;
+}
+.btn-thread:hover { border-color:var(--teal); color:var(--teal); }
+
+.ticket-notes {
+  display:flex; align-items:flex-start; gap:5px;
+  font-size:12px; color:var(--body); margin-top:8px;
+  background:var(--bg); border-radius:8px; padding:7px 10px;
+  border:1px solid var(--border);
+}
+.ticket-notes svg { flex-shrink:0; margin-top:1px; color:var(--teal); }
+
+.thread-panel {
+  background:var(--surface);
+  border:1px solid var(--teal);
+  border-top:none;
+  border-radius:0 0 14px 14px;
+  margin-top:-12px;
+  padding:20px;
+  margin-bottom:12px;
+}
+.thread-panel-head {
+  display:flex; align-items:center; gap:7px;
+  font-size:12px; font-weight:700; color:var(--teal);
+  text-transform:uppercase; letter-spacing:0.06em;
+  margin-bottom:16px;
+}
+.thread-count {
+  margin-left:4px; background:rgba(27,91,110,0.1); color:var(--teal);
+  font-size:10px; font-weight:700; padding:1px 8px; border-radius:999px;
+}
+.thread-loading, .thread-empty, .thread-error {
+  font-size:13px; color:var(--muted); padding:8px 0;
+}
+.thread-error { color:#b54545; }
+
+.thread-messages {
+  display:flex; flex-direction:column; gap:12px;
+  max-height:360px; overflow-y:auto; padding-right:4px;
+}
+.thread-msg { display:flex; flex-direction:column; max-width:80%; }
+.thread-msg--agent    { align-self:flex-start; }
+.thread-msg--customer { align-self:flex-end;   }
+.thread-msg--internal { align-self:flex-start; opacity:.85; }
+
+.thread-msg-meta {
+  display:flex; align-items:center; gap:6px; margin-bottom:4px;
+  flex-wrap:wrap;
+}
+.thread-msg-author { font-size:11px; font-weight:700; color:var(--text); }
+.thread-msg-time   { font-size:11px; color:var(--muted); }
+
+.thread-tag {
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+  padding:1px 7px; border-radius:999px;
+}
+.thread-tag--agent    { background:rgba(27,91,110,0.1); color:var(--teal); }
+.thread-tag--customer { background:rgba(100,130,200,0.1); color:#3a5ab0; }
+.thread-tag--note     { background:rgba(180,140,60,0.12); color:#a07020; }
+
+.thread-msg-bubble {
+  padding:10px 14px; border-radius:12px;
+  font-size:13px; line-height:1.55; white-space:pre-wrap;
+}
+.thread-msg--agent .thread-msg-bubble {
+  background:var(--teal-tint, #EBF4F6); color:var(--text);
+  border-radius:4px 12px 12px 12px;
+}
+.thread-msg--customer .thread-msg-bubble {
+  background:var(--bg); border:1px solid var(--border);
+  color:var(--text); border-radius:12px 4px 12px 12px;
+}
+.thread-msg--internal .thread-msg-bubble {
+  background:rgba(180,140,60,0.08); border:1px dashed rgba(180,140,60,0.3);
+  color:var(--text); border-radius:4px 12px 12px 12px;
+}
+
 .reveal { animation:reveal .4s var(--ease) both; }
 @keyframes reveal { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
