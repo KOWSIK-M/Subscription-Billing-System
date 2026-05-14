@@ -51,11 +51,25 @@ export class AdminSupportAgents implements OnInit {
 
   submitCreate() {
     const f = this.form;
-    if (!f.username.trim() || !f.email.trim() || !f.password.trim() ||
-        !f.firstName.trim() || !f.lastName.trim()) {
-      this.createError.set('All fields are required.');
+
+    if (!f.firstName.trim() || !f.lastName.trim()) {
+      this.createError.set('First and last name are required.');
       return;
     }
+    if (f.username.trim().length < 3) {
+      this.createError.set('Username must be at least 3 characters.');
+      return;
+    }
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!f.email.trim() || !emailRe.test(f.email.trim())) {
+      this.createError.set('A valid email address is required.');
+      return;
+    }
+    if (f.password.length < 8) {
+      this.createError.set('Password must be at least 8 characters.');
+      return;
+    }
+
     this.creating.set(true);
     this.createError.set('');
     this.agentService.createAgent(f).subscribe({
@@ -68,7 +82,18 @@ export class AdminSupportAgents implements OnInit {
       },
       error: err => {
         this.creating.set(false);
-        this.createError.set(err?.error?.message ?? 'Failed to create agent. Username or email may already exist.');
+        const body = err?.error;
+        if (body && typeof body === 'object' && !body.message) {
+          // Backend returned a field-error map (from @Valid): { field: "message" }
+          const msgs = Object.values(body as Record<string, string>).join(' · ');
+          this.createError.set(msgs || 'Validation failed. Check the form fields.');
+        } else {
+          this.createError.set(
+            body?.message ?? (err.status === 409
+              ? 'Username or email already exists.'
+              : 'Failed to create agent. Please try again.')
+          );
+        }
       }
     });
   }

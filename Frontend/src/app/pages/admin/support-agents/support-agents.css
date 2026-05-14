@@ -30,7 +30,8 @@
 .col-span-2 { grid-column: span 2; }
 
 .form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; display: flex; align-items: center; gap: 6px; }
+.form-group label .hint { font-size: 10px; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; opacity: 0.7; }
 .form-group input {
   padding: 10px 13px;
   border-radius: 10px;
