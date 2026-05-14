@@ -35,6 +35,8 @@ import { SupportPortal } from './pages/support-portal/support-portal';
 import { supportGuard } from './guards/support-guard';
 import { ContactPage } from './pages/contact/contact';
 import { FaqPage } from './pages/faq/faq';
+import { BusinessPage } from './pages/business/business';
+import { CoveragePage } from './pages/coverage/coverage';
 
 export const routes: Routes = [
   // Public — redirect to dashboard if already logged in
@@ -43,8 +45,10 @@ export const routes: Routes = [
   { path: 'register', component: Login, canActivate: [guestGuard], data: { mode: 'register' } },
 
   // Public info pages
-  { path: 'contact', component: ContactPage },
-  { path: 'faq',     component: FaqPage },
+  { path: 'contact',  component: ContactPage },
+  { path: 'faq',      component: FaqPage },
+  { path: 'business', component: BusinessPage },
+  { path: 'coverage', component: CoveragePage },
 
   // Password reset flow — public
   { path: 'forgot-password', component: ForgotPassword },

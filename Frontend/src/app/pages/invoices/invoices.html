@@ -12,8 +12,22 @@
 } @else if (invoices().length === 0) {
   <div class="empty-state">No invoices yet. They'll appear here after your first payment.</div>
 } @else {
+  <div class="filter-bar">
+    @for (opt of filterOptions; track opt.key) {
+      <button
+        class="filter-chip"
+        [class.active]="statusFilter() === opt.key"
+        (click)="setFilter(opt.key)">
+        {{ opt.label }}
+      </button>
+    }
+  </div>
+
+  @if (filteredInvoices().length === 0) {
+    <div class="empty-state">No invoices match this filter.</div>
+  } @else {
   <div class="invoice-list">
-    @for (inv of invoices(); track inv.id) {
+    @for (inv of filteredInvoices(); track inv.id) {
       <div class="invoice-card reveal">
         <div class="invoice-left">
           <div class="invoice-number">{{ inv.invoiceNumber }}</div>
@@ -22,20 +36,20 @@
             <span class="dot">·</span>
             <span>Due {{ inv.dueDate | date:'d MMM yyyy' }}</span>
             <span class="dot">·</span>
-            <span>{{ inv.currency }}</span>
+            <span>INR (₹)</span>
           </div>
           <div class="line-items">
             @for (li of inv.lineItems; track li.description) {
               <div class="line-item">
                 <span>{{ li.description }}</span>
-                <span>{{ inv.currency }} {{ li.amount | number:'1.2-2' }}</span>
+                <span>₹{{ li.amount | number:'1.2-2' }}</span>
               </div>
             }
           </div>
         </div>
 
         <div class="invoice-right">
-          <div class="invoice-amount">{{ inv.currency }} {{ inv.amount | number:'1.2-2' }}</div>
+          <div class="invoice-amount">₹{{ inv.amount | number:'1.2-2' }}</div>
           <span [class]="'badge ' + statusClass(inv.status)">{{ inv.status }}</span>
           <button class="btn-download" (click)="downloadInvoice(inv)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -47,4 +61,5 @@
       </div>
     }
   </div>
+  }
 }

@@ -3,6 +3,17 @@
 .page-head h1 em { font-style:italic; font-weight:400; color:var(--teal); }
 .page-head .sub { font-size:14px; color:var(--muted); margin-top:6px; }
 
+.filter-bar { display:flex; gap:24px; flex-wrap:wrap; margin-bottom:24px; align-items:center; }
+.filter-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.filter-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-right:4px; }
+.filter-chip {
+  font-size:13px; font-weight:600; padding:7px 14px; border-radius:999px;
+  border:1px solid var(--border); background:var(--surface); color:var(--body);
+  cursor:pointer; transition:all .15s var(--ease); font-family:inherit;
+}
+.filter-chip:hover { border-color:var(--teal); color:var(--teal); }
+.filter-chip.active { background:var(--teal); border-color:var(--teal); color:#fff; }
+
 .toast { position:fixed; bottom:28px; right:28px; z-index:999; padding:13px 20px; border-radius:12px; font-size:14px; font-weight:600; box-shadow:0 8px 32px rgba(20,27,30,0.18); animation:slideUp .3s var(--ease) both; max-width:400px; line-height:1.4; }
 .toast.ok  { background:var(--teal); color:var(--on-teal); }
 .toast.err { background:#b54545; color:#fff; }

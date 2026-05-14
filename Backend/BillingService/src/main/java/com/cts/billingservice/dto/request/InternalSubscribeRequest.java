@@ -12,5 +12,4 @@ import lombok.NoArgsConstructor;
 public class InternalSubscribeRequest {
     private Long userId;
     private Long planId;
-    private String activationMode;
 }

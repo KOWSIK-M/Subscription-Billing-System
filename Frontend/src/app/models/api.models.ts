@@ -85,7 +85,7 @@ export interface PlanRequest {
 }
 
 // ─── Subscriptions ─────────────────────────────────────────────
-export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'PENDING' | 'SCHEDULED';
+export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'PENDING' ;
 
 export interface Subscription {
   id: number;
@@ -99,7 +99,6 @@ export interface Subscription {
 
 export interface SubscribeRequest {
   planId: number;
-  activationMode: 'IMMEDIATE' | 'AFTER_EXPIRY';
 }
 
 export interface SubscribeResponse {
@@ -110,7 +109,7 @@ export interface SubscribeResponse {
 export interface InitiatePlanPaymentRequest {
   planId: number;
   provider: 'UPI' | 'NETBANKING';
-  activationMode: 'IMMEDIATE' | 'AFTER_EXPIRY';
+  activationMode: 'IMMEDIATE';
 }
 
 export interface InitiatePlanPaymentResponse {
@@ -133,7 +132,7 @@ export interface PaymentStatusResponse {
 }
 
 // ─── Billing / Invoices ────────────────────────────────────────
-export type InvoiceStatus = 'PENDING' | 'PAID' | 'OVERDUE' | 'CANCELLED';
+export type InvoiceStatus = 'PENDING' | 'PAID' | 'OVERDUE' | 'CANCELLED' | 'FAILED';
 
 export interface InvoiceLineItem {
   description: string;

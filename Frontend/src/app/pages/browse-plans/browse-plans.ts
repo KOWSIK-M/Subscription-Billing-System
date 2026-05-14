@@ -6,13 +6,12 @@ import { AuthService } from '../../services/auth';
 import { PlanService } from '../../services/plan';
 import { SubscriptionService } from '../../services/subscription';
 import { BillingService } from '../../services/billing';
-import { Plan, Subscription, Category } from '../../models/api.models';
+import { Plan, Subscription, Category, BillingCycle, Tier } from '../../models/api.models';
 
-// Dialog step sequence
-// 'mode'     — choose IMMEDIATE vs AFTER_EXPIRY (only when different plan + has active)
-// 'same-warn'— same plan warning (only when selecting current active plan)
-// 'provider' — choose UPI / NETBANKING
-type DialogStep = 'mode' | 'same-warn' | 'provider' | null;
+type CycleFilter = 'ALL' | BillingCycle;
+type TierFilter  = 'ALL' | Tier;
+
+type DialogStep = 'switch-confirm' | 'provider' | null;
 
 @Component({
   selector: 'app-browse-plans',
@@ -30,18 +29,37 @@ export class BrowsePlans implements OnInit {
 
   get isAdmin() { return this.authService.isAdmin(); }
 
-  loading      = signal(true);
-  initiating   = signal(false);
-  toast        = signal<{ msg: string; type: 'ok' | 'err' } | null>(null);
+  loading    = signal(true);
+  initiating = signal(false);
+  toast      = signal<{ msg: string; type: 'ok' | 'err' } | null>(null);
 
-  plans        = signal<Plan[]>([]);
-  activePlan   = signal<Subscription | null>(null);
+  plans      = signal<Plan[]>([]);
+  activePlan = signal<Subscription | null>(null);
 
   dialogStep   = signal<DialogStep>(null);
   selectedPlan = signal<Plan | null>(null);
-  selectedMode = signal<'IMMEDIATE' | 'AFTER_EXPIRY'>('IMMEDIATE');
 
   readonly categories: Category[] = ['HOME', 'OFFICE'];
+
+  // Filters
+  cycleFilter = signal<CycleFilter>('ALL');
+  tierFilter  = signal<TierFilter>('ALL');
+
+  readonly cycleOptions: { key: CycleFilter; label: string }[] = [
+    { key: 'ALL',     label: 'All'     },
+    { key: 'MONTHLY', label: 'Monthly' },
+    { key: 'YEARLY',  label: 'Yearly'  }
+  ];
+
+  readonly tierOptions: { key: TierFilter; label: string }[] = [
+    { key: 'ALL',    label: 'All'    },
+    { key: 'LITE',   label: 'Lite'   },
+    { key: 'MEDIUM', label: 'Medium' },
+    { key: 'HEAVY',  label: 'Heavy'  }
+  ];
+
+  setCycleFilter(c: CycleFilter) { this.cycleFilter.set(c); }
+  setTierFilter(t: TierFilter)   { this.tierFilter.set(t); }
 
   ngOnInit() {
     const subs$ = this.isAdmin
@@ -62,7 +80,13 @@ export class BrowsePlans implements OnInit {
   }
 
   plansByCategory(cat: Category): Plan[] {
-    return this.plans().filter(p => p.category === cat);
+    const cycle = this.cycleFilter();
+    const tier  = this.tierFilter();
+    return this.plans().filter(p =>
+      p.category === cat &&
+      (cycle === 'ALL' || p.billingCycle === cycle) &&
+      (tier  === 'ALL' || p.tier         === tier)
+    );
   }
 
   isCurrentPlan(plan: Plan): boolean {
@@ -70,31 +94,18 @@ export class BrowsePlans implements OnInit {
   }
 
   openSubscribeDialog(plan: Plan) {
+    if (this.isCurrentPlan(plan)) return; // already current plan — button is disabled anyway
     this.selectedPlan.set(plan);
-    const active = this.activePlan();
-
-    if (!active) {
-      // No active plan — go straight to provider selection
-      this.selectedMode.set('IMMEDIATE');
-      this.dialogStep.set('provider');
-    } else if (active.plan?.id === plan.id) {
-      // Same plan — show warning first
-      this.selectedMode.set('AFTER_EXPIRY');
-      this.dialogStep.set('same-warn');
+    if (this.activePlan()) {
+      // Has active plan — confirm cancel and switch
+      this.dialogStep.set('switch-confirm');
     } else {
-      // Different plan — ask activation mode first
-      this.selectedMode.set('IMMEDIATE');
-      this.dialogStep.set('mode');
+      // No active plan — go straight to payment
+      this.dialogStep.set('provider');
     }
   }
 
-  confirmSamePlan() {
-    // Warn acknowledged — proceed to provider selection with AFTER_EXPIRY mode
-    this.dialogStep.set('provider');
-  }
-
-  selectMode(mode: 'IMMEDIATE' | 'AFTER_EXPIRY') {
-    this.selectedMode.set(mode);
+  confirmSwitch() {
     this.dialogStep.set('provider');
   }
 
@@ -103,7 +114,7 @@ export class BrowsePlans implements OnInit {
     if (!plan) return;
 
     this.initiating.set(true);
-    this.billingService.initiateForPlan({ planId: plan.id, provider, activationMode: this.selectedMode() }).subscribe({
+    this.billingService.initiateForPlan({ planId: plan.id, provider, activationMode: 'IMMEDIATE' }).subscribe({
       next: res => {
         this.initiating.set(false);
         this.dialogStep.set(null);

@@ -23,7 +23,11 @@ export class PayBill implements OnInit {
   ngOnInit() {
     this.billingService.getMyInvoices().subscribe({
       next: invoices => {
-        const due = invoices.find(inv => inv.status === 'PENDING' || inv.status === 'OVERDUE') ?? null;
+        // Only show renewal invoices (subscriptionId > 0) as dues.
+        // New-plan invoices (subscriptionId === 0) are handled via the payment gateway flow.
+        const due = invoices.find(inv =>
+          (inv.status === 'PENDING' || inv.status === 'OVERDUE') && inv.subscriptionId > 0
+        ) ?? null;
         this.dueInvoice.set(due);
         this.loading.set(false);
       },

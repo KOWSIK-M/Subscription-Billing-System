@@ -14,16 +14,13 @@ export class MyPlan implements OnInit {
   private subscriptionService = inject(SubscriptionService);
   private router = inject(Router);
 
-  loading                = signal(true);
-  cancelling             = signal(false);
-  cancellingScheduled    = signal(false);
-  toast                  = signal<{ msg: string; type: 'ok' | 'err' } | null>(null);
-  confirmCancel          = signal(false);
-  confirmCancelScheduled = signal(false);
+  loading       = signal(true);
+  cancelling    = signal(false);
+  toast         = signal<{ msg: string; type: 'ok' | 'err' } | null>(null);
+  confirmCancel = signal(false);
 
-  activePlan    = signal<Subscription | null>(null);
-  scheduledPlan = signal<Subscription | null>(null);
-  pastPlans     = signal<Subscription[]>([]);
+  activePlan = signal<Subscription | null>(null);
+  pastPlans  = signal<Subscription[]>([]);
 
   ngOnInit() {
     this.loadSubscriptions();
@@ -33,17 +30,26 @@ export class MyPlan implements OnInit {
     this.loading.set(true);
     this.subscriptionService.getMySubscriptions().subscribe({
       next: subs => {
-        this.activePlan.set(subs.find(s => s.status === 'ACTIVE') ?? null);
-        this.scheduledPlan.set(subs.find(s => s.status === 'SCHEDULED') ?? null);
+        // Current plan = ACTIVE or EXPIRED (billing due, not yet paid).
+        // Stays in "Current plan" section with an "Expired" badge until cancelled.
+        const current = subs.find(s => s.status === 'ACTIVE' || s.status === 'EXPIRED') ?? null;
+        this.activePlan.set(current);
+        // Past plans = anything else that's CANCELLED/EXPIRED but isn't the current one.
+        // (Keeps the existing EXPIRED filter intact for any older expired-and-replaced records.)
         this.pastPlans.set(
           subs
-            .filter(s => s.status === 'CANCELLED' || s.status === 'EXPIRED')
+            .filter(s => s !== current && (s.status === 'CANCELLED' || s.status === 'EXPIRED'))
             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         );
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
     });
+  }
+
+  /** True when the current plan's renewal bill is due (status flipped to EXPIRED). */
+  isPlanExpired(): boolean {
+    return this.activePlan()?.status === 'EXPIRED';
   }
 
   formatDate(dateStr: string): string {
@@ -54,7 +60,6 @@ export class MyPlan implements OnInit {
     return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
-  // ── Cancel active plan ──────────────────────────────────────────────────
   openCancelConfirm()  { this.confirmCancel.set(true); }
   closeCancelConfirm() { this.confirmCancel.set(false); }
 
@@ -66,7 +71,6 @@ export class MyPlan implements OnInit {
       next: () => {
         this.confirmCancel.set(false);
         this.cancelling.set(false);
-        // Full reload — backend may have auto-activated the scheduled plan
         this.loadSubscriptions();
         this.showToast('Your plan has been cancelled.', 'ok');
       },
@@ -74,29 +78,6 @@ export class MyPlan implements OnInit {
         this.cancelling.set(false);
         this.confirmCancel.set(false);
         this.showToast('Failed to cancel plan. Please try again.', 'err');
-      }
-    });
-  }
-
-  // ── Cancel upcoming (scheduled) plan ───────────────────────────────────
-  openCancelScheduledConfirm()  { this.confirmCancelScheduled.set(true); }
-  closeCancelScheduledConfirm() { this.confirmCancelScheduled.set(false); }
-
-  cancelScheduledPlan() {
-    const scheduled = this.scheduledPlan();
-    if (!scheduled) return;
-    this.cancellingScheduled.set(true);
-    this.subscriptionService.cancelSubscription(scheduled.id).subscribe({
-      next: () => {
-        this.confirmCancelScheduled.set(false);
-        this.cancellingScheduled.set(false);
-        this.loadSubscriptions();
-        this.showToast('Upcoming plan cancelled.', 'ok');
-      },
-      error: () => {
-        this.cancellingScheduled.set(false);
-        this.confirmCancelScheduled.set(false);
-        this.showToast('Failed to cancel upcoming plan. Please try again.', 'err');
       }
     });
   }

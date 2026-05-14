@@ -21,7 +21,7 @@
       @if (currentDueInvoice) {
         <div>
           <div class="small">Current bill · Due {{ nextBillingDate }}</div>
-          <h2>{{ currentDueInvoice.amount }}<small>.00</small></h2>
+          <h2>{{ currentDueInvoice.amount }}</h2>
           <div class="due">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
@@ -82,49 +82,82 @@
 
 <!-- MID: 3 stat cards -->
 <div class="grid grid-mid">
-  <div class="stat-card reveal">
-    <div class="head">
-      <div class="ico">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+  <!-- Card 1 — Connection Speed -->
+  <div class="stat-card stat-card--speed reveal">
+    <div class="sc-glow"></div>
+    <div class="sc-top">
+      <div class="sc-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
         </svg>
       </div>
-      <span class="trend">Plan speed</span>
+      <span class="sc-badge">Plan speed</span>
     </div>
-    <div class="label">Connection speed</div>
-    <div class="value plan-value">{{ planSpeed }}</div>
-    <div class="sub">As per your current plan</div>
+    <div class="sc-label">Connection Speed</div>
+    <div class="sc-value">{{ planSpeed }}</div>
+    <div class="sc-footer">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      As per your current plan
+    </div>
   </div>
 
-  <div class="stat-card reveal">
-    <div class="head">
-      <div class="ico" [class.bronze]="planOttSupport" [class.muted-ico]="!planOttSupport">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Card 2 — OTT Support -->
+  <div class="stat-card stat-card--ott reveal" [class.ott-active]="planOttSupport" [class.ott-inactive]="!planOttSupport">
+    <div class="sc-glow"></div>
+    <div class="sc-top">
+      <div class="sc-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="23 7 16 12 23 17 23 7"/>
-          <rect x="1" y="5" width="15" height="14" rx="2"/>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
         </svg>
       </div>
-      <span class="trend" [class.down]="!planOttSupport">{{ planOttSupport ? 'Included' : 'Not included' }}</span>
+      <span class="sc-badge" [class.sc-badge--off]="!planOttSupport">
+        {{ planOttSupport ? 'Included' : 'Not included' }}
+      </span>
     </div>
-    <div class="label">OTT support</div>
-    <div class="value plan-value" [class.ott-yes]="planOttSupport" [class.ott-no]="!planOttSupport">{{ planOttSupport ? 'Yes' : 'No' }}</div>
-    <div class="sub">{{ planOttSupport ? 'Streaming add-ons included' : 'Upgrade to unlock OTT' }}</div>
+    <div class="sc-label">OTT Support</div>
+    <div class="sc-value">{{ planOttSupport ? 'Enabled' : 'Disabled' }}</div>
+    <div class="sc-footer">
+      @if (planOttSupport) {
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        Streaming add-ons active
+      } @else {
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Upgrade to unlock OTT
+      }
+    </div>
   </div>
 
-  <div class="stat-card reveal">
-    <div class="head">
-      <div class="ico">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="5" y="2" width="14" height="20" rx="2"/>
-          <line x1="12" y1="18" x2="12.01" y2="18"/>
+  <!-- Card 3 — Max Devices -->
+  <div class="stat-card stat-card--devices reveal">
+    <div class="sc-glow"></div>
+    <div class="sc-top">
+      <div class="sc-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
         </svg>
       </div>
-      <span class="trend">Plan limit</span>
+      <span class="sc-badge">Plan limit</span>
     </div>
-    <div class="label">Max devices</div>
-    <div class="value plan-value">{{ planMaxDevices }}</div>
-    <div class="sub">Allowed on your plan</div>
+    <div class="sc-label">Max Devices</div>
+    <div class="sc-value">{{ planMaxDevices }}</div>
+    <div class="sc-footer">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+      </svg>
+      Simultaneous connections
+    </div>
   </div>
+
 </div>
 
 <!-- BOTTOM: chart + invoices -->
@@ -179,7 +212,7 @@
           </div>
           <div class="amt">
             {{ inv.amount }}
-            <span class="status" [class.paid]="inv.status === 'paid'" [class.due]="inv.status === 'due'" [class.overdue]="inv.status === 'overdue'">
+            <span class="status" [class.paid]="inv.status === 'paid'" [class.due]="inv.status === 'due'" [class.overdue]="inv.status === 'overdue'" [class.failed]="inv.status === 'failed'">
               {{ inv.status }}
             </span>
           </div>

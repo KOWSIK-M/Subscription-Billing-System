@@ -37,4 +37,9 @@ export class BillingService {
   payPendingInvoice(invoiceNumber: string): Observable<InitiatePlanPaymentResponse> {
     return this.http.post<InitiatePlanPaymentResponse>(`${this.baseUrl}/invoices/${invoiceNumber}/pay`, {});
   }
+
+  // Subscriber: cancel payment — marks invoice FAILED when user cancels or navigates away
+  cancelPayment(invoiceNumber: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/cancel-payment/${invoiceNumber}`, {});
+  }
 }

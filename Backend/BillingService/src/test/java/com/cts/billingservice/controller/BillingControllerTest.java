@@ -38,7 +38,7 @@ class BillingControllerTest {
                 .id(1L)
                 .invoiceNumber("INV-2026-00001")
                 .amount(new BigDecimal("58.99"))
-                .currency("USD")
+                .currency("INR")
                 .status(Invoice.InvoiceStatus.PENDING)
                 .build();
 
@@ -89,7 +89,7 @@ class BillingControllerTest {
                 .invoiceId(10L)
                 .userId(101L)
                 .amount(new BigDecimal("58.99"))
-                .currency("USD")
+                .currency("INR")
                 .idempotencyKey("idem-123")
                 .provider("UPI")
                 .build();
@@ -115,7 +115,7 @@ class BillingControllerTest {
                 .invoiceId(10L)
                 .userId(101L)
                 .amount(new BigDecimal("58.99"))
-                .currency("USD")
+                .currency("INR")
                 .idempotencyKey("idem-123")
                 .provider("UPI")
                 .build();
