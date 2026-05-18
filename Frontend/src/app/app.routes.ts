@@ -1,110 +1,98 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home';
-import { Login } from './pages/login/login';
-import { Register } from './pages/register/register';
-import { ForgotPassword } from './pages/forgot-password/forgot-password';
-import { VerifyOtp } from './pages/verify-otp/verify-otp';
-import { ResetPassword } from './pages/reset-password/reset-password';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { authGuard } from './guards/auth-guard';
-import { adminGuard } from './guards/admin-guard';
-import { guestGuard } from './guards/guest-guard';
-import { Overview } from './components/Dashboard/overview/overview';
-import { Profile } from './pages/profile/profile';
-import { MyPlan } from './pages/my-plan/my-plan';
-import { BrowsePlans } from './pages/browse-plans/browse-plans';
-import { Upgrade } from './pages/upgrade/upgrade';
-import { PaymentProcessing } from './pages/payment-processing/payment-processing';
-import { AdminAnalytics } from './pages/admin/analytics/analytics';
-import { AdminUsers } from './pages/admin/users/users';
-import { AdminPlans } from './pages/admin/plans/plans';
-import { AdminBilling } from './pages/admin/billing/billing';
-import { Invoices } from './pages/invoices/invoices';
-import { PaymentGateway } from './pages/payment-gateway/payment-gateway';
-import { PayBill } from './pages/pay-bill/pay-bill';
-import { PaymentMethods } from './pages/payment-methods/payment-methods';
-import { OttAddons } from './pages/ott/ott';
-import { Notifications } from './pages/notifications/notifications';
-import { Tickets } from './pages/tickets/tickets';
-import { AdminNotifications } from './pages/admin/notifications/notifications';
-import { AdminSupport } from './pages/admin/support/support';
-import { AdminSupportAgents } from './pages/admin/support-agents/support-agents';
-import { SupportLogin } from './pages/support-login/support-login';
-import { SupportDashboard } from './pages/support-dashboard/support-dashboard';
-import { SupportPortal } from './pages/support-portal/support-portal';
+import { authGuard }    from './guards/auth-guard';
+import { adminGuard }   from './guards/admin-guard';
+import { guestGuard }   from './guards/guest-guard';
 import { supportGuard } from './guards/support-guard';
-import { ContactPage } from './pages/contact/contact';
-import { FaqPage } from './pages/faq/faq';
-import { BusinessPage } from './pages/business/business';
-import { CoveragePage } from './pages/coverage/coverage';
 
+/**
+ * All page components are lazy-loaded via loadComponent().
+ * Angular will code-split each route into its own bundle — the browser only
+ * downloads a page's JS when the user navigates to it for the first time.
+ *
+ * Guards remain static imports because they execute synchronously before
+ * the route resolves and are tiny — no benefit to lazy-loading them.
+ */
 export const routes: Routes = [
-  // Public — redirect to dashboard if already logged in
-  { path: '',                component: HomeComponent,  canActivate: [guestGuard] },
-  { path: 'login',    component: Login, canActivate: [guestGuard] },
-  { path: 'register', component: Login, canActivate: [guestGuard], data: { mode: 'register' } },
 
-  // Public info pages
-  { path: 'contact',  component: ContactPage },
-  { path: 'faq',      component: FaqPage },
-  { path: 'business', component: BusinessPage },
-  { path: 'coverage', component: CoveragePage },
+  // ── Public — redirect to dashboard if already logged in ──────────────────
+  {
+    path: '',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/home/home').then(m => m.HomeComponent)
+  },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login').then(m => m.Login)
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    data: { mode: 'register' },
+    loadComponent: () => import('./pages/login/login').then(m => m.Login)
+  },
 
-  // Password reset flow — public
-  { path: 'forgot-password', component: ForgotPassword },
-  { path: 'verify-otp',      component: VerifyOtp },
-  { path: 'reset-password',  component: ResetPassword },
+  // ── Public info pages ─────────────────────────────────────────────────────
+  { path: 'contact',  loadComponent: () => import('./pages/contact/contact').then(m => m.ContactPage) },
+  { path: 'faq',      loadComponent: () => import('./pages/faq/faq').then(m => m.FaqPage) },
+  { path: 'business', loadComponent: () => import('./pages/business/business').then(m => m.BusinessPage) },
+  { path: 'coverage', loadComponent: () => import('./pages/coverage/coverage').then(m => m.CoveragePage) },
 
-  // Protected dashboard shell (shared topbar + sidenav)
+  // ── Password reset flow — public ──────────────────────────────────────────
+  { path: 'forgot-password', loadComponent: () => import('./pages/forgot-password/forgot-password').then(m => m.ForgotPassword) },
+  { path: 'verify-otp',      loadComponent: () => import('./pages/verify-otp/verify-otp').then(m => m.VerifyOtp) },
+  { path: 'reset-password',  loadComponent: () => import('./pages/reset-password/reset-password').then(m => m.ResetPassword) },
+
+  // ── Protected dashboard shell (shared topbar + sidenav) ───────────────────
   {
     path: 'dashboard',
-    component: Dashboard,
     canActivate: [authGuard],
+    loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard),
     children: [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },
 
       // Subscriber routes
-      { path: 'overview',           component: Overview },
-      { path: 'profile',            component: Profile },
-      { path: 'my-plan',            component: MyPlan },
-      { path: 'browse-plans',       component: BrowsePlans },
-      { path: 'upgrade',            component: Upgrade },
-      { path: 'payment-gateway',    component: PaymentGateway },
-      { path: 'payment-processing', component: PaymentProcessing },
-      { path: 'invoices',           component: Invoices },
-      { path: 'pay-bill',           component: PayBill },
-      { path: 'payment-methods',    component: PaymentMethods },
-      { path: 'ott',                component: OttAddons },
-      { path: 'notifications',      component: Notifications },
-      { path: 'tickets',            component: Tickets },
+      { path: 'overview',           loadComponent: () => import('./components/Dashboard/overview/overview').then(m => m.Overview) },
+      { path: 'profile',            loadComponent: () => import('./pages/profile/profile').then(m => m.Profile) },
+      { path: 'my-plan',            loadComponent: () => import('./pages/my-plan/my-plan').then(m => m.MyPlan) },
+      { path: 'browse-plans',       loadComponent: () => import('./pages/browse-plans/browse-plans').then(m => m.BrowsePlans) },
+      { path: 'upgrade',            loadComponent: () => import('./pages/upgrade/upgrade').then(m => m.Upgrade) },
+      { path: 'payment-gateway',    loadComponent: () => import('./pages/payment-gateway/payment-gateway').then(m => m.PaymentGateway) },
+      { path: 'payment-processing', loadComponent: () => import('./pages/payment-processing/payment-processing').then(m => m.PaymentProcessing) },
+      { path: 'invoices',           loadComponent: () => import('./pages/invoices/invoices').then(m => m.Invoices) },
+      { path: 'pay-bill',           loadComponent: () => import('./pages/pay-bill/pay-bill').then(m => m.PayBill) },
+      { path: 'payment-methods',    loadComponent: () => import('./pages/payment-methods/payment-methods').then(m => m.PaymentMethods) },
+      { path: 'ott',                loadComponent: () => import('./pages/ott/ott').then(m => m.OttAddons) },
+      { path: 'notifications',      loadComponent: () => import('./pages/notifications/notifications').then(m => m.Notifications) },
+      { path: 'tickets',            loadComponent: () => import('./pages/tickets/tickets').then(m => m.Tickets) },
 
       // Admin-only routes — double-guarded (authGuard on parent + adminGuard here)
       {
         path: 'admin',
         canActivate: [adminGuard],
         children: [
-          { path: '',                redirectTo: 'analytics', pathMatch: 'full' },
-          { path: 'analytics',       component: AdminAnalytics },
-          { path: 'users',           component: AdminUsers },
-          { path: 'plans',           component: AdminPlans },
-          { path: 'billing',         component: AdminBilling },
-          { path: 'notifications',   component: AdminNotifications },
-          { path: 'support',         component: AdminSupport },
-          { path: 'support-agents',  component: AdminSupportAgents },
+          { path: '', redirectTo: 'analytics', pathMatch: 'full' },
+          { path: 'analytics',      loadComponent: () => import('./pages/admin/analytics/analytics').then(m => m.AdminAnalytics) },
+          { path: 'users',          loadComponent: () => import('./pages/admin/users/users').then(m => m.AdminUsers) },
+          { path: 'plans',          loadComponent: () => import('./pages/admin/plans/plans').then(m => m.AdminPlans) },
+          { path: 'billing',        loadComponent: () => import('./pages/admin/billing/billing').then(m => m.AdminBilling) },
+          { path: 'notifications',  loadComponent: () => import('./pages/admin/notifications/notifications').then(m => m.AdminNotifications) },
+          { path: 'support',        loadComponent: () => import('./pages/admin/support/support').then(m => m.AdminSupport) },
+          { path: 'support-agents', loadComponent: () => import('./pages/admin/support-agents/support-agents').then(m => m.AdminSupportAgents) },
         ]
       }
     ]
   },
 
-  // Support staff — separate auth flow, own dashboard shell
-  { path: 'support-login', component: SupportLogin },
+  // ── Support staff — separate auth flow, own dashboard shell ──────────────
+  { path: 'support-login', loadComponent: () => import('./pages/support-login/support-login').then(m => m.SupportLogin) },
   {
     path: 'support-portal',
-    component: SupportDashboard,
     canActivate: [supportGuard],
+    loadComponent: () => import('./pages/support-dashboard/support-dashboard').then(m => m.SupportDashboard),
     children: [
       { path: '',        redirectTo: 'tickets', pathMatch: 'full' },
-      { path: 'tickets', component: SupportPortal },
+      { path: 'tickets', loadComponent: () => import('./pages/support-portal/support-portal').then(m => m.SupportPortal) },
     ]
   },
 
