@@ -82,7 +82,7 @@ public class PasswordResetService {
                 .build();
 
         otpRepository.save(otp);
-        log.info("OTP generated for user: {}", user.getUsername());
+        log.info("OTP generated for user: {} & OTP is: {}", user.getUsername(),otpCode);
 
         // Send OTP email via Notification Service
         try {
@@ -263,7 +263,7 @@ public class PasswordResetService {
                 .build();
 
         otpRepository.save(otp);
-        log.info("OTP resent for user: {}", user.getUsername());
+        log.info("OTP resent for user: {} — OTP is: {}", user.getUsername(), otpCode);
 
         // Send OTP email
         try {

@@ -1,7 +1,7 @@
--- Seed the 4 fixed roles on every startup.
+-- Seed the 3 fixed roles on every startup.
 -- INSERT IGNORE ensures no duplicates if the row already exists.
 -- These match the RoleName enum exactly.
--- IDs are explicit: SUBSCRIBER=1, ADMIN=2, SUPPORT=3, OPS=4
+-- IDs are explicit: SUBSCRIBER=1, ADMIN=2, SUPPORT=3
 
 INSERT IGNORE INTO roles (id, name, deleted, created_at, created_by)
 VALUES (1, 'SUBSCRIBER', false, NOW(), 'SYSTEM');
@@ -11,9 +11,6 @@ VALUES (2, 'ADMIN', false, NOW(), 'SYSTEM');
 
 INSERT IGNORE INTO roles (id, name, deleted, created_at, created_by)
 VALUES (3, 'SUPPORT', false, NOW(), 'SYSTEM');
-
-INSERT IGNORE INTO roles (id, name, deleted, created_at, created_by)
-VALUES (4, 'OPS', false, NOW(), 'SYSTEM');
 
 -- Seed Admin user
 -- Password: Admin@123 (BCrypt hash)
@@ -34,6 +31,6 @@ WHERE u.username = 'admin' AND r.name = 'SUBSCRIBER';
 
 -- Seed Subscriber profile for admin
 INSERT IGNORE INTO subscribers (user_id, currency, timezone, deleted, created_at, created_by)
-SELECT id, 'USD', 'UTC', false, NOW(), 'SYSTEM'
+SELECT id, 'INR', 'Asia/Kolkata', false, NOW(), 'SYSTEM'
 FROM users WHERE username = 'admin'
 AND id NOT IN (SELECT user_id FROM subscribers);
