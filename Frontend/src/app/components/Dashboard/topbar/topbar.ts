@@ -33,12 +33,21 @@ export class Topbar implements OnInit {
     this.loadNotifCount();
   }
 
-  loadNotifCount() {
-    this.notifService.getMyNotificationCount().subscribe({
-      next: res => this.notifCount.set(res['count'] ?? 0),
-      error: () => {}
-    });
-  }
+    // this loadNotifCount() was giving the load notification even though there are not notifications
+//   loadNotifCount() {
+//     this.notifService.getMyNotificationCount().subscribe({
+//       next: res => this.notifCount.set(res['count'] ?? 0),
+//       error: () => {}
+//     });
+//   }
+
+     // new loadNotifCount() and it doesnt show that thing when there are no notifications
+     loadNotifCount() {
+       this.notifService.getMyNotificationCount().subscribe({
+         next: res => this.notifCount.set(res['count'] ?? 0),
+         error: () => this.notifCount.set(0)  // explicit reset
+       });
+     }
 
   toggleNotif(event: Event) {
     event.stopPropagation();
