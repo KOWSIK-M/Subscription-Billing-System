@@ -78,6 +78,7 @@ public class NotificationService {
                 attempts++;
                 notification.setRetryCount(attempts);
                 notification.setErrorMessage(e.getMessage());
+                notificationRepository.save(notification);
                 log.warn("Email attempt {} failed: {}", attempts, e.getMessage());
             }
         }

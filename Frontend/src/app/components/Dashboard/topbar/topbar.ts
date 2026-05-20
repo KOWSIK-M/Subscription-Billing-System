@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output, signal, HostListener, ElementRef, inject, OnInit } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../../../services/auth';
 import { NotificationService } from '../../../services/notification';
@@ -31,23 +31,22 @@ export class Topbar implements OnInit {
 
   ngOnInit() {
     this.loadNotifCount();
+
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        if (event.url.includes('/notifications')) {
+          this.notifCount.set(0);
+        }
+      }
+    });
   }
 
-    // this loadNotifCount() was giving the load notification even though there are not notifications
-//   loadNotifCount() {
-//     this.notifService.getMyNotificationCount().subscribe({
-//       next: res => this.notifCount.set(res['count'] ?? 0),
-//       error: () => {}
-//     });
-//   }
-
-     // new loadNotifCount() and it doesnt show that thing when there are no notifications
-     loadNotifCount() {
-       this.notifService.getMyNotificationCount().subscribe({
-         next: res => this.notifCount.set(res['count'] ?? 0),
-         error: () => this.notifCount.set(0)  // explicit reset
-       });
-     }
+  loadNotifCount() {
+    this.notifService.getMyNotificationCount().subscribe({
+      next: res => this.notifCount.set(res['count'] ?? 0),
+      error: () => this.notifCount.set(0)
+    });
+  }
 
   toggleNotif(event: Event) {
     event.stopPropagation();
