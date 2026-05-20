@@ -151,5 +151,10 @@ public class SupportTicketController {
     }
 
     private boolean isAdmin(String roles)   { return Arrays.asList(roles.split(",")).contains("ADMIN"); }
-    private boolean isSupport(String roles) { return Arrays.asList(roles.split(",")).contains("SUPPORT"); }
+
+    // change the is support() to allow admin also to see the support
+    private boolean isSupport(String roles) {
+        List<String> roleList = Arrays.asList(roles.split(","));
+        return roleList.contains("SUPPORT") || roleList.contains("ADMIN");
+    }
 }
