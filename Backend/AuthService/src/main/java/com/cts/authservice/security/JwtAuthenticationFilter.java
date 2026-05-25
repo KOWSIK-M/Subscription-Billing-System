@@ -33,10 +33,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        // Step 1: Try to get the JWT from the cookie
         String token = cookieService.extractAccessToken(request);
 
-        // Step 2: No cookie? Skip — this might be a public endpoint like /auth/login
         if (token == null) {
             log.debug("No access token cookie found for: {} {}", request.getMethod(), request.getRequestURI());
             filterChain.doFilter(request, response);
@@ -51,18 +49,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             List<String> roles = jwtService.extractRoles(token);
 
             // Step 5: Convert roles to Spring Security authorities
-            // "ADMIN" → SimpleGrantedAuthority("ROLE_ADMIN")
-            // When you write @PreAuthorize("hasRole('ADMIN')"),
-            // Spring actually checks for "ROLE_ADMIN" internally.
             List<SimpleGrantedAuthority> authorities = roles.stream()
                     .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                     .toList();
 
             // Step 6: Create the Authentication object
-            // Parameters: (principal, credentials, authorities)
-            //   principal   = username (who)
-            //   credentials = null (we don't need password here, JWT is proof enough)
-            //   authorities = roles (what they can do)
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(username, null, authorities);
 

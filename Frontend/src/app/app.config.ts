@@ -9,9 +9,9 @@ import { authRefreshInterceptor } from './interceptors/auth-refresh-interceptor'
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),   // ← zoneless (modern, default in Angular 20+)
-    provideRouter(routes),
-    provideHttpClient(
+    provideZonelessChangeDetection(),   // ← zoneless 
+    provideRouter(routes),    // sets up Routing
+    provideHttpClient(        // sets up HTTP Client
       withFetch(),
       withInterceptors([
         credentialsInterceptor,

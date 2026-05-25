@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LEVI Broadband — Project Flowchart</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f6fb;
+      color: #1a1a2e;
+    }
+
+    /* ── Print button (hidden in PDF) ── */
+    .print-bar {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: #1a1a2e; color: #fff;
+      padding: 12px 24px; display: flex; align-items: center; gap: 16px;
+      z-index: 999; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .print-bar h1 { font-size: 18px; letter-spacing: 1px; }
+    .print-bar button {
+      margin-left: auto;
+      background: #4f8ef7; color: #fff;
+      border: none; border-radius: 6px;
+      padding: 8px 22px; font-size: 15px; cursor: pointer;
+      font-weight: 600; letter-spacing: 0.5px;
+    }
+    .print-bar button:hover { background: #2563eb; }
+
+    .page-wrap { padding: 70px 32px 40px; max-width: 1200px; margin: auto; }
+
+    /* ── Section cards ── */
+    .section {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 36px;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+    .section-header {
+      padding: 14px 24px;
+      font-size: 17px; font-weight: 700;
+      letter-spacing: 0.5px; color: #fff;
+    }
+    .section-body { padding: 24px; }
+
+    .h-arch   { background: #1a1a2e; }
+    .h-public { background: #6366f1; }
+    .h-sub    { background: #2563eb; }
+    .h-pay    { background: #0891b2; }
+    .h-admin  { background: #ea580c; }
+    .h-sup    { background: #16a34a; }
+    .h-roles  { background: #7c3aed; }
+
+    /* ── Mermaid diagrams ── */
+    .mermaid { width: 100%; overflow-x: auto; }
+
+    /* ── Role pills ── */
+    .roles { display: flex; gap: 16px; flex-wrap: wrap; padding: 8px 0; }
+    .role-pill {
+      border-radius: 30px; padding: 8px 22px;
+      font-size: 14px; font-weight: 700; color: #fff;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .role-pill span { font-size: 11px; font-weight: 400; opacity: 0.85; }
+    .r-sub   { background: #2563eb; }
+    .r-admin { background: #ea580c; }
+    .r-sup   { background: #16a34a; }
+
+    /* ── Watermark / title ── */
+    .cover {
+      text-align: center; padding: 32px 24px 20px;
+      background: linear-gradient(135deg, #1a1a2e 0%, #2d3a6b 100%);
+      border-radius: 12px; color: #fff; margin-bottom: 36px;
+    }
+    .cover h1 { font-size: 32px; letter-spacing: 2px; }
+    .cover p  { margin-top: 8px; font-size: 14px; opacity: 0.7; }
+    .cover .badge {
+      display: inline-block; margin-top: 16px;
+      background: rgba(255,255,255,0.12); border-radius: 20px;
+      padding: 4px 18px; font-size: 13px;
+    }
+
+    /* ── Print styles ── */
+    @media print {
+      body { background: #fff; }
+      .print-bar { display: none !important; }
+      .page-wrap { padding: 20px; }
+      .section { box-shadow: none; border: 1px solid #e5e7eb; margin-bottom: 24px; }
+      .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .role-pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="print-bar">
+  <h1>LEVI Broadband — Project Flowchart</h1>
+  <button onclick="window.print()">⬇ Download as PDF</button>
+</div>
+
+<div class="page-wrap">
+
+  <!-- Cover -->
+  <div class="cover">
+    <h1>LEVI Broadband</h1>
+    <p>Billing Management System — Full Project Flowchart</p>
+    <div class="badge">Angular 21 + Spring Boot Microservices</div>
+  </div>
+
+  <!-- 1. Microservice Architecture -->
+  <div class="section">
+    <div class="section-header h-arch">1. Microservice Architecture</div>
+    <div class="section-body">
+      <div class="mermaid">
+graph TD
+    FE["🖥️ Frontend\nAngular 21\nLazy-loaded routes · Signals"]
+    GW["⚙️ API Gateway\nSpring Cloud Gateway\nJWT Validation · Header Forwarding"]
+    AUTH["🔐 AuthService\nUsers · Roles · JWT\nOTP Password Reset\nauth_db"]
+    BILL["💳 BillingService\nPlans · Invoices\nPayments · INR\nbilling_db"]
+    SUP["🎧 SupportService\nTickets · Agents\nPortal Login\nsupport_db"]
+    NOTIF["📧 NotificationService\nEmail Templates\nOTP · Confirmation\nnotification_db"]
+
+    FE -->|"HTTPS requests"| GW
+    GW -->|"X-User-Id, X-User-Roles, X-Username"| AUTH
+    GW --> BILL
+    GW --> SUP
+    GW --> NOTIF
+    AUTH -.->|"trigger email"| NOTIF
+    BILL -.->|"payment confirmation"| NOTIF
+    SUP  -.->|"ticket update"| NOTIF
+
+    style FE    fill:#e0e7ff,stroke:#6366f1,color:#1e1b4b
+    style GW    fill:#1a1a2e,stroke:#1a1a2e,color:#fff
+    style AUTH  fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style BILL  fill:#cffafe,stroke:#0891b2,color:#164e63
+    style SUP   fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style NOTIF fill:#fef9c3,stroke:#ca8a04,color:#713f12
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Public Flows -->
+  <div class="section">
+    <div class="section-header h-public">2. Public Flows — Login · Register · Password Reset</div>
+    <div class="section-body">
+      <div class="mermaid">
+flowchart TD
+    HOME["🏠 Home Page"]
+    LOGIN_Q{New user?}
+    REGISTER["📝 Register\nUsername · Email · Password"]
+    LOGIN["🔑 Login\nEmail + Password"]
+    JWT["✅ JWT Issued\nStored in localStorage"]
+    DASH["📊 Dashboard"]
+
+    FP["Forgot Password\nEnter Email"]
+    OTP_SEND["📧 OTP sent to Email\n6-digit code · 15 min expiry"]
+    VERIFY["Verify OTP\nEnter code"]
+    OTP_OK{OTP Valid?}
+    RESET["🔒 Reset Password\nNew password"]
+    BACK_LOGIN["🔑 Login with new password"]
+
+    HOME --> LOGIN_Q
+    LOGIN_Q -->|"Have account"| LOGIN
+    LOGIN_Q -->|"New user"| REGISTER
+    REGISTER --> JWT
+    LOGIN --> JWT
+    JWT --> DASH
+
+    HOME -->|"Forgot password"| FP
+    FP --> OTP_SEND
+    OTP_SEND --> VERIFY
+    VERIFY --> OTP_OK
+    OTP_OK -->|"Valid"| RESET
+    OTP_OK -->|"Invalid / Expired"| VERIFY
+    RESET --> BACK_LOGIN
+
+    style HOME fill:#e0e7ff,stroke:#6366f1
+    style JWT  fill:#bbf7d0,stroke:#16a34a
+    style DASH fill:#6366f1,color:#fff,stroke:#6366f1
+    style OTP_SEND fill:#fef9c3,stroke:#ca8a04
+    style OTP_OK fill:#f3f4f6,stroke:#6b7280
+    style LOGIN_Q fill:#f3f4f6,stroke:#6b7280
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Subscriber Dashboard -->
+  <div class="section">
+    <div class="section-header h-sub">3. Subscriber Dashboard (Role: SUBSCRIBER)</div>
+    <div class="section-body">
+      <div class="mermaid">
+flowchart TD
+    DASH["📊 Subscriber Dashboard"]
+    OV["Overview\nUsage · Plan stats"]
+    MP["My Plan\nCurrent plan details"]
+    BP["Browse Plans\nAll available plans"]
+    UP["Upgrade Plan\nSelect new plan"]
+    INV["Invoices\nList · Download PDF"]
+    PB["Pay Bill\nPending invoice"]
+    PM["Payment Methods\nSaved cards"]
+    OTT["OTT Addons\nStreaming add-ons"]
+    TKT["Support Tickets\nRaise · Track"]
+    NOTIF["Notifications\nAlerts · Messages"]
+    PROF["Profile\nPersonal details"]
+
+    DASH --> OV
+    DASH --> MP
+    DASH --> BP
+    BP --> UP
+    DASH --> INV
+    INV --> PB
+    DASH --> PM
+    DASH --> OTT
+    DASH --> TKT
+    DASH --> NOTIF
+    DASH --> PROF
+
+    style DASH fill:#2563eb,color:#fff,stroke:#2563eb
+    style OV   fill:#dbeafe,stroke:#2563eb
+    style MP   fill:#dbeafe,stroke:#2563eb
+    style BP   fill:#dbeafe,stroke:#2563eb
+    style UP   fill:#dbeafe,stroke:#2563eb
+    style INV  fill:#dbeafe,stroke:#2563eb
+    style PB   fill:#dbeafe,stroke:#2563eb
+    style PM   fill:#dbeafe,stroke:#2563eb
+    style OTT  fill:#dbeafe,stroke:#2563eb
+    style TKT  fill:#dbeafe,stroke:#2563eb
+    style NOTIF fill:#dbeafe,stroke:#2563eb
+    style PROF fill:#dbeafe,stroke:#2563eb
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Payment Flow -->
+  <div class="section">
+    <div class="section-header h-pay">4. Payment Flow — Detailed</div>
+    <div class="section-body">
+      <div class="mermaid">
+flowchart TD
+    PB["💰 Pay Bill\nShows pending invoice"]
+    CLICK{Click Pay?}
+    GW["🔄 Payment Gateway\nAuth simulation starts"]
+    TIMER["⏱️ 2.8s Auth Timer\nbank authentication"]
+    CANCEL_Q{User cancels?}
+    CANCELLED["❌ Cancelled\nNavigate back to Pay Bill\nInvoice stays PENDING"]
+    BACKEND["📡 Backend Call\npayPendingInvoice()"]
+    PROC["⚙️ Payment Processing\nProcessing screen"]
+    DONE["✅ Invoice Marked PAID\nConfirmation shown"]
+
+    PB --> CLICK
+    CLICK -->|"Yes"| GW
+    CLICK -->|"No"| PB
+    GW --> TIMER
+    TIMER --> CANCEL_Q
+    CANCEL_Q -->|"Yes — cancel clicked"| CANCELLED
+    CANCELLED --> PB
+    CANCEL_Q -->|"No — timer completes"| BACKEND
+    BACKEND --> PROC
+    PROC --> DONE
+
+    style PB       fill:#cffafe,stroke:#0891b2
+    style GW       fill:#0891b2,color:#fff,stroke:#0891b2
+    style TIMER    fill:#fef9c3,stroke:#ca8a04
+    style CANCELLED fill:#fee2e2,stroke:#dc2626
+    style BACKEND  fill:#d1fae5,stroke:#059669
+    style DONE     fill:#bbf7d0,stroke:#16a34a
+    style CLICK    fill:#f3f4f6,stroke:#6b7280
+    style CANCEL_Q fill:#f3f4f6,stroke:#6b7280
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Admin Flow -->
+  <div class="section">
+    <div class="section-header h-admin">5. Admin Dashboard (Role: ADMIN)</div>
+    <div class="section-body">
+      <div class="mermaid">
+flowchart TD
+    ALOGIN["🔑 Admin Login\nadmin credentials"]
+    ADASH["🛠️ Admin Dashboard"]
+    AN["📈 Analytics\nRevenue · User stats"]
+    AU["👥 Users\nManage subscribers"]
+    AP["📦 Plans\nCreate · Edit · Deactivate"]
+    AB["💳 Billing\nAll invoices · Payments"]
+    ANOTIF["🔔 Notifications\nSend alerts"]
+    AS["🎧 Support\nAll tickets"]
+    AAGENT["👤 Support Agents\nCreate · Activate · Deactivate"]
+
+    CREATE_AGENT["Create Agent"]
+    AUTH_WRITE["Write to AuthService\nauth_db.users\nROLE = SUPPORT"]
+    SUP_WRITE["Write to SupportService\nsupport_db.support_agents\nPortal login enabled"]
+
+    ALOGIN --> ADASH
+    ADASH --> AN
+    ADASH --> AU
+    ADASH --> AP
+    ADASH --> AB
+    ADASH --> ANOTIF
+    ADASH --> AS
+    ADASH --> AAGENT
+    AAGENT --> CREATE_AGENT
+    CREATE_AGENT --> AUTH_WRITE
+    CREATE_AGENT --> SUP_WRITE
+
+    style ALOGIN  fill:#fed7aa,stroke:#ea580c
+    style ADASH   fill:#ea580c,color:#fff,stroke:#ea580c
+    style AN      fill:#ffedd5,stroke:#ea580c
+    style AU      fill:#ffedd5,stroke:#ea580c
+    style AP      fill:#ffedd5,stroke:#ea580c
+    style AB      fill:#ffedd5,stroke:#ea580c
+    style ANOTIF  fill:#ffedd5,stroke:#ea580c
+    style AS      fill:#ffedd5,stroke:#ea580c
+    style AAGENT  fill:#ffedd5,stroke:#ea580c
+    style AUTH_WRITE fill:#dbeafe,stroke:#2563eb
+    style SUP_WRITE  fill:#dcfce7,stroke:#16a34a
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Support Staff Flow -->
+  <div class="section">
+    <div class="section-header h-sup">6. Support Portal (Role: SUPPORT)</div>
+    <div class="section-body">
+      <div class="mermaid">
+flowchart TD
+    SLOGIN["🔑 Support Login\nSeparate login page\n/support-login"]
+    SPORT["🎧 Support Portal\nDedicated dashboard"]
+    VIEW["📋 View All Tickets\nOpen · In Progress · Resolved"]
+    FILTER{Filter by status}
+    OPEN["🔴 Open Tickets"]
+    INPROG["🟡 In Progress"]
+    RESOLVED["🟢 Resolved"]
+    REPLY["💬 Reply to Ticket\nAdd message"]
+    STATUS["🔄 Change Status\nOpen → In Progress → Resolved"]
+
+    SLOGIN --> SPORT
+    SPORT --> VIEW
+    VIEW --> FILTER
+    FILTER --> OPEN
+    FILTER --> INPROG
+    FILTER --> RESOLVED
+    OPEN --> REPLY
+    INPROG --> REPLY
+    REPLY --> STATUS
+
+    style SLOGIN   fill:#bbf7d0,stroke:#16a34a
+    style SPORT    fill:#16a34a,color:#fff,stroke:#16a34a
+    style VIEW     fill:#dcfce7,stroke:#16a34a
+    style OPEN     fill:#fee2e2,stroke:#dc2626
+    style INPROG   fill:#fef9c3,stroke:#ca8a04
+    style RESOLVED fill:#bbf7d0,stroke:#16a34a
+    style REPLY    fill:#dcfce7,stroke:#16a34a
+    style STATUS   fill:#dcfce7,stroke:#16a34a
+    style FILTER   fill:#f3f4f6,stroke:#6b7280
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Roles Summary -->
+  <div class="section">
+    <div class="section-header h-roles">7. Roles Summary</div>
+    <div class="section-body">
+      <div class="roles">
+        <div class="role-pill r-sub">
+          SUBSCRIBER
+          <span>Overview · My Plan · Browse Plans</span>
+          <span>Invoices · Pay Bill · Tickets</span>
+          <span>Notifications · OTT · Profile</span>
+        </div>
+        <div class="role-pill r-admin">
+          ADMIN
+          <span>All subscriber routes +</span>
+          <span>Analytics · Users · Plans</span>
+          <span>Billing · Support · Agents</span>
+        </div>
+        <div class="role-pill r-sup">
+          SUPPORT
+          <span>Support portal only</span>
+          <span>View · Reply · Manage tickets</span>
+          <span>Separate login flow</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    flowchart: { curve: 'basis', padding: 20 },
+    fontSize: 14
+  });
+</script>
+</body>
+</html>

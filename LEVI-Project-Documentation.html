@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>LEVI Broadband — Project Documentation</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6fb;color:#1a1a2e;font-size:15px;line-height:1.7;}
+
+    /* ── Print bar ── */
+    .print-bar{position:fixed;top:0;left:0;right:0;background:#1a1a2e;color:#fff;
+      padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:999;
+      box-shadow:0 2px 8px rgba(0,0,0,.3);}
+    .print-bar h1{font-size:17px;letter-spacing:.5px;}
+    .print-bar button{margin-left:auto;background:#4f8ef7;color:#fff;border:none;
+      border-radius:6px;padding:7px 20px;font-size:14px;cursor:pointer;font-weight:600;}
+    .print-bar button:hover{background:#2563eb;}
+
+    /* ── TOC sidebar ── */
+    .toc{position:fixed;top:48px;left:0;bottom:0;width:220px;background:#fff;
+      border-right:1px solid #e5e7eb;overflow-y:auto;padding:16px 0;}
+    .toc h3{padding:10px 16px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#6b7280;}
+    .toc a{display:block;padding:7px 16px;color:#374151;font-size:13px;text-decoration:none;
+      border-left:3px solid transparent;transition:.15s;}
+    .toc a:hover,.toc a.active{color:#2563eb;border-left-color:#2563eb;background:#eff6ff;}
+
+    /* ── Main content ── */
+    .main{margin-left:220px;padding:70px 36px 60px;}
+    .page-max{max-width:900px;margin:auto;}
+
+    /* ── Cover ── */
+    .cover{background:linear-gradient(135deg,#1a1a2e 0%,#2d3a6b 100%);
+      border-radius:12px;color:#fff;padding:40px 36px 32px;margin-bottom:40px;}
+    .cover h1{font-size:30px;letter-spacing:1.5px;}
+    .cover p{margin-top:8px;opacity:.75;font-size:14px;}
+    .cover .tags{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;}
+    .cover .tag{background:rgba(255,255,255,.12);border-radius:20px;padding:3px 14px;font-size:12px;}
+
+    /* ── Sections ── */
+    .section{margin-bottom:40px;}
+    .section-title{font-size:20px;font-weight:700;color:#1a1a2e;
+      padding-bottom:8px;border-bottom:3px solid #2563eb;margin-bottom:20px;
+      display:flex;align-items:center;gap:10px;}
+    .section-title .icon{font-size:22px;}
+
+    /* ── Cards ── */
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 8px rgba(0,0,0,.07);
+      padding:20px 24px;margin-bottom:16px;}
+    .card h3{font-size:15px;font-weight:700;margin-bottom:8px;color:#1a1a2e;}
+    .card p{color:#374151;font-size:14px;}
+    .card code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:13px;
+      font-family:Consolas,monospace;color:#be185d;}
+
+    /* ── Flow steps ── */
+    .steps{display:flex;flex-direction:column;gap:0;}
+    .step{display:flex;gap:14px;padding:12px 0;border-left:2px solid #e5e7eb;
+      margin-left:16px;padding-left:20px;position:relative;}
+    .step::before{content:attr(data-n);position:absolute;left:-12px;top:12px;
+      width:22px;height:22px;border-radius:50%;background:#2563eb;color:#fff;
+      font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+    .step:last-child{border-left:2px solid transparent;}
+    .step-title{font-weight:600;color:#1a1a2e;font-size:14px;}
+    .step-desc{font-size:13px;color:#6b7280;margin-top:2px;}
+
+    /* ── Concept cards ── */
+    .concept{background:#fff;border-radius:10px;box-shadow:0 1px 8px rgba(0,0,0,.07);
+      padding:20px 24px;margin-bottom:14px;border-left:4px solid #6366f1;}
+    .concept h3{font-size:15px;font-weight:700;color:#4338ca;margin-bottom:6px;}
+    .concept .what{font-size:13px;color:#374151;margin-bottom:8px;}
+    .concept .where{background:#eff6ff;border-radius:6px;padding:8px 12px;
+      font-size:12.5px;color:#1e40af;border-left:3px solid #2563eb;}
+    .concept .where strong{display:block;font-size:11px;text-transform:uppercase;
+      letter-spacing:.5px;margin-bottom:2px;color:#6b7280;}
+
+    /* ── Decorator pills ── */
+    .decorator-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+    .dec-card{background:#fff;border-radius:10px;padding:16px 18px;
+      box-shadow:0 1px 8px rgba(0,0,0,.07);border-top:3px solid;}
+    .dec-card.angular{border-top-color:#dd0031;}
+    .dec-card.core{border-top-color:#6366f1;}
+    .dec-card h4{font-size:13px;font-weight:700;margin-bottom:5px;}
+    .dec-card code{display:block;font-family:Consolas,monospace;font-size:12px;
+      background:#f8fafc;padding:4px 8px;border-radius:4px;color:#be185d;margin-bottom:6px;}
+    .dec-card p{font-size:12.5px;color:#374151;}
+
+    /* ── DI table ── */
+    .di-table{width:100%;border-collapse:collapse;font-size:13px;}
+    .di-table th{background:#1a1a2e;color:#fff;padding:10px 14px;text-align:left;}
+    .di-table td{padding:9px 14px;border-bottom:1px solid #e5e7eb;vertical-align:top;}
+    .di-table tr:nth-child(even) td{background:#f8fafc;}
+    .di-table code{background:#f1f5f9;padding:1px 5px;border-radius:3px;font-size:12px;color:#be185d;}
+
+    /* ── Guard highlight ── */
+    .guard-box{background:#fefce8;border:1px solid #fde047;border-radius:10px;padding:18px 22px;margin-bottom:12px;}
+    .guard-box h4{color:#854d0e;font-size:14px;font-weight:700;margin-bottom:6px;}
+    .guard-box p{font-size:13px;color:#78350f;}
+    .warn{background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:14px 18px;}
+    .warn h4{color:#991b1b;font-size:14px;font-weight:700;margin-bottom:4px;}
+    .warn p{font-size:13px;color:#7f1d1d;}
+    .ok{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:14px 18px;}
+    .ok h4{color:#14532d;font-size:14px;font-weight:700;margin-bottom:4px;}
+    .ok p{font-size:13px;color:#166534;}
+
+    /* ── Code block ── */
+    pre{background:#1e1b4b;color:#c7d2fe;border-radius:8px;padding:16px 18px;
+      font-size:12.5px;overflow-x:auto;margin:10px 0;font-family:Consolas,monospace;line-height:1.6;}
+    pre .cm{color:#818cf8;}
+    pre .kw{color:#f472b6;}
+    pre .st{color:#6ee7b7;}
+    pre .fn{color:#fbbf24;}
+
+    /* ── Connection diagram ── */
+    .conn{display:flex;align-items:center;gap:0;margin:20px 0;flex-wrap:wrap;}
+    .conn-box{background:#fff;border-radius:8px;padding:12px 18px;box-shadow:0 1px 8px rgba(0,0,0,.1);
+      font-size:13px;font-weight:600;text-align:center;min-width:120px;}
+    .conn-arrow{padding:0 8px;color:#9ca3af;font-size:20px;}
+    .fe{border-top:3px solid #6366f1;color:#4338ca;}
+    .gw{border-top:3px solid #1a1a2e;color:#1a1a2e;}
+    .be{border-top:3px solid #2563eb;color:#1e40af;}
+    .db{border-top:3px solid #ca8a04;color:#78350f;}
+
+    /* ── Print ── */
+    @media print{
+      .print-bar,.toc{display:none!important;}
+      .main{margin-left:0;padding:20px;}
+      body{background:#fff;}
+      .card,.concept,.dec-card{box-shadow:none;border:1px solid #e5e7eb;}
+      .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+      .di-table th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Print bar -->
+<div class="print-bar">
+  <h1>LEVI Broadband — Project Documentation</h1>
+  <button onclick="window.print()">⬇ Download as PDF</button>
+</div>
+
+<!-- TOC -->
+<nav class="toc">
+  <h3>Contents</h3>
+  <a href="#overview">1. Project Overview</a>
+  <a href="#structure">2. Folder Structure</a>
+  <a href="#connection">3. Frontend ↔ Backend</a>
+  <a href="#interceptors">4. Interceptors</a>
+  <a href="#concepts">5. Angular Concepts</a>
+  <a href="#decorators">6. Decorators Used</a>
+  <a href="#di">7. Dependency Injection</a>
+  <a href="#guards">8. Route Guards</a>
+  <a href="#guest">9. Guest Guard — Deep Dive</a>
+</nav>
+
+<div class="main">
+<div class="page-max">
+
+  <!-- Cover -->
+  <div class="cover">
+    <h1>LEVI Broadband — Project Documentation</h1>
+    <p>Frontend-first guide for the billing management system · Angular 21 + Spring Boot Microservices</p>
+    <div class="tags">
+      <span class="tag">Angular 21</span>
+      <span class="tag">Standalone Components</span>
+      <span class="tag">Signals</span>
+      <span class="tag">Lazy Loading</span>
+      <span class="tag">HTTP Interceptors</span>
+      <span class="tag">Route Guards</span>
+      <span class="tag">Spring Boot</span>
+      <span class="tag">Microservices</span>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 1. OVERVIEW ─────────────────────────── -->
+  <div class="section" id="overview">
+    <div class="section-title"><span class="icon">📌</span>1. Project Overview</div>
+
+    <div class="card">
+      <h3>What is LEVI Broadband?</h3>
+      <p>LEVI is a broadband billing management system. It lets subscribers manage their internet plans, pay bills, raise support tickets, and download invoices — all through a web app. Admins can manage users, plans, billing and create support agents. Support staff have their own separate portal for handling tickets.</p>
+    </div>
+
+    <div class="card">
+      <h3>Tech Stack</h3>
+      <p><strong>Frontend:</strong> Angular 21 — standalone components, signals, lazy-loaded routes, functional guards, HTTP interceptors, zoneless change detection.</p>
+      <p style="margin-top:8px"><strong>Backend:</strong> Spring Boot microservices — AuthService, BillingService, SupportService, NotificationService — all behind a Spring Cloud API Gateway.</p>
+      <p style="margin-top:8px"><strong>Auth:</strong> JWT access token (short-lived) + refresh token via HttpOnly cookies. No tokens stored in localStorage/sessionStorage.</p>
+      <p style="margin-top:8px"><strong>Currency:</strong> INR (₹) only, throughout frontend and backend.</p>
+    </div>
+
+    <div class="card">
+      <h3>Three User Types</h3>
+      <p><strong>SUBSCRIBER</strong> — regular broadband customer. Gets the main dashboard.</p>
+      <p style="margin-top:6px"><strong>ADMIN</strong> — manages everything (users, plans, billing, agents). Has a special admin section inside the dashboard.</p>
+      <p style="margin-top:6px"><strong>SUPPORT</strong> — support agent. Gets a completely separate portal at <code>/support-portal</code>. Cannot access the main dashboard.</p>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 2. STRUCTURE ─────────────────────────── -->
+  <div class="section" id="structure">
+    <div class="section-title"><span class="icon">📁</span>2. Frontend Folder Structure</div>
+
+    <div class="card">
+      <h3>src/app/ layout</h3>
+      <pre>src/app/
+├── app.config.ts          ← Bootstrap config (providers, interceptors, router)
+├── app.routes.ts          ← All routes (lazy-loaded)
+├── app.ts                 ← Root component (just &lt;router-outlet&gt;)
+│
+├── guards/                ← Route protection
+│   ├── auth-guard.ts      ← Blocks unauthenticated users from dashboard
+│   ├── admin-guard.ts     ← Blocks non-admins from /dashboard/admin/*
+│   ├── guest-guard.ts     ← Blocks logged-in users from login/register/home
+│   └── support-guard.ts   ← Blocks non-support from /support-portal
+│
+├── interceptors/          ← HTTP middleware
+│   ├── credentials-interceptor.ts   ← Adds withCredentials to every request
+│   └── auth-refresh-interceptor.ts  ← Retries 401 with token refresh
+│
+├── services/              ← Business logic + API calls
+│   ├── auth.ts            ← Login, register, logout, OTP reset
+│   ├── billing.ts         ← Plans, invoices, payments
+│   ├── support.ts         ← Tickets
+│   ├── support-auth.ts    ← Support agent login/session
+│   ├── support-agents.ts  ← Admin: create/manage agents (dual-write)
+│   ├── user.ts            ← Profile, subscriber details
+│   ├── notification.ts    ← Notifications
+│   ├── plan.ts            ← Plan browsing
+│   ├── payment.ts         ← Payment gateway calls
+│   └── subscription.ts    ← Current subscription
+│
+├── models/                ← TypeScript interfaces (DTOs)
+│   ├── api.models.ts      ← Shared response types
+│   └── auth.models.ts     ← Auth request/response types
+│
+├── pages/                 ← Full-page routed components
+│   ├── home/              ← Landing page (public)
+│   ├── login/             ← Login + Register (sliding panel)
+│   ├── dashboard/         ← Shell with topbar + sidenav
+│   ├── profile/
+│   ├── my-plan/
+│   ├── browse-plans/
+│   ├── invoices/
+│   ├── pay-bill/
+│   ├── payment-gateway/
+│   ├── payment-processing/
+│   ├── payment-methods/
+│   ├── upgrade/
+│   ├── ott/
+│   ├── tickets/
+│   ├── notifications/
+│   ├── forgot-password/
+│   ├── verify-otp/
+│   ├── reset-password/
+│   ├── support-login/
+│   ├── support-dashboard/
+│   ├── support-portal/
+│   └── admin/
+│       ├── analytics/
+│       ├── users/
+│       ├── plans/
+│       ├── billing/
+│       ├── notifications/
+│       ├── support/
+│       └── support-agents/
+│
+└── components/            ← Reusable shared components
+    ├── Dashboard/
+    │   └── overview/
+    └── Home/
+        ├── header/
+        ├── footer/
+        └── ...</pre>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 3. CONNECTION ─────────────────────────── -->
+  <div class="section" id="connection">
+    <div class="section-title"><span class="icon">🔗</span>3. How Frontend Connects to Backend</div>
+
+    <div class="conn">
+      <div class="conn-box fe">Angular 21<br><small>Browser</small></div>
+      <div class="conn-arrow">→</div>
+      <div class="conn-box gw">API Gateway<br><small>:2000</small></div>
+      <div class="conn-arrow">→</div>
+      <div class="conn-box be">AuthService<br><small>:8081</small></div>
+      <div class="conn-arrow"> </div>
+      <div class="conn-box be">BillingService<br><small>:8082</small></div>
+      <div class="conn-arrow"> </div>
+      <div class="conn-box be">SupportService<br><small>:8083</small></div>
+    </div>
+
+    <div class="card">
+      <h3>Single Entry Point — API Gateway (:2000)</h3>
+      <p>The frontend only ever talks to <code>http://localhost:2000</code> (set in <code>environment.ts</code>). The Angular app never directly calls AuthService on :8081 or BillingService on :8082 — everything goes through the gateway.</p>
+      <p style="margin-top:8px">The gateway validates the JWT from the cookie and forwards three headers to every backend service:</p>
+      <pre>X-User-Id      → the user's database ID
+X-User-Roles   → e.g. "SUBSCRIBER,ADMIN"
+X-Username     → the username string</pre>
+      <p style="margin-top:8px">Backend services trust these headers — they never decode JWT themselves.</p>
+    </div>
+
+    <div class="card">
+      <h3>environment.ts — Base URL</h3>
+      <pre>export const environment = {
+  production: false,
+  apiBaseUrl: 'http://localhost:2000'
+};</pre>
+      <p>Every service builds its URL from this: <code>private baseUrl = `${environment.apiBaseUrl}/auth`</code></p>
+    </div>
+
+    <div class="card">
+      <h3>Cookie-Based Auth (no localStorage tokens)</h3>
+      <p>After login, the API Gateway sets an <strong>HttpOnly cookie</strong> in the browser. The browser sends it automatically on every request. Angular never reads or touches the token — it just needs <code>withCredentials: true</code> on every HTTP call so the browser includes the cookie. This is handled by the credentials interceptor.</p>
+    </div>
+
+    <div class="card">
+      <h3>API Call Flow — Step by Step</h3>
+      <div class="steps">
+        <div class="step" data-n="1">
+          <div><div class="step-title">Component calls a service method</div>
+          <div class="step-desc">e.g. <code>billingService.getInvoices()</code></div></div>
+        </div>
+        <div class="step" data-n="2">
+          <div><div class="step-title">Service uses HttpClient to make the request</div>
+          <div class="step-desc"><code>this.http.get&lt;Invoice[]&gt;(`${this.baseUrl}/invoices`)</code></div></div>
+        </div>
+        <div class="step" data-n="3">
+          <div><div class="step-title">credentials interceptor clones the request</div>
+          <div class="step-desc">Adds <code>withCredentials: true</code> so the browser attaches the JWT cookie</div></div>
+        </div>
+        <div class="step" data-n="4">
+          <div><div class="step-title">Request hits API Gateway at :2000</div>
+          <div class="step-desc">Gateway validates JWT, adds X-User-* headers, routes to BillingService</div></div>
+        </div>
+        <div class="step" data-n="5">
+          <div><div class="step-title">BillingService returns the data</div>
+          <div class="step-desc">Reads X-User-Id header to scope the query to that user</div></div>
+        </div>
+        <div class="step" data-n="6">
+          <div><div class="step-title">If 401 — auth-refresh interceptor kicks in</div>
+          <div class="step-desc">Calls <code>/auth/refresh</code> silently, then retries the original request automatically</div></div>
+        </div>
+        <div class="step" data-n="7">
+          <div><div class="step-title">Observable result flows back to component</div>
+          <div class="step-desc">Component subscribes and updates the UI</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 4. INTERCEPTORS ─────────────────────────── -->
+  <div class="section" id="interceptors">
+    <div class="section-title"><span class="icon">🛡️</span>4. HTTP Interceptors</div>
+
+    <div class="card">
+      <h3>What is an Interceptor?</h3>
+      <p>An interceptor is middleware that sits between your Angular code and the actual HTTP request/response. Every request passes through interceptors before going to the server, and every response passes through them on the way back. You can modify requests, handle errors, or retry calls — all in one place without touching every service.</p>
+    </div>
+
+    <div class="card">
+      <h3>1. credentialsInterceptor</h3>
+      <pre>export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
+  const cloned = req.clone({ withCredentials: true });
+  return next(cloned);
+};</pre>
+      <p><strong>What it does:</strong> Clones every outgoing request and adds <code>withCredentials: true</code>. This tells the browser to include the HttpOnly cookie (JWT) in every API call. Without this, cookies are not sent cross-origin.</p>
+    </div>
+
+    <div class="card">
+      <h3>2. authRefreshInterceptor</h3>
+      <p><strong>What it does:</strong> If any API call gets a <code>401 Unauthorized</code> response (token expired), it automatically calls <code>/auth/refresh</code> to get a new token, then retries the original failed request — completely transparent to the user. If the refresh itself fails, the user is redirected to <code>/login</code>.</p>
+      <p style="margin-top:8px">Auth endpoints (login, register, logout, etc.) are excluded to prevent infinite loops.</p>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 5. ANGULAR CONCEPTS ─────────────────────────── -->
+  <div class="section" id="concepts">
+    <div class="section-title"><span class="icon">⚡</span>5. Angular Concepts Used in This Project</div>
+
+    <div class="concept">
+      <h3>1. Standalone Components</h3>
+      <div class="what">Every component in this project is a standalone component. In older Angular, you had to declare components inside an <code>NgModule</code>. In Angular 14+ (and now the standard in Angular 21), components declare their own imports directly — no NgModule needed. Each component is self-contained.</div>
+      <div class="where"><strong>Where used</strong>Every single .ts component file has <code>standalone: true</code> (it's the default in Angular 21). Example: <code>@Component({ selector: 'app-login', standalone: true, imports: [CommonModule, ReactiveFormsModule], ... })</code></div>
+    </div>
+
+    <div class="concept">
+      <h3>2. Signals</h3>
+      <div class="what">Signals are Angular's modern reactive state management system (introduced in Angular 16, standard in 21). A signal holds a value and notifies Angular when it changes so only the affected part of the UI re-renders. Much more efficient than the old Zone.js change detection which checked everything.</div>
+      <div class="where"><strong>Where used — AuthService</strong><code>currentUser = signal&lt;AuthResponse | null&gt;(null)</code> — holds the logged-in user. When you call <code>currentUser.set(response)</code> after login, Angular automatically updates any component reading this signal.</div>
+    </div>
+
+    <div class="concept">
+      <h3>3. Computed Signals</h3>
+      <div class="what">A computed signal derives its value from other signals automatically. You never manually update it — it recalculates whenever its dependencies change. Think of it like a formula cell in Excel.</div>
+      <div class="where"><strong>Where used — AuthService</strong><code>isLoggedIn = computed(() => this.currentUser() !== null)</code> — automatically becomes true/false as currentUser changes. Similarly <code>isAdmin</code> and <code>isSupport</code> are computed from the roles in currentUser.</div>
+    </div>
+
+    <div class="concept">
+      <h3>4. Lazy Loading (loadComponent)</h3>
+      <div class="what">Lazy loading means a page's JavaScript is only downloaded when the user first navigates to that page. Without lazy loading, the browser downloads ALL pages' code upfront even if the user never visits them. With lazy loading, the initial app loads much faster.</div>
+      <div class="where"><strong>Where used — app.routes.ts</strong>Every route uses <code>loadComponent: () =&gt; import('./pages/invoices/invoices').then(m =&gt; m.Invoices)</code> instead of directly importing the component class. Angular code-splits each page into its own JS chunk.</div>
+    </div>
+
+    <div class="concept">
+      <h3>5. Functional Route Guards (CanActivateFn)</h3>
+      <div class="what">Guards protect routes. Before navigating to a route, Angular calls the guard function. If it returns true, navigation proceeds. If false, it can redirect elsewhere. Modern Angular uses plain functions instead of classes for guards — simpler and tree-shakeable.</div>
+      <div class="where"><strong>Where used</strong> — <code>authGuard</code> (protects /dashboard), <code>adminGuard</code> (protects /dashboard/admin/*), <code>guestGuard</code> (blocks logged-in users from /login), <code>supportGuard</code> (protects /support-portal)</div>
+    </div>
+
+    <div class="concept">
+      <h3>6. inject() Function</h3>
+      <div class="what">The modern way to get dependencies (services, Router, etc.) in Angular 21. Instead of listing everything in a constructor, you call <code>inject(ServiceName)</code> at the top of a function or field. Works inside components, guards, interceptors, and services.</div>
+      <div class="where"><strong>Where used — everywhere</strong><code>const authService = inject(AuthService)</code> inside guards. <code>private http = inject(HttpClient)</code> inside services. No constructors needed.</div>
+    </div>
+
+    <div class="concept">
+      <h3>7. HttpClient &amp; Observables</h3>
+      <div class="what">HttpClient is Angular's built-in HTTP library. It returns Observables (from RxJS) — lazy streams that only execute when someone subscribes. You can chain operators like <code>pipe(map(...), catchError(...))</code> to transform or handle errors before the data reaches the component.</div>
+      <div class="where"><strong>Where used — all services</strong><code>this.http.get&lt;Invoice[]&gt;(url)</code>, <code>this.http.post&lt;AuthResponse&gt;(url, body)</code>. Components subscribe: <code>service.getInvoices().subscribe(data =&gt; ...)</code></div>
+    </div>
+
+    <div class="concept">
+      <h3>8. Reactive Forms (FormBuilder, FormGroup, Validators)</h3>
+      <div class="what">Reactive Forms let you define your form structure in TypeScript code, not in the HTML template. You get full control over validation, dynamic changes, and state. Much more powerful than template-driven forms for complex forms.</div>
+      <div class="where"><strong>Where used</strong> — login/register form, profile form, forgot-password form, support agent creation form. Example: <code>this.form = this.fb.group({ email: ['', [Validators.required, Validators.email]], password: ['', Validators.minLength(8)] })</code></div>
+    </div>
+
+    <div class="concept">
+      <h3>9. @if / @for Control Flow (Angular 17+ syntax)</h3>
+      <div class="what">Angular 17 introduced built-in control flow syntax directly in templates — <code>@if</code>, <code>@for</code>, <code>@switch</code>. These replace the old structural directives (<code>*ngIf</code>, <code>*ngFor</code>). Cleaner syntax, better performance, no extra imports needed.</div>
+      <div class="where"><strong>Where used — all templates</strong><code>@if (isLoading()) { &lt;spinner/&gt; } @else { &lt;content/&gt; }</code> and <code>@for (invoice of invoices(); track invoice.id) { ... }</code></div>
+    </div>
+
+    <div class="concept">
+      <h3>10. Zoneless Change Detection (provideZonelessChangeDetection)</h3>
+      <div class="what">Traditional Angular used Zone.js to detect changes — it monkey-patched browser APIs to trigger checks. In Angular 20+, zoneless is the default. Change detection only triggers when signals change. Far more efficient — no unnecessary re-renders.</div>
+      <div class="where"><strong>Where used — app.config.ts</strong><code>provideZonelessChangeDetection()</code> in the providers array. This replaces the old <code>provideZoneChangeDetection()</code>.</div>
+    </div>
+
+    <div class="concept">
+      <h3>11. Router &amp; RouterOutlet</h3>
+      <div class="what">The Angular Router maps URL paths to components and renders them inside <code>&lt;router-outlet&gt;</code>. Nested routes (children) render inside a parent component's outlet. The dashboard shell uses this — the topbar and sidenav are always visible while the child page swaps inside the outlet.</div>
+      <div class="where"><strong>Where used — app.ts</strong> has the root <code>&lt;router-outlet&gt;</code>. <strong>dashboard.html</strong> has a nested outlet for all child pages (overview, my-plan, invoices, etc.) and similarly <strong>support-dashboard.html</strong> for the support portal.</div>
+    </div>
+
+    <div class="concept">
+      <h3>12. HTTP Interceptors (Functional)</h3>
+      <div class="what">Interceptors are functions that run for every HTTP request/response. They can transform requests, add headers, handle errors globally, or retry calls. Modern Angular uses functional interceptors (plain functions) instead of class-based ones.</div>
+      <div class="where"><strong>Where used</strong> — <code>credentialsInterceptor</code> (adds cookies to every request) and <code>authRefreshInterceptor</code> (handles 401 with silent token refresh). Registered in <code>app.config.ts</code> via <code>withInterceptors([...])</code></div>
+    </div>
+
+    <div class="concept">
+      <h3>13. RxJS Operators (pipe, map, catchError, tap, switchMap)</h3>
+      <div class="what">RxJS operators transform or handle Observable streams. <code>tap</code> = side effect without changing the value. <code>map</code> = transform the value. <code>catchError</code> = handle errors gracefully. <code>switchMap</code> = cancel previous and switch to a new Observable. <code>pipe</code> = chains them.</div>
+      <div class="where"><strong>Where used — all services</strong> AuthService uses <code>tap</code> to set currentUser after login. <code>catchError</code> to handle failed requests. The auth-refresh interceptor uses <code>switchMap</code> to switch from the failed request to the retry after refresh.</div>
+    </div>
+
+  </div>
+
+  <!-- ─────────────────────────────── 6. DECORATORS ─────────────────────────── -->
+  <div class="section" id="decorators">
+    <div class="section-title"><span class="icon">🏷️</span>6. Decorators Used in This Project</div>
+
+    <div class="card">
+      <p>A <strong>decorator</strong> is a special keyword starting with <code>@</code> placed before a class, method, or property. It adds metadata or behaviour to that thing. Angular reads these decorators to understand what your class is — a component? a service? — and wires everything up accordingly.</p>
+    </div>
+
+    <div class="decorator-grid">
+
+      <div class="dec-card angular">
+        <h4>@Component</h4>
+        <code>@Component({ selector, templateUrl, styleUrl, imports, standalone })</code>
+        <p>Marks a TypeScript class as an Angular component. Every page and reusable UI piece has this. The <code>selector</code> is how you embed it in HTML. <code>imports</code> list what the template needs.</p>
+      </div>
+
+      <div class="dec-card angular">
+        <h4>@Injectable</h4>
+        <code>@Injectable({ providedIn: 'root' })</code>
+        <p>Marks a class as a service that can be injected anywhere. <code>providedIn: 'root'</code> means Angular creates a single shared instance (singleton) for the whole app. Used on every service in this project.</p>
+      </div>
+
+      <div class="dec-card angular">
+        <h4>@Input</h4>
+        <code>@Input() propertyName: Type</code>
+        <p>Lets a parent component pass data into a child component via HTML attributes. Example: <code>&lt;app-card [title]="'Hello'"&gt;</code></p>
+      </div>
+
+      <div class="dec-card angular">
+        <h4>@Output + EventEmitter</h4>
+        <code>@Output() eventName = new EventEmitter()</code>
+        <p>Lets a child component send events to its parent. Parent listens with <code>(eventName)="handler($event)"</code>.</p>
+      </div>
+
+      <div class="dec-card core">
+        <h4>@Slf4j (Backend)</h4>
+        <code>@Slf4j (Lombok — Spring Boot)</code>
+        <p>Not Angular — this is a Lombok annotation on backend service classes. Automatically adds a <code>log</code> variable so you can call <code>log.info()</code>, <code>log.error()</code> etc. without writing a logger field manually.</p>
+      </div>
+
+      <div class="dec-card core">
+        <h4>@Pipe</h4>
+        <code>@Pipe({ name: 'pipeName' })</code>
+        <p>Marks a class as a template pipe — used to transform values in HTML like <code>{{ amount | currency }}</code>. The CurrencyPipe from Angular is used in some templates for formatting amounts.</p>
+      </div>
+
+      <div class="dec-card angular">
+        <h4>@HostListener</h4>
+        <code>@HostListener('event') handler() {}</code>
+        <p>Listens for DOM events on the component's host element. Used in components that react to scroll, click, or resize events (like the tilt effect on the home page hero).</p>
+      </div>
+
+      <div class="dec-card angular">
+        <h4>@ViewChild</h4>
+        <code>@ViewChild('ref') el: ElementRef</code>
+        <p>Gets a direct reference to a DOM element or child component from the template using a template reference variable (<code>#ref</code>). Useful for focusing inputs, scrolling, or calling child component methods.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 7. DI ─────────────────────────── -->
+  <div class="section" id="di">
+    <div class="section-title"><span class="icon">💉</span>7. Dependency Injection (DI) — Where &amp; How</div>
+
+    <div class="card">
+      <h3>What is Dependency Injection?</h3>
+      <p>Instead of a class creating its own dependencies (<code>new HttpClient()</code>), Angular's DI system creates and provides them automatically. You just declare what you need and Angular gives it to you. This makes code testable, reusable, and loosely coupled.</p>
+      <p style="margin-top:8px">In Angular 21, the preferred way is the <code>inject()</code> function (no constructor needed). You can also still use constructor injection.</p>
+    </div>
+
+    <table class="di-table">
+      <thead>
+        <tr><th>File</th><th>What is injected</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>auth.ts</code> (service)</td><td><code>inject(HttpClient)</code></td><td>To make HTTP calls to auth endpoints (login, register, OTP)</td></tr>
+        <tr><td><code>billing.ts</code> (service)</td><td><code>inject(HttpClient)</code></td><td>To call billing endpoints (invoices, plans, payments)</td></tr>
+        <tr><td><code>support-agents.ts</code></td><td><code>inject(HttpClient)</code></td><td>Dual-write: calls both AuthService and SupportService APIs</td></tr>
+        <tr><td><code>auth-guard.ts</code></td><td><code>inject(AuthService)</code>, <code>inject(Router)</code></td><td>Checks login state; redirects to /login if not authenticated</td></tr>
+        <tr><td><code>admin-guard.ts</code></td><td><code>inject(AuthService)</code>, <code>inject(Router)</code></td><td>Checks isAdmin(); redirects to /dashboard/overview if not admin</td></tr>
+        <tr><td><code>guest-guard.ts</code></td><td><code>inject(AuthService)</code>, <code>inject(Router)</code></td><td>Checks if already logged in; redirects to /dashboard if so</td></tr>
+        <tr><td><code>support-guard.ts</code></td><td><code>inject(SupportAuthService)</code>, <code>inject(Router)</code></td><td>Checks support agent session; redirects to /support-login if not</td></tr>
+        <tr><td><code>auth-refresh-interceptor.ts</code></td><td><code>inject(HttpClient)</code>, <code>inject(Router)</code></td><td>Needs HttpClient to call /auth/refresh; Router to redirect on failure</td></tr>
+        <tr><td>Page components (e.g. invoices.ts)</td><td><code>inject(BillingService)</code>, <code>inject(Router)</code></td><td>Calls API via service; navigates on actions</td></tr>
+        <tr><td><code>payment-gateway.ts</code></td><td><code>inject(BillingService)</code>, <code>inject(Router)</code>, <code>inject(ActivatedRoute)</code></td><td>Reads query params (mode, invoiceNumber); calls payment API; navigates</td></tr>
+      </tbody>
+    </table>
+
+    <div class="card" style="margin-top:16px">
+      <h3>How Angular provides services</h3>
+      <p>All services use <code>@Injectable({ providedIn: 'root' })</code>. This means:</p>
+      <ul style="margin-top:8px;margin-left:20px;font-size:14px;color:#374151;">
+        <li style="margin-bottom:4px">Angular creates <strong>one instance</strong> of the service for the entire app</li>
+        <li style="margin-bottom:4px">That same instance is shared everywhere — if AuthService sets <code>currentUser</code>, every component that injects AuthService sees the updated value</li>
+        <li>No need to manually create or pass services around</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 8. GUARDS ─────────────────────────── -->
+  <div class="section" id="guards">
+    <div class="section-title"><span class="icon">🔒</span>8. All Route Guards — Summary</div>
+
+    <div class="guard-box">
+      <h4>authGuard — protects /dashboard and all children</h4>
+      <p>If not logged in → redirect to /login. If a support agent tries to access the subscriber dashboard → redirect to /support-portal. Also silently checks the backend if the local state is empty (handles page refresh).</p>
+    </div>
+    <div class="guard-box">
+      <h4>adminGuard — protects /dashboard/admin/*</h4>
+      <p>Applied on top of authGuard (double-guarded). Even if you're logged in as a subscriber, you cannot access admin routes. Non-admins are redirected to /dashboard/overview.</p>
+    </div>
+    <div class="guard-box">
+      <h4>guestGuard — protects /, /login, /register</h4>
+      <p>If you're already logged in, you shouldn't see the login page — it makes no sense. This guard redirects already-authenticated users to /dashboard. Support agents are redirected to /support-portal.</p>
+    </div>
+    <div class="guard-box">
+      <h4>supportGuard — protects /support-portal</h4>
+      <p>Support agents have a completely separate auth system (SupportAuthService). This guard checks their session and redirects to /support-login if they're not authenticated.</p>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────── 9. GUEST GUARD ─────────────────────────── -->
+  <div class="section" id="guest">
+    <div class="section-title"><span class="icon">👤</span>9. Guest Guard — Deep Dive &amp; Can We Remove It?</div>
+
+    <div class="card">
+      <h3>What does guestGuard actually do?</h3>
+      <p>It is placed on the <code>/</code> (home), <code>/login</code>, and <code>/register</code> routes. Its job is to prevent a logged-in user from landing on these pages.</p>
+      <pre>Routes guarded by guestGuard:
+  /           ← home page
+  /login      ← login page
+  /register   ← register page</pre>
+      <p style="margin-top:10px"><strong>Scenario without guestGuard:</strong> You're logged in. You type <code>/login</code> in the browser. Angular loads the login page perfectly fine — no redirect. You see a login form when you're already authenticated. That's bad UX.</p>
+      <p style="margin-top:8px"><strong>With guestGuard:</strong> Same scenario → guard checks you're already logged in → instantly redirects you to <code>/dashboard</code>. Login page never loads.</p>
+    </div>
+
+    <div class="card">
+      <h3>The backend check — why?</h3>
+      <p>The guard also does a backend call (<code>authService.fetchCurrentUser()</code>) even when the local signal shows no user. This handles the <strong>page refresh</strong> scenario:</p>
+      <ul style="margin-top:8px;margin-left:20px;font-size:14px;color:#374151;">
+        <li style="margin-bottom:4px">You log in → cookie is set in browser, <code>currentUser</code> signal is set</li>
+        <li style="margin-bottom:4px">You refresh the page → Angular restarts, signal is back to null</li>
+        <li style="margin-bottom:4px">But the cookie still exists in the browser</li>
+        <li>Guard calls backend → gets user back → redirects to dashboard</li>
+      </ul>
+    </div>
+
+    <div style="margin-top:16px">
+      <div class="ok">
+        <h4>✅ Can you remove guestGuard without breaking other components?</h4>
+        <p><strong>Yes, technically nothing will break.</strong> No other component depends on guestGuard. It is only registered in <code>app.routes.ts</code> on those 3 routes. Removing it won't cause any errors, compilation failures, or broken features.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="warn">
+        <h4>⚠️ But you should NOT remove it — here's why</h4>
+        <p>Without guestGuard, a logged-in user can navigate to /login and the login page will load. If they submit the login form again, it'll try to log in again — creating duplicate sessions or confusing state. It also means an already-logged-in user hitting the home page sees the marketing page instead of going straight to their dashboard. It's a standard UX pattern in all auth systems.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>What routes use which guard</h3>
+      <pre>/ (home)           → guestGuard
+/login             → guestGuard
+/register          → guestGuard
+/contact           → (no guard — fully public)
+/faq               → (no guard — fully public)
+/business          → (no guard — fully public)
+/coverage          → (no guard — fully public)
+/forgot-password   → (no guard — fully public)
+/verify-otp        → (no guard — fully public)
+/reset-password    → (no guard — fully public)
+/dashboard/**      → authGuard (parent)
+/dashboard/admin/* → authGuard + adminGuard (double-guarded)
+/support-login     → (no guard — publicly accessible)
+/support-portal/** → supportGuard</pre>
+    </div>
+
+  </div>
+
+</div><!-- /page-max -->
+</div><!-- /main -->
+
+<script>
+  // Highlight active TOC link on scroll
+  const sections = document.querySelectorAll('.section');
+  const links = document.querySelectorAll('.toc a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+    links.forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + cur);
+    });
+  });
+</script>
+</body>
+</html>

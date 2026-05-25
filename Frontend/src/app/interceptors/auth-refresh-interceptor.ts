@@ -11,7 +11,7 @@ export const authRefreshInterceptor: HttpInterceptorFn = (req, next) => {
   // Skip refresh for ALL auth endpoints — they handle their own auth state
   if (req.url.includes('/auth/login') ||
       req.url.includes('/auth/register') ||
-      req.url.includes('/auth/logout') ||              // ← ADD
+      req.url.includes('/auth/logout') ||              
       req.url.includes('/auth/refresh') ||
       req.url.includes('/auth/me') ||
       req.url.includes('/auth/forgot-password') ||

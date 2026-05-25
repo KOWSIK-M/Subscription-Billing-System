@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SBS Backend Architecture</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --card: #1e2235;
+    --border: #2a3050;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --teal: #2dd4bf;
+    --pink: #f472b6;
+    --orange: #fb923c;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --lighter: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px 64px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #4f8ef7 0%, #a78bfa 60%, #2dd4bf 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .page-header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  .badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    color: var(--lighter);
+  }
+  .badge span { color: var(--accent); font-weight: 600; }
+
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-left: 2px;
+  }
+
+  .arch-canvas {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .lane {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+  }
+  .lane.client-lane { border-color: #3b4a70; }
+  .lane.gateway-lane { border-color: #4f6aa0; }
+  .lane.services-lane { border-color: #2d4060; }
+  .lane.data-lane { border-color: #2d4060; }
+  .lane.infra-lane { border-color: #2d3050; }
+
+  .service-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .sg-3 { grid-template-columns: repeat(3, 1fr); }
+  .sg-4 { grid-template-columns: repeat(4, 1fr); }
+
+  @media (max-width: 960px) {
+    .sg-3 { grid-template-columns: repeat(2, 1fr); }
+    .sg-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 580px) {
+    .sg-3, .sg-4 { grid-template-columns: 1fr; }
+  }
+
+  .svc-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    position: relative;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .svc-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  }
+  .svc-card.color-blue   { border-top: 3px solid #4f8ef7; }
+  .svc-card.color-purple { border-top: 3px solid #a78bfa; }
+  .svc-card.color-green  { border-top: 3px solid #34d399; }
+  .svc-card.color-yellow { border-top: 3px solid #fbbf24; }
+  .svc-card.color-teal   { border-top: 3px solid #2dd4bf; }
+  .svc-card.color-pink   { border-top: 3px solid #f472b6; }
+  .svc-card.color-orange { border-top: 3px solid #fb923c; }
+  .svc-card.color-indigo { border-top: 3px solid #818cf8; }
+
+  .svc-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .svc-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .bg-blue   { background: rgba(79,142,247,0.15); }
+  .bg-purple { background: rgba(167,139,250,0.15); }
+  .bg-green  { background: rgba(52,211,153,0.15); }
+  .bg-yellow { background: rgba(251,191,36,0.15); }
+  .bg-teal   { background: rgba(45,212,191,0.15); }
+  .bg-pink   { background: rgba(244,114,182,0.15); }
+  .bg-orange { background: rgba(251,146,60,0.15); }
+  .bg-indigo { background: rgba(129,140,248,0.15); }
+
+  .svc-name { font-weight: 700; font-size: 0.85rem; line-height: 1.2; }
+  .svc-port { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+
+  .tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .tag {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 0.67rem;
+    color: var(--lighter);
+  }
+  .tag.t-blue   { color: #93c5fd; border-color: rgba(79,142,247,0.3); }
+  .tag.t-green  { color: #6ee7b7; border-color: rgba(52,211,153,0.3); }
+  .tag.t-yellow { color: #fde68a; border-color: rgba(251,191,36,0.3); }
+  .tag.t-purple { color: #c4b5fd; border-color: rgba(167,139,250,0.3); }
+  .tag.t-pink   { color: #fbcfe8; border-color: rgba(244,114,182,0.3); }
+  .tag.t-teal   { color: #99f6e4; border-color: rgba(45,212,191,0.3); }
+  .tag.t-orange { color: #fed7aa; border-color: rgba(251,146,60,0.3); }
+
+  .endpoint-list { margin-top: 10px; }
+  .endpoint {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.68rem;
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--lighter);
+  }
+  .endpoint:last-child { border-bottom: none; }
+  .method {
+    font-weight: 700;
+    font-size: 0.62rem;
+    padding: 1px 5px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .m-get    { background: rgba(52,211,153,0.2); color: #34d399; }
+  .m-post   { background: rgba(79,142,247,0.2); color: #4f8ef7; }
+  .m-put    { background: rgba(251,191,36,0.2); color: #fbbf24; }
+  .m-delete { background: rgba(248,113,113,0.2); color: #f87171; }
+
+  .wide-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 24px;
+    width: 100%;
+  }
+  .wide-card.gw { border-top: 3px solid #4f8ef7; }
+  .wide-card.eu { border-top: 3px solid #a78bfa; }
+
+  .wide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .wide-title { display: flex; align-items: center; gap: 10px; }
+  .wide-title h3 { font-size: 1rem; font-weight: 700; }
+  .wide-title p { font-size: 0.72rem; color: var(--muted); }
+
+  .route-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .route-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 0.68rem;
+  }
+  .route-path   { color: #2dd4bf; font-family: monospace; }
+  .route-arrow  { color: var(--muted); margin: 0 4px; }
+  .route-target { color: var(--lighter); }
+
+  .db-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 12px;
+  }
+  .db-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .db-icon { font-size: 22px; flex-shrink: 0; }
+  .db-info { flex: 1; min-width: 0; }
+  .db-name { font-size: 0.8rem; font-weight: 600; }
+  .db-service { font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
+  .db-tech {
+    display: inline-block;
+    font-size: 0.62rem;
+    background: rgba(79,142,247,0.12);
+    color: #93c5fd;
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin-top: 3px;
+  }
+
+  .comm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 800px) { .comm-grid { grid-template-columns: 1fr; } }
+  .comm-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .comm-from { font-size: 0.75rem; font-weight: 700; margin-bottom: 7px; }
+  .comm-to-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    font-size: 0.68rem;
+    color: var(--lighter);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .comm-to-item:last-child { border-bottom: none; }
+  .arrow-icon { color: var(--accent); }
+
+  .sec-steps {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .sec-step {
+    flex: 1;
+    min-width: 150px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .sec-step:first-child { border-radius: 10px 0 0 10px; }
+  .sec-step:last-child  { border-radius: 0 10px 10px 0; }
+  .sec-step + .sec-step { border-left: none; }
+  .sec-num {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .sec-title { font-size: 0.75rem; font-weight: 700; margin-bottom: 4px; }
+  .sec-body  { font-size: 0.67rem; color: var(--muted); line-height: 1.5; }
+  .sec-after {
+    position: absolute;
+    top: 50%; right: -10px;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 10px solid var(--border);
+    z-index: 2;
+  }
+  .sec-step:last-child .sec-after { display: none; }
+
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .pattern-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .p-icon  { font-size: 20px; margin-bottom: 8px; }
+  .p-title { font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+  .p-desc  { font-size: 0.67rem; color: var(--muted); line-height: 1.5; }
+
+  .tech-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .tech-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.73rem;
+    color: var(--lighter);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tech-pill .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  .connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 0;
+    gap: 2px;
+  }
+  .connector .line {
+    width: 2px;
+    background: linear-gradient(to bottom, var(--border), rgba(79,142,247,0.4));
+    flex: 1;
+    min-height: 18px;
+  }
+  .connector .lbl {
+    font-size: 0.6rem;
+    color: var(--muted);
+    white-space: nowrap;
+    background: var(--bg);
+    padding: 0 4px;
+  }
+
+  .ext-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+  .ext-card {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ext-icon { font-size: 20px; }
+  .ext-name { font-size: 0.8rem; font-weight: 600; }
+  .ext-desc { font-size: 0.67rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>SBS Integrated — Backend Architecture</h1>
+  <p>Spring Boot 3.4 · Java 21 · Microservices · Spring Cloud 2024</p>
+  <div class="badge-row">
+    <div class="badge"><span>8</span> Services</div>
+    <div class="badge"><span>212</span> Java Files</div>
+    <div class="badge"><span>6</span> MySQL Databases</div>
+    <div class="badge"><span>JWT</span> Auth</div>
+    <div class="badge"><span>Eureka</span> Discovery</div>
+    <div class="badge"><span>Resilience4j</span> Circuit Breaker</div>
+  </div>
+</div>
+
+<div class="arch-canvas">
+
+  <!-- CLIENT -->
+  <div class="lane client-lane">
+    <div class="section-title">Client Layer</div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <div class="svc-card color-indigo" style="flex:1; min-width:180px;">
+        <div class="svc-header">
+          <div class="svc-icon bg-indigo">🖥️</div>
+          <div>
+            <div class="svc-name">Angular Frontend</div>
+            <div class="svc-port">localhost:4200</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-purple">Angular 17</span>
+          <span class="tag t-blue">HTTP Interceptors</span>
+          <span class="tag t-teal">Cookie-based JWT</span>
+        </div>
+      </div>
+      <div class="svc-card color-indigo" style="flex:1; min-width:180px;">
+        <div class="svc-header">
+          <div class="svc-icon bg-indigo">📱</div>
+          <div>
+            <div class="svc-name">REST API Clients</div>
+            <div class="svc-port">Postman / Mobile / 3rd Party</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag">Bearer Token</span>
+          <span class="tag">REST / HTTP</span>
+        </div>
+      </div>
+      <div class="svc-card color-indigo" style="flex:1; min-width:180px;">
+        <div class="svc-header">
+          <div class="svc-icon bg-indigo">📖</div>
+          <div>
+            <div class="svc-name">Swagger UI</div>
+            <div class="svc-port">:2000/swagger-ui.html</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-blue">SpringDoc OpenAPI</span>
+          <span class="tag">Aggregated Docs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:center; padding:4px 0;">
+    <div class="connector"><div class="line"></div><div class="lbl">HTTPS / HTTP</div><div class="line"></div></div>
+  </div>
+
+  <!-- GATEWAY + EUREKA -->
+  <div class="lane gateway-lane">
+    <div class="section-title">Gateway + Discovery Layer</div>
+    <div style="display:flex; gap:16px; flex-wrap:wrap;">
+
+      <div class="wide-card gw" style="flex:2; min-width:300px;">
+        <div class="wide-header">
+          <div class="wide-title">
+            <div class="svc-icon bg-blue" style="width:40px;height:40px;font-size:20px;">🛡️</div>
+            <div>
+              <h3>API Gateway</h3>
+              <p>Spring Cloud Gateway · :2000 · Reactive / WebFlux</p>
+            </div>
+          </div>
+          <div class="tag-list">
+            <span class="tag t-blue">JWT Validation</span>
+            <span class="tag t-green">CORS</span>
+            <span class="tag t-yellow">Load Balancer</span>
+            <span class="tag t-purple">Header Injection</span>
+          </div>
+        </div>
+        <div class="route-grid">
+          <div class="route-item"><span class="route-path">/auth/**</span><span class="route-arrow">→</span><span class="route-target">AUTH-SERVICE</span></div>
+          <div class="route-item"><span class="route-path">/users/**</span><span class="route-arrow">→</span><span class="route-target">AUTH-SERVICE</span></div>
+          <div class="route-item"><span class="route-path">/subscribers/**</span><span class="route-arrow">→</span><span class="route-target">AUTH-SERVICE</span></div>
+          <div class="route-item"><span class="route-path">/plans/**</span><span class="route-arrow">→</span><span class="route-target">SUBSCRIPTION-SVC</span></div>
+          <div class="route-item"><span class="route-path">/subscriptions/**</span><span class="route-arrow">→</span><span class="route-target">SUBSCRIPTION-SVC</span></div>
+          <div class="route-item"><span class="route-path">/invoices/**</span><span class="route-arrow">→</span><span class="route-target">BILLING-SERVICE</span></div>
+          <div class="route-item"><span class="route-path">/api/v1/**</span><span class="route-arrow">→</span><span class="route-target">BILLING-SERVICE</span></div>
+          <div class="route-item"><span class="route-path">/payments/**</span><span class="route-arrow">→</span><span class="route-target">PAYMENT-SERVICE</span></div>
+          <div class="route-item"><span class="route-path">/notifications/**</span><span class="route-arrow">→</span><span class="route-target">NOTIFICATION-SVC</span></div>
+          <div class="route-item"><span class="route-path">/templates/**</span><span class="route-arrow">→</span><span class="route-target">NOTIFICATION-SVC</span></div>
+          <div class="route-item"><span class="route-path">/support/**</span><span class="route-arrow">→</span><span class="route-target">SUPPORT-SERVICE</span></div>
+        </div>
+        <div style="margin-top:12px; padding:10px; background:rgba(79,142,247,0.06); border:1px solid rgba(79,142,247,0.15); border-radius:8px; font-size:0.69rem; color:var(--lighter); line-height:1.6;">
+          <strong style="color:#93c5fd;">JwtGatewayFilter:</strong> Reads <code>access_token</code> cookie → validates JWT →
+          extracts userId / username / roles → injects <code>X-User-Id</code>, <code>X-Username</code>, <code>X-User-Roles</code> →
+          forwards to downstream. Public paths (login, register, forgot-password, reset-password, verify-otp, swagger) bypass validation.
+        </div>
+      </div>
+
+      <div class="wide-card eu" style="flex:1; min-width:200px;">
+        <div class="wide-title">
+          <div class="svc-icon bg-purple" style="width:40px;height:40px;font-size:20px;">🔭</div>
+          <div>
+            <h3>Eureka Server</h3>
+            <p>Netflix Eureka · :8761</p>
+          </div>
+        </div>
+        <div style="margin-top:12px; font-size:0.7rem; color:var(--muted); line-height:1.7;">
+          Service Registry &amp; Discovery.<br/>
+          All 6 domain services register on startup.<br/>
+          Gateway resolves <code>lb://SERVICE-NAME</code> via Eureka lookup.<br/>
+          Round-robin load balancing.<br/>
+          Dashboard available at :8761.
+        </div>
+        <div class="tag-list" style="margin-top:10px;">
+          <span class="tag t-purple">Self-preserving</span>
+          <span class="tag">Auto-register</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:center; padding:4px 0;">
+    <div class="connector"><div class="line"></div><div class="lbl">Routed + Header-enriched requests</div><div class="line"></div></div>
+  </div>
+
+  <!-- DOMAIN SERVICES -->
+  <div class="lane services-lane">
+    <div class="section-title">Domain Microservices</div>
+    <div class="service-grid sg-3">
+
+      <div class="svc-card color-blue">
+        <div class="svc-header">
+          <div class="svc-icon bg-blue">🔐</div>
+          <div>
+            <div class="svc-name">Auth Service</div>
+            <div class="svc-port">:2001 · com.cts.authservice</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-blue">JWT Issue / Refresh</span>
+          <span class="tag t-green">BCrypt</span>
+          <span class="tag t-yellow">OTP / Password Reset</span>
+          <span class="tag t-teal">Soft Delete</span>
+        </div>
+        <div class="endpoint-list">
+          <div class="endpoint"><span class="method m-post">POST</span>/auth/login</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/auth/register</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/auth/refresh</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/auth/forgot-password</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/auth/verify-otp</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /users/**</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /subscribers/**</div>
+        </div>
+        <div class="tag-list" style="margin-top:10px;">
+          <span class="tag" style="color:#6ee7b7;">Roles: ADMIN, SUBSCRIBER, SUPPORT</span>
+        </div>
+      </div>
+
+      <div class="svc-card color-green">
+        <div class="svc-header">
+          <div class="svc-icon bg-green">📋</div>
+          <div>
+            <div class="svc-name">Subscription Service</div>
+            <div class="svc-port">:2002 · com.cts.subscriptionservice</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-green">Plan Management</span>
+          <span class="tag t-blue">RBAC Headers</span>
+        </div>
+        <div class="endpoint-list">
+          <div class="endpoint"><span class="method m-post">POST</span>/plans (ADMIN)</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /plans/all</div>
+          <div class="endpoint"><span class="method m-put">PUT</span> /plans/{id} (ADMIN)</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/subscriptions</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /subscriptions/{id}</div>
+        </div>
+        <div style="margin-top:10px; font-size:0.67rem; color:var(--muted);">
+          Tiers: LITE / MEDIUM / HEAVY<br/>
+          Categories: HOME / OFFICE<br/>
+          Billing: MONTHLY / YEARLY
+        </div>
+      </div>
+
+      <div class="svc-card color-yellow">
+        <div class="svc-header">
+          <div class="svc-icon bg-yellow">🧾</div>
+          <div>
+            <div class="svc-name">Billing Service</div>
+            <div class="svc-port">:2003 · com.cts.billingservice</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-yellow">Invoice Gen</span>
+          <span class="tag t-blue">@Scheduled</span>
+          <span class="tag t-pink">Orchestrator</span>
+          <span class="tag t-teal">Audit Log</span>
+        </div>
+        <div class="endpoint-list">
+          <div class="endpoint"><span class="method m-post">POST</span>/api/v1/trigger</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/api/v1/payments/initiate</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/api/v1/payments/callback</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /invoices/{id}</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /invoices/status/{id}</div>
+        </div>
+        <div style="margin-top:10px; font-size:0.67rem; color:var(--muted);">
+          Feign → SubscriptionSvc, PaymentSvc, AuthSvc, NotificationSvc<br/>
+          Resilience4j Circuit Breaker on all clients
+        </div>
+      </div>
+
+      <div class="svc-card color-teal">
+        <div class="svc-header">
+          <div class="svc-icon bg-teal">💳</div>
+          <div>
+            <div class="svc-name">Payment Service</div>
+            <div class="svc-port">:2004 · com.sbs.payment_service</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-teal">Stripe</span>
+          <span class="tag t-blue">UPI</span>
+          <span class="tag t-yellow">Retry ×3</span>
+          <span class="tag t-pink">Webhooks</span>
+        </div>
+        <div class="endpoint-list">
+          <div class="endpoint"><span class="method m-post">POST</span>/payments/charge</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /payments/{id}</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /payments/invoice/{id}</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/payments/webhook (public)</div>
+        </div>
+        <div style="margin-top:10px; font-size:0.67rem; color:var(--muted);">
+          Status: PENDING → PROCESSING → COMPLETED / FAILED<br/>
+          Callback to BillingSvc on completion
+        </div>
+      </div>
+
+      <div class="svc-card color-pink">
+        <div class="svc-header">
+          <div class="svc-icon bg-pink">🔔</div>
+          <div>
+            <div class="svc-name">Notification Service</div>
+            <div class="svc-port">:2005 · com.cts.notification</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-pink">Email Templates</span>
+          <span class="tag t-blue">Variable Subst.</span>
+        </div>
+        <div class="endpoint-list">
+          <div class="endpoint"><span class="method m-post">POST</span>/notifications/send</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /templates</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/templates (ADMIN)</div>
+          <div class="endpoint"><span class="method m-put">PUT</span> /templates/{id}</div>
+          <div class="endpoint"><span class="method m-delete">DEL</span> /templates/{id}</div>
+        </div>
+        <div style="margin-top:10px; font-size:0.67rem; color:var(--muted);">
+          Called by Auth, Billing &amp; Support via Feign (with fallback)
+        </div>
+      </div>
+
+      <div class="svc-card color-orange">
+        <div class="svc-header">
+          <div class="svc-icon bg-orange">🎫</div>
+          <div>
+            <div class="svc-name">Support Service</div>
+            <div class="svc-port">:2006 · com.cts.supportservice</div>
+          </div>
+        </div>
+        <div class="tag-list">
+          <span class="tag t-orange">Ticket Mgmt</span>
+          <span class="tag t-blue">Agent Assign</span>
+          <span class="tag t-green">Reply Thread</span>
+        </div>
+        <div class="endpoint-list">
+          <div class="endpoint"><span class="method m-post">POST</span>/support/tickets</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /support/tickets/my</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /support/tickets/{id}</div>
+          <div class="endpoint"><span class="method m-post">POST</span>/support/tickets/{id}/replies</div>
+          <div class="endpoint"><span class="method m-put">PUT</span> /support/tickets/{id}</div>
+          <div class="endpoint"><span class="method m-get">GET</span> /support/agents</div>
+        </div>
+        <div style="margin-top:10px; font-size:0.67rem; color:var(--muted);">
+          Status: OPEN → IN_PROGRESS → RESOLVED → CLOSED<br/>
+          Feign → AuthSvc, NotificationSvc
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DATABASES -->
+  <div class="lane data-lane">
+    <div class="section-title">Data Layer — Database per Service</div>
+    <div class="db-grid">
+      <div class="db-card">
+        <div class="db-icon">🗄️</div>
+        <div class="db-info">
+          <div class="db-name">auth_db</div>
+          <div class="db-service">Auth Service · :3306</div>
+          <div class="db-tech">MySQL / JPA</div>
+        </div>
+      </div>
+      <div class="db-card">
+        <div class="db-icon">🗄️</div>
+        <div class="db-info">
+          <div class="db-name">subplan_db</div>
+          <div class="db-service">Subscription Service · :3306</div>
+          <div class="db-tech">MySQL / JPA</div>
+        </div>
+      </div>
+      <div class="db-card">
+        <div class="db-icon">🗄️</div>
+        <div class="db-info">
+          <div class="db-name">billing_db</div>
+          <div class="db-service">Billing Service · :3306</div>
+          <div class="db-tech">MySQL / JPA</div>
+        </div>
+      </div>
+      <div class="db-card">
+        <div class="db-icon">🗄️</div>
+        <div class="db-info">
+          <div class="db-name">payment_db</div>
+          <div class="db-service">Payment Service · :3306</div>
+          <div class="db-tech">MySQL / JPA</div>
+        </div>
+      </div>
+      <div class="db-card">
+        <div class="db-icon">🗄️</div>
+        <div class="db-info">
+          <div class="db-name">notification_db</div>
+          <div class="db-service">Notification Service · :3306</div>
+          <div class="db-tech">MySQL / JPA</div>
+        </div>
+      </div>
+      <div class="db-card">
+        <div class="db-icon">🗄️</div>
+        <div class="db-info">
+          <div class="db-name">support_db</div>
+          <div class="db-service">Support Service · :3306</div>
+          <div class="db-tech">MySQL / JPA</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px; padding:10px 14px; background:rgba(79,142,247,0.05); border:1px solid var(--border); border-radius:8px; font-size:0.68rem; color:var(--muted); line-height:1.7;">
+      <strong style="color:var(--lighter);">DDL:</strong> <code>ddl-auto=update</code> &nbsp;|&nbsp;
+      <strong style="color:var(--lighter);">Init:</strong> <code>spring.sql.init.mode=always</code> (data.sql per service) &nbsp;|&nbsp;
+      <strong style="color:var(--lighter);">Soft-Delete:</strong> <code>@SQLRestriction("deleted = false")</code> on User entity &nbsp;|&nbsp;
+      <strong style="color:var(--lighter);">No cross-DB joins</strong> — cross-service data via Feign HTTP clients only
+    </div>
+  </div>
+
+  <!-- INTER-SERVICE COMM -->
+  <div class="lane services-lane">
+    <div class="section-title">Inter-Service Communication (OpenFeign + Resilience4j)</div>
+    <div class="comm-grid">
+      <div class="comm-card">
+        <div class="comm-from" style="color:#fbbf24;">🧾 Billing Service calls:</div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> SubscriptionSvc — fetch plan &amp; subscription details</div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> PaymentSvc — initiate charge</div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> AuthSvc — fetch user / subscriber info</div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> NotificationSvc — send invoice emails</div>
+        <div style="margin-top:8px; font-size:0.65rem; color:var(--muted);">Circuit Breaker on all 4 clients</div>
+      </div>
+      <div class="comm-card">
+        <div class="comm-from" style="color:#f472b6;">🔔 Notification Service calls:</div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> AuthSvc — lookup user email / details</div>
+        <div style="margin-top:6px; font-size:0.65rem; color:var(--muted); margin-bottom:6px;">Called by:</div>
+        <div class="comm-to-item"><span style="color:#fbbf24;">←</span> BillingSvc (invoice / payment events)</div>
+        <div class="comm-to-item"><span style="color:#4f8ef7;">←</span> AuthSvc (OTP, password reset emails)</div>
+        <div class="comm-to-item"><span style="color:#fb923c;">←</span> SupportSvc (ticket status alerts)</div>
+      </div>
+      <div class="comm-card">
+        <div class="comm-from" style="color:#fb923c;">🎫 Support Service calls:</div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> AuthSvc — validate user identity</div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> NotificationSvc — ticket status alerts</div>
+        <div style="margin-top:10px;" class="comm-from"><div style="color:#2dd4bf;font-weight:700;font-size:0.75rem;margin-bottom:7px;">💳 Payment Service calls:</div></div>
+        <div class="comm-to-item"><span class="arrow-icon">→</span> BillingSvc — payment-complete callback</div>
+        <div style="margin-top:8px; font-size:0.65rem; color:var(--muted);">Resilience4j + FallbackFactory on all clients</div>
+      </div>
+    </div>
+    <div style="margin-top:14px; padding:10px 14px; background:rgba(248,113,113,0.06); border:1px solid rgba(248,113,113,0.15); border-radius:8px; font-size:0.68rem; color:var(--lighter); line-height:1.7;">
+      <strong style="color:#f87171;">Resilience4j Config:</strong>
+      Timeout: connect 2000ms, read 3000ms &nbsp;|&nbsp;
+      Circuit trips at 50% failure rate &nbsp;|&nbsp;
+      Max 3 retries with 2s wait &nbsp;|&nbsp;
+      Each Feign client has a <code>FallbackFactory</code> for graceful degradation
+    </div>
+  </div>
+
+  <!-- JWT AUTH FLOW -->
+  <div class="lane gateway-lane">
+    <div class="section-title">JWT Authentication Flow</div>
+    <div class="sec-steps">
+      <div class="sec-step">
+        <div class="sec-num">1</div>
+        <div class="sec-title">Login Request</div>
+        <div class="sec-body">Client POSTs credentials to <code>/auth/login</code> via Gateway. Public path — JWT not required, forwarded directly to AuthService.</div>
+        <div class="sec-after"></div>
+      </div>
+      <div class="sec-step">
+        <div class="sec-num">2</div>
+        <div class="sec-title">Credential Validation</div>
+        <div class="sec-body">AuthService validates username + BCrypt password. Loads roles from DB. Issues access JWT (15 min) &amp; refresh JWT (7 days).</div>
+        <div class="sec-after"></div>
+      </div>
+      <div class="sec-step">
+        <div class="sec-num">3</div>
+        <div class="sec-title">Token in Cookies</div>
+        <div class="sec-body">Tokens set as HttpOnly, Secure, SameSite=Lax cookies. Refresh token also persisted in <code>refresh_token</code> DB table.</div>
+        <div class="sec-after"></div>
+      </div>
+      <div class="sec-step">
+        <div class="sec-num">4</div>
+        <div class="sec-title">Gateway Intercept</div>
+        <div class="sec-body"><code>JwtGatewayFilter</code> reads <code>access_token</code> cookie, verifies HMAC signature &amp; expiry, extracts userId, username, roles.</div>
+        <div class="sec-after"></div>
+      </div>
+      <div class="sec-step">
+        <div class="sec-num">5</div>
+        <div class="sec-title">Header Injection</div>
+        <div class="sec-body">Gateway adds <code>X-User-Id</code>, <code>X-Username</code>, <code>X-User-Roles</code> headers before forwarding to downstream services.</div>
+        <div class="sec-after"></div>
+      </div>
+      <div class="sec-step">
+        <div class="sec-num">6</div>
+        <div class="sec-title">RBAC Enforcement</div>
+        <div class="sec-body">Services read <code>X-User-Roles</code>. <code>@PreAuthorize</code> / <code>@RolesAllowed</code> enforces ADMIN / SUBSCRIBER / SUPPORT access per endpoint.</div>
+      </div>
+    </div>
+    <div style="margin-top:12px; padding:8px 14px; background:rgba(167,139,250,0.07); border:1px solid rgba(167,139,250,0.2); border-radius:8px; font-size:0.68rem; color:var(--lighter);">
+      <strong style="color:#c4b5fd;">Token Refresh:</strong> Client calls <code>/auth/refresh</code> with refresh cookie → AuthService validates DB entry + JWT → issues new access token cookie. &nbsp;|&nbsp;
+      <strong style="color:#c4b5fd;">Password Reset:</strong> Forgot-password → OTP emailed via NotificationSvc → verify-otp → reset-password (all public paths, no auth required).
+    </div>
+  </div>
+
+  <!-- BILLING LIFECYCLE -->
+  <div class="lane services-lane">
+    <div class="section-title">Billing Lifecycle (Automated + On-demand)</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:stretch;">
+      <div style="flex:1;min-width:150px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:0.7rem;line-height:1.7;">
+        <div style="color:#fbbf24;font-weight:700;margin-bottom:6px;">① Scheduler</div>
+        <code>BillingSchedulerService</code><br/>
+        <code>@Scheduled</code> cron checks upcoming billing dates nightly. Manual trigger via <code>POST /api/v1/trigger</code>.
+      </div>
+      <div style="display:flex;align-items:center;color:var(--accent);font-size:18px;padding:0 4px;">→</div>
+      <div style="flex:1;min-width:150px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:0.7rem;line-height:1.7;">
+        <div style="color:#4f8ef7;font-weight:700;margin-bottom:6px;">② Fetch Subscription</div>
+        <code>SubscriptionServiceClient</code><br/>
+        Feign call to get active subscriptions due for billing. Fetches plan price, tier, category.
+      </div>
+      <div style="display:flex;align-items:center;color:var(--accent);font-size:18px;padding:0 4px;">→</div>
+      <div style="flex:1;min-width:150px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:0.7rem;line-height:1.7;">
+        <div style="color:#34d399;font-weight:700;margin-bottom:6px;">③ Generate Invoice</div>
+        <code>InvoiceService</code><br/>
+        Creates Invoice + InvoiceLineItems (plan + tax breakdown). Assigns invoice number. Status = PENDING.
+      </div>
+      <div style="display:flex;align-items:center;color:var(--accent);font-size:18px;padding:0 4px;">→</div>
+      <div style="flex:1;min-width:150px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:0.7rem;line-height:1.7;">
+        <div style="color:#2dd4bf;font-weight:700;margin-bottom:6px;">④ Initiate Payment</div>
+        <code>PaymentOrchestrator</code><br/>
+        Feign call to PaymentService <code>/payments/charge</code>. Async processing with retry (max 3 attempts).
+      </div>
+      <div style="display:flex;align-items:center;color:var(--accent);font-size:18px;padding:0 4px;">→</div>
+      <div style="flex:1;min-width:150px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:0.7rem;line-height:1.7;">
+        <div style="color:#f472b6;font-weight:700;margin-bottom:6px;">⑤ Payment Provider</div>
+        Stripe / UPI / Simulator processes charge. Sends webhook to <code>/payments/webhook</code> on completion or failure.
+      </div>
+      <div style="display:flex;align-items:center;color:var(--accent);font-size:18px;padding:0 4px;">→</div>
+      <div style="flex:1;min-width:150px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:0.7rem;line-height:1.7;">
+        <div style="color:#fb923c;font-weight:700;margin-bottom:6px;">⑥ Callback + Notify</div>
+        <code>BillingCallbackClient</code><br/>
+        PaymentSvc calls <code>/api/v1/payments/callback</code> → Billing updates invoice status → NotificationSvc emails subscriber.
+      </div>
+    </div>
+  </div>
+
+  <!-- EXTERNAL INTEGRATIONS -->
+  <div class="lane data-lane">
+    <div class="section-title">External Integrations</div>
+    <div class="ext-grid">
+      <div class="ext-card">
+        <div class="ext-icon">💳</div>
+        <div>
+          <div class="ext-name">Stripe</div>
+          <div class="ext-desc">Payment gateway integration (configured in properties)<br/>Webhook callback to PaymentService on charge result</div>
+        </div>
+      </div>
+      <div class="ext-card">
+        <div class="ext-icon">📲</div>
+        <div>
+          <div class="ext-name">UPI</div>
+          <div class="ext-desc">Default payment provider<br/>Indian payment rails support</div>
+        </div>
+      </div>
+      <div class="ext-card">
+        <div class="ext-icon">🧪</div>
+        <div>
+          <div class="ext-name">ProviderSimulator</div>
+          <div class="ext-desc">Built-in test payment simulator<br/>Used in dev / test environments</div>
+        </div>
+      </div>
+      <div class="ext-card">
+        <div class="ext-icon">📧</div>
+        <div>
+          <div class="ext-name">Email / SMTP</div>
+          <div class="ext-desc">NotificationService EmailService<br/>Template-based emails with variable substitution</div>
+        </div>
+      </div>
+      <div class="ext-card">
+        <div class="ext-icon">📖</div>
+        <div>
+          <div class="ext-name">SpringDoc OpenAPI</div>
+          <div class="ext-desc">Swagger UI aggregates all 6 service specs<br/>Available at Gateway :2000/swagger-ui.html</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATTERNS -->
+  <div class="lane infra-lane">
+    <div class="section-title">Architectural Patterns &amp; Resilience</div>
+    <div class="pattern-grid">
+      <div class="pattern-card">
+        <div class="p-icon">🚪</div>
+        <div class="p-title">API Gateway Pattern</div>
+        <div class="p-desc">Single entry point for all clients. Centralized JWT validation, CORS, routing, and header enrichment via Spring Cloud Gateway reactive filter.</div>
+      </div>
+      <div class="pattern-card">
+        <div class="p-icon">📡</div>
+        <div class="p-title">Service Discovery</div>
+        <div class="p-desc">Netflix Eureka at :8761. Services auto-register on startup. Gateway resolves <code>lb://SERVICE-NAME</code> with round-robin load balancing.</div>
+      </div>
+      <div class="pattern-card">
+        <div class="p-icon">⚡</div>
+        <div class="p-title">Circuit Breaker</div>
+        <div class="p-desc">Resilience4j wraps all Feign clients. Trips at 50% failure rate. FallbackFactory provides graceful degraded responses preventing cascading failures.</div>
+      </div>
+      <div class="pattern-card">
+        <div class="p-icon">🗃️</div>
+        <div class="p-title">Database per Service</div>
+        <div class="p-desc">Each of the 6 domain services owns its MySQL database. No cross-DB joins. Cross-service data access only via Feign HTTP calls.</div>
+      </div>
+      <div class="pattern-card">
+        <div class="p-icon">🔁</div>
+        <div class="p-title">Retry + Timeouts</div>
+        <div class="p-desc">Max 3 retries with 2s wait. Connect 2000ms / Read 3000ms timeouts for async billing tasks. Prevents thread exhaustion on slow dependencies.</div>
+      </div>
+      <div class="pattern-card">
+        <div class="p-icon">🎭</div>
+        <div class="p-title">Header-based Identity</div>
+        <div class="p-desc">Gateway injects X-User-Id / X-Username / X-User-Roles after JWT validation. Downstream services trust headers — no per-service re-validation.</div>
+      </div>
+      <div class="pattern-card">
+        <div class="p-icon">🗑️</div>
+        <div class="p-title">Soft Delete</div>
+        <div class="p-desc">Auth service uses <code>@SQLRestriction("deleted = false")</code> on User entity. Logical deletion preserves audit trail while hiding from queries.</div>
+      </div>
+      <div class="pattern-card">
+        <div class="p-icon">⏰</div>
+        <div class="p-title">Async Scheduling</div>
+        <div class="p-desc">BillingService uses <code>@EnableScheduling</code> + <code>@EnableAsync</code>. Background billing cycle processor runs without blocking HTTP threads.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECH STACK -->
+  <div class="lane infra-lane">
+    <div class="section-title">Technology Stack</div>
+    <div class="tech-row">
+      <div class="tech-pill"><div class="dot" style="background:#4f8ef7;"></div>Spring Boot 3.4.0</div>
+      <div class="tech-pill"><div class="dot" style="background:#34d399;"></div>Java 21</div>
+      <div class="tech-pill"><div class="dot" style="background:#a78bfa;"></div>Spring Cloud 2024.0.0</div>
+      <div class="tech-pill"><div class="dot" style="background:#fbbf24;"></div>Netflix Eureka</div>
+      <div class="tech-pill"><div class="dot" style="background:#2dd4bf;"></div>Spring Cloud Gateway</div>
+      <div class="tech-pill"><div class="dot" style="background:#f472b6;"></div>MySQL + Hibernate JPA</div>
+      <div class="tech-pill"><div class="dot" style="background:#fb923c;"></div>OpenFeign</div>
+      <div class="tech-pill"><div class="dot" style="background:#f87171;"></div>Resilience4j</div>
+      <div class="tech-pill"><div class="dot" style="background:#4f8ef7;"></div>Spring Security + JWT</div>
+      <div class="tech-pill"><div class="dot" style="background:#34d399;"></div>BCrypt</div>
+      <div class="tech-pill"><div class="dot" style="background:#818cf8;"></div>SpringDoc OpenAPI</div>
+      <div class="tech-pill"><div class="dot" style="background:#94a3b8;"></div>Maven</div>
+      <div class="tech-pill"><div class="dot" style="background:#fbbf24;"></div>SLF4J / Logback</div>
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align:center; margin-top:40px; font-size:0.68rem; color:var(--muted);">
+  SBS Integrated Backend Architecture · Generated 2026-05-22 · Spring Boot 3.4 · Java 21 · 8 Services
+</div>
+
+</body>
+</html>

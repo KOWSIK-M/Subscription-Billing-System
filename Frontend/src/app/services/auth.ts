@@ -22,7 +22,7 @@ export class AuthService {
   // ────────── Login ──────────
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.baseUrl}/login`, request).pipe(
-      tap(response => {
+      tap(response => {       //tap -> peek data
         this.currentUser.set(response);
         console.log('Login successful:', response);
       })

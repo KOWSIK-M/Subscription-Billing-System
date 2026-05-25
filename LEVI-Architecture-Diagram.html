@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>LEVI Broadband — Architecture Diagram</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#0f1117;color:#fff;min-height:100vh;}
+
+    .print-bar{position:fixed;top:0;left:0;right:0;background:#1a1a2e;
+      padding:11px 24px;display:flex;align-items:center;gap:14px;z-index:999;
+      box-shadow:0 2px 12px rgba(0,0,0,.5);}
+    .print-bar h1{font-size:16px;letter-spacing:.5px;color:#fff;}
+    .print-bar button{margin-left:auto;background:#4f8ef7;color:#fff;border:none;
+      border-radius:6px;padding:7px 20px;font-size:14px;cursor:pointer;font-weight:600;}
+    .print-bar button:hover{background:#2563eb;}
+
+    .canvas{padding:70px 40px 60px;max-width:1300px;margin:auto;}
+
+    /* ── Title ── */
+    .title-block{text-align:center;margin-bottom:48px;}
+    .title-block h2{font-size:28px;letter-spacing:1.5px;
+      background:linear-gradient(90deg,#818cf8,#38bdf8,#34d399);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .title-block p{color:#9ca3af;font-size:13px;margin-top:6px;}
+
+    /* ── Layer labels ── */
+    .layer{margin-bottom:28px;}
+    .layer-label{font-size:11px;font-weight:700;letter-spacing:2px;
+      text-transform:uppercase;color:#6b7280;margin-bottom:12px;
+      padding-left:12px;border-left:3px solid #374151;}
+
+    /* ── Row layouts ── */
+    .row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+    .row.center{align-items:center;}
+
+    /* ── Boxes ── */
+    .box{border-radius:12px;padding:16px 20px;position:relative;
+      display:flex;flex-direction:column;gap:4px;min-width:150px;
+      transition:transform .2s;}
+    .box:hover{transform:translateY(-3px);}
+    .box .icon{font-size:22px;margin-bottom:4px;}
+    .box .name{font-size:14px;font-weight:700;}
+    .box .sub{font-size:11px;opacity:.65;line-height:1.4;}
+    .box .port{position:absolute;top:8px;right:10px;
+      font-size:10px;font-family:monospace;opacity:.5;}
+    .box .badge{display:inline-block;margin-top:6px;background:rgba(255,255,255,.1);
+      border-radius:10px;padding:2px 8px;font-size:10px;}
+
+    /* ── Colour schemes ── */
+    .fe   {background:linear-gradient(135deg,#312e81,#4338ca);border:1px solid #6366f1;}
+    .gw   {background:linear-gradient(135deg,#1e1b4b,#1a1a2e);border:1px solid #818cf8;}
+    .auth {background:linear-gradient(135deg,#1e3a8a,#1d4ed8);border:1px solid #3b82f6;}
+    .bill {background:linear-gradient(135deg,#164e63,#0e7490);border:1px solid #06b6d4;}
+    .sup  {background:linear-gradient(135deg,#14532d,#15803d);border:1px solid #22c55e;}
+    .notif{background:linear-gradient(135deg,#713f12,#92400e);border:1px solid #f59e0b;}
+    .db   {background:linear-gradient(135deg,#1f2937,#374151);border:1px solid #6b7280;}
+    .ext  {background:linear-gradient(135deg,#4c0519,#9f1239);border:1px solid #f43f5e;}
+    .browser{background:linear-gradient(135deg,#1a1a2e,#2d2d4e);border:1px solid #6366f1;}
+
+    /* ── Arrows ── */
+    .arrow-row{display:flex;justify-content:center;align-items:center;
+      gap:0;margin:4px 0;}
+    .arr-down{text-align:center;color:#4b5563;font-size:22px;line-height:1;}
+    .arr-label{font-size:10px;color:#6b7280;text-align:center;margin-top:-4px;margin-bottom:4px;}
+
+    /* ── Multi-arrow grid ── */
+    .multi-arrow{display:flex;justify-content:center;gap:60px;margin:6px 0;}
+    .multi-arrow .a{display:flex;flex-direction:column;align-items:center;color:#4b5563;}
+    .multi-arrow .a span{font-size:10px;color:#6b7280;margin-top:2px;}
+
+    /* ── DB row ── */
+    .db-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+    /* ── Legend ── */
+    .legend{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;
+      margin-top:40px;padding-top:24px;border-top:1px solid #1f2937;}
+    .leg-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#9ca3af;}
+    .leg-dot{width:12px;height:12px;border-radius:50%;}
+
+    /* ── Connector lines ── */
+    .connector{display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0;}
+    .line{height:2px;background:#374151;flex:1;max-width:60px;}
+    .line.solid{background:#4f8ef7;}
+    .line.dashed{background:repeating-linear-gradient(90deg,#f59e0b 0,#f59e0b 5px,transparent 5px,transparent 10px);}
+    .line.dotted{background:repeating-linear-gradient(90deg,#22c55e 0,#22c55e 3px,transparent 3px,transparent 8px);}
+    .conn-label{font-size:10px;color:#6b7280;}
+
+    /* ── Notes ── */
+    .note{background:#1f2937;border-radius:8px;padding:12px 18px;
+      font-size:12px;color:#9ca3af;margin-top:12px;border-left:3px solid #374151;}
+    .note strong{color:#e5e7eb;}
+
+    /* ── Header / footer area on JWT flow ── */
+    .jwt-chip{background:rgba(99,102,241,.2);border:1px solid #6366f1;
+      border-radius:20px;padding:3px 12px;font-size:11px;color:#a5b4fc;
+      display:inline-block;margin:2px;}
+    .header-chip{background:rgba(56,189,248,.15);border:1px solid #38bdf8;
+      border-radius:20px;padding:3px 12px;font-size:11px;color:#7dd3fc;
+      display:inline-block;margin:2px;}
+
+    /* Print */
+    @media print{
+      body{background:#fff;color:#000;}
+      .print-bar{display:none!important;}
+      .canvas{padding:20px;}
+      .box{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+      .title-block h2{-webkit-text-fill-color:#1a1a2e;}
+    }
+
+    /* Responsive */
+    @media(max-width:700px){.row{flex-direction:column;align-items:center;}}
+  </style>
+</head>
+<body>
+
+<div class="print-bar">
+  <h1>LEVI Broadband — Overall Architecture Diagram</h1>
+  <button onclick="window.print()">⬇ Download as PDF</button>
+</div>
+
+<div class="canvas">
+
+  <div class="title-block">
+    <h2>LEVI BROADBAND — SYSTEM ARCHITECTURE</h2>
+    <p>Angular 21 Frontend · Spring Cloud API Gateway · Spring Boot Microservices · MySQL Databases</p>
+  </div>
+
+  <!-- ═══════════════════════ LAYER 1 — CLIENT ═══════════════════════ -->
+  <div class="layer">
+    <div class="layer-label">Client Layer — Browser</div>
+    <div class="row">
+
+      <div class="box browser" style="min-width:700px;">
+        <div class="icon">🖥️</div>
+        <div class="name">Angular 21 — Frontend Application</div>
+        <div class="sub">Standalone Components · Signals · Computed · Lazy Loading (loadComponent)</div>
+        <div class="sub">Reactive Forms · @if / @for · Zoneless Change Detection</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge">authGuard</span>
+          <span class="badge">adminGuard</span>
+          <span class="badge">guestGuard</span>
+          <span class="badge">supportGuard</span>
+          <span class="badge">credentialsInterceptor</span>
+          <span class="badge">authRefreshInterceptor</span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge" style="background:rgba(99,102,241,.3)">AuthService</span>
+          <span class="badge" style="background:rgba(99,102,241,.3)">BillingService</span>
+          <span class="badge" style="background:rgba(99,102,241,.3)">SupportService</span>
+          <span class="badge" style="background:rgba(99,102,241,.3)">NotificationService</span>
+          <span class="badge" style="background:rgba(99,102,241,.3)">SupportAuthService</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Arrow down -->
+  <div class="arrow-row"><div class="arr-down">↕</div></div>
+  <div class="arr-label">HTTPS · withCredentials (HttpOnly Cookie) · All requests to :2000</div>
+
+  <!-- ═══════════════════════ LAYER 2 — GATEWAY ═══════════════════════ -->
+  <div class="layer">
+    <div class="layer-label">API Gateway Layer</div>
+    <div class="row">
+
+      <div class="box gw" style="min-width:700px;">
+        <div class="port">:2000</div>
+        <div class="icon">⚙️</div>
+        <div class="name">Spring Cloud API Gateway</div>
+        <div class="sub">Single entry point for all frontend requests</div>
+        <div style="margin-top:12px;display:flex;gap:24px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px;color:#818cf8;font-weight:700;margin-bottom:4px;">RESPONSIBILITIES</div>
+            <div class="sub">✔ JWT validation on every request</div>
+            <div class="sub">✔ Route matching → correct microservice</div>
+            <div class="sub">✔ CORS handling</div>
+            <div class="sub">✔ Token refresh endpoint</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:4px;">HEADERS FORWARDED</div>
+            <span class="header-chip">X-User-Id</span>
+            <span class="header-chip">X-User-Roles</span>
+            <span class="header-chip">X-Username</span>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#a5b4fc;font-weight:700;margin-bottom:4px;">TOKEN STORAGE</div>
+            <span class="jwt-chip">Access Token → HttpOnly Cookie</span>
+            <span class="jwt-chip">Refresh Token → HttpOnly Cookie</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Multi arrows down -->
+  <div class="multi-arrow">
+    <div class="a">↓<span>/auth/**</span></div>
+    <div class="a">↓<span>/billing/**</span></div>
+    <div class="a">↓<span>/support/**</span></div>
+    <div class="a">↓<span>/notifications/**</span></div>
+  </div>
+
+  <!-- ═══════════════════════ LAYER 3 — SERVICES ═══════════════════════ -->
+  <div class="layer">
+    <div class="layer-label">Microservices Layer</div>
+    <div class="row">
+
+      <div class="box auth">
+        <div class="port">:8081</div>
+        <div class="icon">🔐</div>
+        <div class="name">AuthService</div>
+        <div class="sub">User registration &amp; login</div>
+        <div class="sub">JWT issuance</div>
+        <div class="sub">OTP password reset</div>
+        <div class="sub">Role management</div>
+        <div class="sub">Support agent creation</div>
+        <div style="margin-top:8px;">
+          <span class="badge">SUBSCRIBER</span>
+          <span class="badge">ADMIN</span>
+          <span class="badge">SUPPORT</span>
+        </div>
+      </div>
+
+      <div class="box bill">
+        <div class="port">:8082</div>
+        <div class="icon">💳</div>
+        <div class="name">BillingService</div>
+        <div class="sub">Plans management</div>
+        <div class="sub">Invoice generation</div>
+        <div class="sub">Payment processing</div>
+        <div class="sub">Subscription tracking</div>
+        <div class="sub">INR (₹) currency only</div>
+      </div>
+
+      <div class="box sup">
+        <div class="port">:8083</div>
+        <div class="icon">🎧</div>
+        <div class="name">SupportService</div>
+        <div class="sub">Ticket creation &amp; tracking</div>
+        <div class="sub">Agent reply system</div>
+        <div class="sub">Support agent auth</div>
+        <div class="sub">support_agents table</div>
+        <div class="sub">Portal login (separate flow)</div>
+      </div>
+
+      <div class="box notif">
+        <div class="port">:8084</div>
+        <div class="icon">📧</div>
+        <div class="name">NotificationService</div>
+        <div class="sub">Email via templates</div>
+        <div class="sub">OTP emails</div>
+        <div class="sub">Payment confirmation</div>
+        <div class="sub">Password reset success</div>
+        <div class="sub">Ticket update alerts</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Inter-service communication note -->
+  <div class="note" style="max-width:800px;margin:12px auto;">
+    <strong>Inter-service communication:</strong> AuthService and BillingService call NotificationService via HTTP (fire-and-forget) to send emails. When an admin creates a support agent, the frontend dual-writes to both AuthService (auth_db) and SupportService (support_db) to keep both in sync. Services do NOT directly call each other except for notification triggers.
+  </div>
+
+  <!-- Arrows to DB -->
+  <div class="multi-arrow" style="margin-top:20px;">
+    <div class="a">↓<span>reads/writes</span></div>
+    <div class="a">↓<span>reads/writes</span></div>
+    <div class="a">↓<span>reads/writes</span></div>
+    <div class="a">↓<span>reads/writes</span></div>
+  </div>
+
+  <!-- ═══════════════════════ LAYER 4 — DATABASES ═══════════════════════ -->
+  <div class="layer">
+    <div class="layer-label">Data Layer — MySQL Databases (one per service)</div>
+    <div class="db-row">
+
+      <div class="box db">
+        <div class="icon">🗄️</div>
+        <div class="name">auth_db</div>
+        <div class="sub">users</div>
+        <div class="sub">roles</div>
+        <div class="sub">user_roles</div>
+        <div class="sub">subscribers</div>
+        <div class="sub">password_reset_otps</div>
+        <div class="sub">refresh_tokens</div>
+      </div>
+
+      <div class="box db">
+        <div class="icon">🗄️</div>
+        <div class="name">billing_db</div>
+        <div class="sub">plans</div>
+        <div class="sub">invoices</div>
+        <div class="sub">payments</div>
+        <div class="sub">subscriptions</div>
+        <div class="sub">payment_methods</div>
+      </div>
+
+      <div class="box db">
+        <div class="icon">🗄️</div>
+        <div class="name">support_db</div>
+        <div class="sub">tickets</div>
+        <div class="sub">ticket_replies</div>
+        <div class="sub">support_agents</div>
+      </div>
+
+      <div class="box db">
+        <div class="icon">🗄️</div>
+        <div class="name">notification_db</div>
+        <div class="sub">notification_logs</div>
+        <div class="sub">email_templates</div>
+        <div class="sub">notification_prefs</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ SEPARATE SUPPORT PORTAL FLOW ═══════════════════════ -->
+  <div class="layer" style="margin-top:36px;">
+    <div class="layer-label">Separate Flow — Support Staff Portal</div>
+    <div class="row center">
+
+      <div class="box ext" style="min-width:180px;">
+        <div class="icon">👤</div>
+        <div class="name">Support Agent</div>
+        <div class="sub">Browser</div>
+      </div>
+
+      <div style="color:#6b7280;font-size:20px;padding:0 8px;">→</div>
+
+      <div class="box" style="background:linear-gradient(135deg,#4c0519,#7f1d1d);border:1px solid #f43f5e;min-width:160px;">
+        <div class="icon">🔑</div>
+        <div class="name">/support-login</div>
+        <div class="sub">Separate login page</div>
+        <div class="sub">SupportAuthService</div>
+      </div>
+
+      <div style="color:#6b7280;font-size:20px;padding:0 8px;">→</div>
+
+      <div class="box" style="background:linear-gradient(135deg,#14532d,#166534);border:1px solid #4ade80;min-width:200px;">
+        <div class="icon">🎧</div>
+        <div class="name">/support-portal</div>
+        <div class="sub">Tickets dashboard</div>
+        <div class="sub">Reply · Change status</div>
+        <div class="sub">Protected by supportGuard</div>
+      </div>
+
+      <div style="color:#6b7280;font-size:20px;padding:0 8px;">→</div>
+
+      <div class="box sup" style="min-width:140px;">
+        <div class="icon">🎧</div>
+        <div class="name">SupportService</div>
+        <div class="sub">:8083</div>
+        <div class="sub">Agent auth + tickets</div>
+      </div>
+
+    </div>
+    <div class="note" style="max-width:800px;margin:12px auto;">
+      <strong>Why separate?</strong> Support agents do NOT go through the main dashboard. They have their own login page, their own Angular service (SupportAuthService), their own guard (supportGuard), and their own dashboard shell (SupportDashboard). This isolates support staff completely from subscriber/admin flows.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ KEY FLOWS ═══════════════════════ -->
+  <div class="layer" style="margin-top:36px;">
+    <div class="layer-label">Key Request Flows</div>
+    <div class="row" style="gap:20px;align-items:flex-start;">
+
+      <div style="background:#111827;border-radius:10px;padding:18px 20px;flex:1;min-width:280px;border:1px solid #1f2937;">
+        <div style="font-size:12px;font-weight:700;color:#818cf8;margin-bottom:10px;letter-spacing:.5px;">LOGIN FLOW</div>
+        <div style="font-size:12px;color:#d1d5db;line-height:2;">
+          Browser → POST /auth/login<br>
+          → API Gateway (no JWT needed)<br>
+          → AuthService validates credentials<br>
+          → Issues JWT + Refresh Token<br>
+          → Sets HttpOnly cookies<br>
+          → Returns user info + roles<br>
+          → Angular sets currentUser signal<br>
+          → Router navigates to /dashboard
+        </div>
+      </div>
+
+      <div style="background:#111827;border-radius:10px;padding:18px 20px;flex:1;min-width:280px;border:1px solid #1f2937;">
+        <div style="font-size:12px;font-weight:700;color:#38bdf8;margin-bottom:10px;letter-spacing:.5px;">AUTHENTICATED REQUEST</div>
+        <div style="font-size:12px;color:#d1d5db;line-height:2;">
+          Component calls BillingService<br>
+          → credentialsInterceptor adds cookie<br>
+          → GET /billing/invoices → Gateway<br>
+          → Gateway reads JWT from cookie<br>
+          → Validates + extracts user info<br>
+          → Forwards X-User-Id, X-User-Roles<br>
+          → BillingService queries billing_db<br>
+          → Returns invoices to Angular
+        </div>
+      </div>
+
+      <div style="background:#111827;border-radius:10px;padding:18px 20px;flex:1;min-width:280px;border:1px solid #1f2937;">
+        <div style="font-size:12px;font-weight:700;color:#34d399;margin-bottom:10px;letter-spacing:.5px;">TOKEN REFRESH FLOW</div>
+        <div style="font-size:12px;color:#d1d5db;line-height:2;">
+          Any API call → 401 Unauthorized<br>
+          → authRefreshInterceptor catches it<br>
+          → POST /auth/refresh (cookie sent)<br>
+          → Gateway issues new access token<br>
+          → New cookie set in browser<br>
+          → Original request retried silently<br>
+          → User never sees the error<br>
+          → If refresh fails → redirect /login
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#6366f1;"></div>Frontend (Angular)</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#818cf8;"></div>API Gateway</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#3b82f6;"></div>AuthService</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#06b6d4;"></div>BillingService</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#22c55e;"></div>SupportService</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#f59e0b;"></div>NotificationService</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#6b7280;"></div>MySQL Databases</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#f43f5e;"></div>Support Portal (separate flow)</div>
+  </div>
+
+</div><!-- /canvas -->
+</body>
+</html>

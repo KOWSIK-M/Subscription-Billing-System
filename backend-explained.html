@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SBS Backend - How it works</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    color: #222;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 22px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 6px;
+  }
+  h2 {
+    font-size: 16px;
+    margin-top: 30px;
+    background: #dce8f5;
+    padding: 6px 10px;
+    border-left: 4px solid #3a6ea5;
+  }
+  h3 {
+    font-size: 14px;
+    margin-top: 18px;
+    margin-bottom: 4px;
+  }
+  p, li {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  ul { padding-left: 20px; }
+  code {
+    background: #eee;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12.5px;
+  }
+  .note {
+    background: #fffbdd;
+    border: 1px solid #e0c800;
+    padding: 8px 12px;
+    font-size: 13px;
+    margin: 10px 0;
+    border-radius: 3px;
+  }
+
+  /* --- flow diagram --- */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px 0;
+    gap: 0;
+  }
+  .box {
+    border: 2px solid #555;
+    border-radius: 5px;
+    background: #fff;
+    padding: 10px 20px;
+    font-size: 13px;
+    text-align: center;
+    width: 320px;
+  }
+  .box.blue  { background: #dce8f5; border-color: #3a6ea5; }
+  .box.green { background: #d9f0e5; border-color: #2e8b57; }
+  .box.orange{ background: #fce8d0; border-color: #c8702a; }
+  .box.gray  { background: #eeeeee; border-color: #777; }
+  .box strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .box small  { color: #555; font-size: 11.5px; }
+  .arrow {
+    font-size: 22px;
+    color: #555;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .arrow-label {
+    font-size: 11px;
+    color: #777;
+    text-align: center;
+    margin-top: -4px;
+  }
+
+  /* --- services table --- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  th {
+    background: #3a6ea5;
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+  }
+  td {
+    border: 1px solid #ccc;
+    padding: 7px 10px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f9f9f9; }
+
+  /* --- horizontal service row --- */
+  .svc-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+  }
+  .svc {
+    border: 1px solid #aaa;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    background: #fff;
+    flex: 1;
+    min-width: 120px;
+  }
+  .svc b { display: block; margin-bottom: 3px; font-size: 13px; }
+  .svc.auth   { border-top: 3px solid #3a6ea5; }
+  .svc.sub    { border-top: 3px solid #2e8b57; }
+  .svc.bill   { border-top: 3px solid #c8702a; }
+  .svc.pay    { border-top: 3px solid #7b5ea7; }
+  .svc.notif  { border-top: 3px solid #b5632a; }
+  .svc.supp   { border-top: 3px solid #2a7f8b; }
+
+  .arrow-right {
+    font-size: 18px;
+    color: #555;
+    align-self: center;
+    flex-shrink: 0;
+  }
+
+  /* --- billing steps --- */
+  .steps {
+    display: flex;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .step {
+    flex: 1;
+    min-width: 110px;
+    border: 1px solid #bbb;
+    padding: 8px 10px;
+    font-size: 12px;
+    background: #fff;
+    position: relative;
+    text-align: center;
+  }
+  .step + .step { border-left: none; }
+  .step .num {
+    display: inline-block;
+    background: #3a6ea5;
+    color: #fff;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    line-height: 20px;
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+
+  hr { border: none; border-top: 1px solid #ccc; margin: 30px 0; }
+</style>
+</head>
+<body>
+
+<h1>SBS Backend Architecture — Simple Explanation</h1>
+<p style="color:#555; font-size:13px;">Spring Boot 3.4 · Java 21 · Microservices · MySQL</p>
+
+<div class="note">
+  <strong>What is this project?</strong> SBS (Subscription Billing System) is a backend built using
+  multiple small services (microservices). Each service does one job. They talk to each other over HTTP.
+</div>
+
+<h2>1. Overall Request Flow</h2>
+<p>Every request from the user (browser / app) goes through this path:</p>
+
+<div class="flow">
+  <div class="box gray">
+    <strong>Browser / Frontend (Angular)</strong>
+    <small>localhost:4200</small>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="arrow-label">HTTP request with cookie</div>
+  <div class="box blue">
+    <strong>API Gateway</strong>
+    <small>port 2000 — checks JWT, adds user info headers, routes request</small>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="arrow-label">forwarded to correct service</div>
+  <div class="box green">
+    <strong>Correct Microservice</strong>
+    <small>Auth / Subscription / Billing / Payment / Notification / Support</small>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="arrow-label">reads/writes data</div>
+  <div class="box orange">
+    <strong>MySQL Database</strong>
+    <small>each service has its own separate database</small>
+  </div>
+</div>
+
+<p>There is also a <strong>Eureka Server</strong> (port 8761) running in the background. All services
+register themselves there so the Gateway knows where to find them.</p>
+
+<h2>2. The 6 Main Services</h2>
+
+<div class="svc-row">
+  <div class="svc auth">
+    <b>Auth Service :2001</b>
+    Login, register, JWT tokens,
+    password reset with OTP,
+    user &amp; subscriber profiles
+  </div>
+  <div class="svc sub">
+    <b>Subscription Service :2002</b>
+    Create &amp; manage plans
+    (Lite/Medium/Heavy),
+    subscribe users to plans
+  </div>
+  <div class="svc bill">
+    <b>Billing Service :2003</b>
+    Generate invoices, run
+    scheduled billing, coordinate
+    payment flow
+  </div>
+  <div class="svc pay">
+    <b>Payment Service :2004</b>
+    Process payments via
+    Stripe/UPI, handle webhooks,
+    retry on failure (max 3x)
+  </div>
+  <div class="svc notif">
+    <b>Notification Service :2005</b>
+    Send emails using templates,
+    called by Auth, Billing
+    and Support
+  </div>
+  <div class="svc supp">
+    <b>Support Service :2006</b>
+    Create &amp; manage support
+    tickets, agent assignment,
+    reply threads
+  </div>
+</div>
+
+<h2>3. Routing Rules (API Gateway)</h2>
+<p>The gateway decides where to send each request based on the URL path:</p>
+
+<table>
+  <tr>
+    <th>URL path</th>
+    <th>Goes to</th>
+    <th>Example</th>
+  </tr>
+  <tr><td><code>/auth/**</code>, <code>/users/**</code>, <code>/subscribers/**</code></td><td>Auth Service</td><td>login, register, get user profile</td></tr>
+  <tr><td><code>/plans/**</code>, <code>/subscriptions/**</code></td><td>Subscription Service</td><td>view plans, subscribe</td></tr>
+  <tr><td><code>/invoices/**</code>, <code>/api/v1/**</code></td><td>Billing Service</td><td>get invoice, trigger billing</td></tr>
+  <tr><td><code>/payments/**</code></td><td>Payment Service</td><td>charge, webhook</td></tr>
+  <tr><td><code>/notifications/**</code>, <code>/templates/**</code></td><td>Notification Service</td><td>send email, manage templates</td></tr>
+  <tr><td><code>/support/**</code></td><td>Support Service</td><td>create ticket, add reply</td></tr>
+</table>
+
+<h2>4. How Login and JWT Works</h2>
+<ol style="font-size:13.5px; line-height:2;">
+  <li>User sends username + password to <code>POST /auth/login</code></li>
+  <li>Auth Service checks the password (BCrypt hash) and loads the user roles</li>
+  <li>Two tokens are created: <strong>access token (15 min)</strong> and <strong>refresh token (7 days)</strong></li>
+  <li>Tokens are stored in HttpOnly cookies — the browser sends them automatically with each request</li>
+  <li>On the next request, the <strong>API Gateway</strong> reads the <code>access_token</code> cookie and validates it</li>
+  <li>If valid, it adds <code>X-User-Id</code>, <code>X-Username</code>, <code>X-User-Roles</code> to the request headers</li>
+  <li>The downstream service reads these headers to know who is calling and what role they have</li>
+  <li>When access token expires, client calls <code>/auth/refresh</code> to get a new one using the refresh cookie</li>
+</ol>
+
+<div class="note">
+  <strong>Roles:</strong> There are 3 roles — <code>ADMIN</code>, <code>SUBSCRIBER</code>, <code>SUPPORT</code>.
+  Some endpoints only work for certain roles. For example only ADMIN can create a plan.
+</div>
+
+<h2>5. How Services Talk to Each Other (Feign Clients)</h2>
+<p>Services don't share databases. If service A needs data from service B, it makes an HTTP call
+using <strong>OpenFeign</strong> (a simple HTTP client library for Spring). Example:</p>
+
+<ul>
+  <li>Billing Service calls Subscription Service to get the plan price</li>
+  <li>Billing Service calls Payment Service to charge the user</li>
+  <li>Payment Service calls Billing Service back when payment is done (callback)</li>
+  <li>Auth Service calls Notification Service to send OTP email</li>
+  <li>Support Service calls Notification Service when ticket status changes</li>
+</ul>
+
+<p>Each Feign client has a <strong>fallback</strong> — if the other service is down, it returns a safe
+default response instead of crashing. This is handled by <strong>Resilience4j</strong>.</p>
+
+<h2>6. Billing Cycle — Step by Step</h2>
+
+<div class="steps">
+  <div class="step"><div class="num">1</div><br/>Scheduler runs nightly, finds subscriptions due for billing</div>
+  <div class="step"><div class="num">2</div><br/>Fetches subscription details from Subscription Service</div>
+  <div class="step"><div class="num">3</div><br/>Creates an Invoice with line items (plan price + tax)</div>
+  <div class="step"><div class="num">4</div><br/>Calls Payment Service to charge the user</div>
+  <div class="step"><div class="num">5</div><br/>Payment provider (Stripe/UPI) processes the charge</div>
+  <div class="step"><div class="num">6</div><br/>Payment Service sends callback → Invoice marked PAID → Email sent</div>
+</div>
+
+<div class="note">
+  You can also trigger billing manually by calling <code>POST /api/v1/trigger</code> — useful for testing.
+</div>
+
+<h2>7. Databases</h2>
+<p>Each service has its own database. They never directly access each other's DB.
+This is called the <em>Database per Service</em> pattern.</p>
+
+<table>
+  <tr>
+    <th>Service</th>
+    <th>Database name</th>
+    <th>Key tables</th>
+  </tr>
+  <tr><td>Auth</td><td><code>auth_db</code></td><td>users, roles, refresh_token, password_reset_otp, subscriber</td></tr>
+  <tr><td>Subscription</td><td><code>subplan_db</code></td><td>plan, subscription</td></tr>
+  <tr><td>Billing</td><td><code>billing_db</code></td><td>invoice, invoice_line_item, billing_cycle, audit_log</td></tr>
+  <tr><td>Payment</td><td><code>payment_db</code></td><td>payment, payment_attempt</td></tr>
+  <tr><td>Notification</td><td><code>notification_db</code></td><td>notification, template</td></tr>
+  <tr><td>Support</td><td><code>support_db</code></td><td>support_ticket, ticket_reply, support_agent</td></tr>
+</table>
+
+<h2>8. Key Concepts Summary</h2>
+<table>
+  <tr><th>Concept</th><th>What it does</th><th>Tool used</th></tr>
+  <tr><td>API Gateway</td><td>Single entry point, JWT check, routing</td><td>Spring Cloud Gateway</td></tr>
+  <tr><td>Service Discovery</td><td>Services find each other by name</td><td>Netflix Eureka</td></tr>
+  <tr><td>HTTP client</td><td>One service calls another</td><td>OpenFeign</td></tr>
+  <tr><td>Circuit Breaker</td><td>If service is down, use fallback</td><td>Resilience4j</td></tr>
+  <tr><td>Authentication</td><td>JWT tokens in cookies</td><td>Spring Security + JJWT</td></tr>
+  <tr><td>Password hashing</td><td>Store passwords safely</td><td>BCrypt</td></tr>
+  <tr><td>Scheduled tasks</td><td>Run billing automatically</td><td>Spring @Scheduled</td></tr>
+  <tr><td>Soft delete</td><td>Don't delete users, just hide them</td><td>@SQLRestriction</td></tr>
+  <tr><td>API docs</td><td>View all endpoints in browser</td><td>SpringDoc / Swagger UI</td></tr>
+</table>
+
+<hr>
+<p style="font-size:12px; color:#888; text-align:center;">
+  SBS Integrated — Backend Study Guide &nbsp;|&nbsp; Spring Boot 3.4 / Java 21 / MySQL
+</p>
+
+</body>
+</html>
